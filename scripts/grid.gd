@@ -8,8 +8,13 @@ enum Tile { WATER, GRASS, GRILL }
 ## One character per tile in level text.
 const CHAR_TO_TILE: Dictionary = {"~": Tile.WATER, ".": Tile.GRASS, "#": Tile.GRILL}
 
+## Marks Stephen's start in level text.
+const START_CHAR: String = "S"
+
 var width: int
 var height: int
+## Where Stephen starts; (-1, -1) means the level has no start marker.
+var stephen_start: Vector2i = Vector2i(-1, -1)
 # Flat row-by-row array instead of nested arrays: one simple list that is cheap to copy (undo).
 var _tiles: Array[int] = []
 
@@ -52,6 +57,10 @@ static func from_text(text: String) -> Grid:
 			return null
 		for x: int in grid.width:
 			var ch: String = rows[y][x]
+			if ch == START_CHAR:
+				# The start is not a tile type: the tile under Stephen is plain grass.
+				grid.stephen_start = Vector2i(x, y)
+				ch = "."
 			if not CHAR_TO_TILE.has(ch):
 				push_error("Grid.from_text: unknown tile '%s'" % ch)
 				return null
@@ -65,6 +74,10 @@ func to_text() -> String:
 	for y: int in height:
 		var line := ""
 		for x: int in width:
-			line += str(CHAR_TO_TILE.find_key(get_tile(Vector2i(x, y))))
+			var pos := Vector2i(x, y)
+			if pos == stephen_start:
+				line += START_CHAR
+			else:
+				line += str(CHAR_TO_TILE.find_key(get_tile(pos)))
 		lines.append(line)
 	return "\n".join(lines)

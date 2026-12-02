@@ -11,10 +11,14 @@ const TILE_COLORS: Dictionary = {
 	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
 }
 
+const STEPHEN_SCENE: PackedScene = preload("res://scenes/stephen.tscn")
+
 # Placeholder until levels are loaded from files (#61).
-const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~.....~\n~~~~~~~"
+const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
 
 var grid: Grid
+
+var _stephen: Stephen
 
 @onready var _camera: Camera2D = $Camera2D
 
@@ -26,12 +30,22 @@ func _ready() -> void:
 		return
 	# Camera2D looks at its own position, so put it at the middle of the level.
 	_camera.position = Vector2(grid.width, grid.height) * TILE_SIZE / 2.0
+	_spawn_stephen()
 	queue_redraw()
 
 
 ## Top-left corner, in world pixels, of the tile at a grid position.
 func grid_to_world(pos: Vector2i) -> Vector2:
 	return Vector2(pos * TILE_SIZE)
+
+
+func _spawn_stephen() -> void:
+	if grid.stephen_start == Vector2i(-1, -1):
+		return
+	_stephen = STEPHEN_SCENE.instantiate()
+	add_child(_stephen)
+	_stephen.grid_pos = grid.stephen_start
+	_stephen.position = grid_to_world(grid.stephen_start)
 
 
 func _draw() -> void:

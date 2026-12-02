@@ -8,6 +8,11 @@ const LEVEL := """
 ~~~~
 """
 
+const LEVEL_S := """
+~~~
+~S~
+~~~"""
+
 var _failed := false
 
 
@@ -21,6 +26,10 @@ func _init() -> void:
 	grid.set_tile(Vector2i(0, 0), Grid.Tile.GRASS)
 	_check(grid.get_tile(Vector2i(0, 0)) == Grid.Tile.GRASS, "set_tile changes a tile")
 	_check(Grid.from_text("~~\n~") == null, "uneven rows are rejected")
+	var with_start := Grid.from_text(LEVEL_S)
+	_check(with_start.stephen_start == Vector2i(1, 1), "S sets stephen_start")
+	_check(with_start.get_tile(Vector2i(1, 1)) == Grid.Tile.GRASS, "S tile is grass")
+	_check(with_start.to_text() == LEVEL_S.strip_edges(), "S survives to_text")
 	quit(1 if _failed else 0)
 
 
