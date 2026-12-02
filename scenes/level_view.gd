@@ -52,9 +52,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _stephen == null:
 		return
 	if event.is_action_pressed("turn_left"):
-		_stephen.try_turn(-1)
+		_stephen.try_turn(grid, -1)
 	elif event.is_action_pressed("turn_right"):
-		_stephen.try_turn(1)
+		_stephen.try_turn(grid, 1)
 
 
 ## Polled every frame (not via key events) so holding W/S keeps walking: try_move
