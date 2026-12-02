@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.4")
 
 Events="*res://autoload/events.gd"
 Audio="*res://autoload/audio.gd"
+Network="*res://autoload/network.gd"
 
 [display]
 
