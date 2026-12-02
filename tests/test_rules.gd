@@ -15,6 +15,8 @@ func _init() -> void:
 	_test_move()
 	_test_fork()
 	_test_push()
+	_test_turn_push()
+	_test_corner_push()
 	quit(1 if _failed else 0)
 
 
@@ -43,29 +45,99 @@ func _test_fork() -> void:
 func _test_push() -> void:
 	# Row 0: grass x4, water. Row 1 is grass.
 	var g := Grid.from_text("....~\n.....")
-	var st := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, true)]}
+	# The fork's tile (1 ahead of Stephen) pushes what is in the tile it moves into (2 ahead).
+	var st := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(2, 0, true)]}
 	var r: Variant = Rules.try_move(g, st, "forward")
-	_check(r != null and r["sausages"][0]["pos"] == Vector2i(2, 0), "push slides sausage 1")
+	_check(r != null and r["sausages"][0]["pos"] == Vector2i(3, 0), "fork slides sausage 1")
 	_check(r["pos"] == Vector2i(1, 0), "Stephen follows")
-	_check(st["sausages"][0]["pos"] == Vector2i(1, 0), "input state unchanged")
+	_check(st["sausages"][0]["pos"] == Vector2i(2, 0), "input state unchanged")
+	var under := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, true)]}
+	_check(Rules.try_move(g, under, "forward") == null, "sausage under fork blocks forward")
 	var w: Variant = Rules.try_move(g, r, "forward")
-	_check(w != null and w["sausages"][0]["pos"] == Vector2i(3, 0), "push into water allowed")
-	var off := {"pos": Vector2i(2, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(3, 1, true)]}
-	_check(Rules.try_move(g, off, "forward") == null, "push off map blocked")
+	_check(w != null and w["sausages"][0]["pos"] == Vector2i(4, 0), "push into water allowed")
+	var off := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(3, 1, true)]}
+	_check(Rules.try_move(g, off, "forward") != null, "push off map allowed (sausage falls)")
 	var two := {
 		"pos": Vector2i(0, 1),
 		"facing": Vector2i.RIGHT,
-		"sausages": [_sau(1, 1, true), _sau(3, 1, false)]
+		"sausages": [_sau(2, 1, true), _sau(4, 1, false)]
 	}
-	_check(Rules.try_move(g, two, "forward") == null, "push into other sausage blocked")
-	var side := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, false)]}
-	_check(Rules.try_move(g, side, "forward") == null, "sideways push not yet allowed")
+	var tw: Variant = Rules.try_move(g, two, "forward")
+	_check(tw != null and tw["sausages"][1]["pos"] == Vector2i(5, 1), "slide pushes next sausage")
+	var side := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(2, 0, false)]}
+	var rolled: Variant = Rules.try_move(g, side, "forward")
+	_check(rolled != null and rolled["sausages"][0]["pos"] == Vector2i(3, 0), "roll moves 1 tile")
+	_check(rolled["sausages"][0]["up_side"] == 1, "roll flips up_side")
+	_check(rolled["sausages"][0]["horizontal"] == false, "roll keeps orientation")
+	var again: Variant = Rules.try_move(g, rolled, "forward")
+	_check(again["sausages"][0]["up_side"] == 0, "second roll flips back")
+	_check(r["sausages"][0].get("up_side", 0) == 0, "end-on push keeps up_side")
+	var chain := {
+		"pos": Vector2i(0, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [_sau(2, 0, false), _sau(3, 0, false)]
+	}
+	var cr: Variant = Rules.try_move(g, chain, "forward")
+	_check(cr != null and cr["sausages"][1]["pos"] == Vector2i(4, 0), "roll pushes next sausage")
+	_check(cr["sausages"][1]["up_side"] == 1, "pushed sausage rolls too")
+	var stuck := {
+		"pos": Vector2i(0, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [_sau(2, 0, false), _sau(3, 0, false), _sau(4, 0, false)]
+	}
+	_check(Rules.try_move(g, stuck, "forward") != null, "chain may push last sausage off map")
 	var back: Variant = Rules.try_move(g, r, "backward")
 	_check(back != null and back["pos"] == Vector2i(0, 0), "backward steps back")
 	_check(Rules.try_move(g, st, "backward") == null, "backward off map blocked")
-	var behind := {"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 0, true)]}
-	_check(Rules.try_move(g, behind, "backward") == null, "sausage behind blocks backward")
+	# Stepping back pushes a sausage behind Stephen away from him.
+	var behind := {"pos": Vector2i(2, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 0, true)]}
+	var bk: Variant = Rules.try_move(g, behind, "backward")
+	_check(
+		bk != null and bk["pos"] == Vector2i(1, 0), "backward onto a sausage: Stephen steps back"
+	)
+	_check(bk["sausages"][0]["pos"] == Vector2i(-1, 0), "backward slides sausage behind him")
+	var roll_back := {
+		"pos": Vector2i(2, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, false)]
+	}
+	var rb: Variant = Rules.try_move(g, roll_back, "backward")
+	_check(rb != null and rb["sausages"][0]["pos"] == Vector2i(0, 0), "backward rolls sausage 1")
+	_check(rb["sausages"][0]["up_side"] == 1, "backward roll flips up_side")
 	_check(Rules.try_move(g, st, "turn_right")["facing"] == Vector2i.DOWN, "turn via try_move")
+
+
+func _test_turn_push() -> void:
+	var g := Grid.from_text("...\n...\n...\n...")
+	# Swinging the fork from RIGHT to DOWN moves it towards LEFT at the end of the swing.
+	var flat := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 2, true)]}
+	var t1: Variant = Rules.try_move(g, flat, "turn_right")
+	_check(t1 != null and t1["facing"] == Vector2i.DOWN, "turn onto sausage still turns")
+	_check(t1["sausages"][0]["pos"] == Vector2i(-1, 2), "turn pushes sausage along the swing")
+	_check(t1["sausages"][0].get("up_side", 0) == 0, "end-on swing push does not roll")
+	var tall := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 2, false)]}
+	var t2: Variant = Rules.try_move(g, tall, "turn_right")
+	_check(t2["sausages"][0]["up_side"] == 1, "sideways swing push rolls")
+	var t3: Variant = Rules.try_move(g, flat, "turn_left")
+	_check(t3["facing"] == Vector2i.UP and t3["sausages"][0]["pos"] == Vector2i(0, 2), "free tile")
+
+
+func _test_corner_push() -> void:
+	var g := Grid.from_text("...\n...\n...\n...")
+	# S . / . SS: swinging the fork down sweeps the diagonal sausage and rolls it down.
+	var diag := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 1, true)]}
+	var d1: Variant = Rules.try_move(g, diag, "turn_right")
+	_check(d1 != null and d1["facing"] == Vector2i.DOWN, "swing with diagonal sausage turns")
+	_check(d1["sausages"][0]["pos"] == Vector2i(1, 2), "diagonal sausage pushed down")
+	_check(d1["sausages"][0]["up_side"] == 1, "diagonal sausage rolls")
+	# Two sausages: the diagonal one goes down, the one in the fork's final tile goes left.
+	var g2 := Grid.from_text(".....\n.....\n.....\n.....")
+	var both := {
+		"pos": Vector2i(1, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [_sau(1, 1, false), _sau(2, 1, true)]
+	}
+	var d2: Variant = Rules.try_move(g2, both, "turn_right")
+	_check(d2["sausages"][1]["pos"] == Vector2i(2, 2), "corner sausage pushed down")
+	_check(d2["sausages"][0]["pos"] == Vector2i(0, 1), "final-tile sausage pushed left")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

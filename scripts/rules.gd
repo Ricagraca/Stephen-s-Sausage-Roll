@@ -61,39 +61,68 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Dictionary = state.duplicate(true)
 	if action == "turn_left" or action == "turn_right":
-		var dir: int = -1 if action == "turn_left" else 1
-		if not can_turn(grid, state["pos"], state["facing"], dir):
-			return null
-		next["facing"] = turn(state["facing"], dir)
-		return next
+		return _try_turn(grid, next, -1 if action == "turn_left" else 1)
 	if action == "backward":
-		# Walking backwards never pushes; a sausage behind him just blocks the way.
 		var back: Vector2i = step(state["pos"], state["facing"], -1)
 		if not can_move(grid, state["pos"], state["facing"], -1):
 			return null
-		if sausage_at(state["sausages"], back) >= 0:
-			return null
+		# Stepping back pushes a sausage behind him away, the same way a forward step does.
+		var behind: int = sausage_at(state["sausages"], back)
+		if behind >= 0:
+			_push(next["sausages"], behind, -state["facing"])
 		next["pos"] = back
 		return next
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
 		return null
-	var hit: int = sausage_at(state["sausages"], fork_tile(state["pos"], state["facing"]))
-	if hit >= 0 and not _push(next["sausages"], hit, state["facing"], grid):
+	# Stephen's own body must not step onto a sausage lying under the fork.
+	var ahead: Vector2i = step(state["pos"], state["facing"], 1)
+	if sausage_at(state["sausages"], ahead) >= 0:
 		return null
+	# The fork moves one tile forward and pushes whatever is in the tile it moves into.
+	var hit: int = sausage_at(state["sausages"], fork_tile(ahead, state["facing"]))
+	if hit >= 0:
+		_push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
 	return next
 
 
-## Slides sausage `index` one tile along `dir` if the push is end-on and the spot is free.
-## Water does not block: a sausage fully in water is a loss, decided elsewhere (#85).
-static func _push(sausages: Array, index: int, dir: Vector2i, grid: Grid) -> bool:
+## Swings the fork (dir -1 left, 1 right) on `next`, a copy of the state, and returns it or null.
+## The fork pushes a sausage in the tile it swings into, along the swing's direction of travel,
+## so it never ends up lying over a sausage. It also pushes one on the corner tile it sweeps.
+static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
+	if not can_turn(grid, next["pos"], next["facing"], dir):
+		return null
+	var new_facing: Vector2i = turn(next["facing"], dir)
+	# The bar sweeps the corner tile between the old and new fork tile on its way: it pushes
+	# a sausage there towards where the fork is heading, before reaching its final tile.
+	var corner: int = sausage_at(next["sausages"], next["pos"] + next["facing"] + new_facing)
+	if corner >= 0:
+		_push(next["sausages"], corner, new_facing)
+	var hit: int = sausage_at(next["sausages"], fork_tile(next["pos"], new_facing))
+	if hit >= 0:
+		_push(next["sausages"], hit, turn(new_facing, dir))
+		# A chain could shove a sausage onto Stephen's own tile; that swing is not allowed.
+		if sausage_at(next["sausages"], next["pos"]) >= 0:
+			return null
+	next["facing"] = new_facing
+	return next
+
+
+## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
+## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed
+## (it falls and the level is lost, decided elsewhere, #85), so this cannot fail.
+static func _push(sausages: Array, index: int, dir: Vector2i) -> void:
 	var s: Dictionary = sausages[index]
 	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
-	if dir != axis and dir != -axis:
-		return false  # sideways push = rolling, a later issue (#58)
-	var moved: Dictionary = {"pos": s["pos"] + dir, "horizontal": s["horizontal"]}
+	var rolls: bool = dir != axis and dir != -axis
+	var up: int = s.get("up_side", 0)
+	var moved: Dictionary = {
+		"pos": s["pos"] + dir, "horizontal": s["horizontal"], "up_side": 1 - up if rolls else up
+	}
 	for tile in sausage_tiles(moved):
-		if not grid.in_bounds(tile) or sausage_at(sausages, tile, index) >= 0:
-			return false
+		# A sausage in the way gets pushed the same way (it rolls if the push is sideways to it).
+		# Recomputed per tile: pushing it away may also have freed the second tile.
+		var other: int = sausage_at(sausages, tile, index)
+		if other >= 0:
+			_push(sausages, other, dir)
 	sausages[index] = moved
-	return true

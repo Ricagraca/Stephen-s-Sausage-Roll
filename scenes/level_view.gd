@@ -94,9 +94,12 @@ func _apply(action: String) -> void:
 	_state = next
 	_stephen.show_state(_state["pos"], _state["facing"])
 	for i in _sausage_nodes.size():
-		var pos: Vector2i = _state["sausages"][i]["pos"]
-		if pos != _sausage_nodes[i].grid_pos:
-			_sausage_nodes[i].show_state(pos)
+		var s: Dictionary = _state["sausages"][i]
+		if (
+			s["pos"] != _sausage_nodes[i].grid_pos
+			or s.get("up_side", 0) != _sausage_nodes[i].up_side
+		):
+			_sausage_nodes[i].show_state(s["pos"], s.get("up_side", 0))
 
 
 ## Polled every frame (not via key events) so holding W/S keeps walking: _apply

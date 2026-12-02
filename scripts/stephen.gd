@@ -83,6 +83,8 @@ func _set_angle(angle: float) -> void:
 
 func _ready() -> void:
 	_angle = Vector2(facing).angle()
+	# Sausages are added after Stephen, so without this they would cover his fork.
+	z_index = 1
 
 
 func _draw() -> void:

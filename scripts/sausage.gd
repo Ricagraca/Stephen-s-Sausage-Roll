@@ -23,8 +23,10 @@ func tiles() -> Array[Vector2i]:
 
 
 ## Slides the picture to a tile the rules already accepted (no checks here).
-func show_state(new_pos: Vector2i) -> void:
+func show_state(new_pos: Vector2i, new_up_side: int) -> void:
 	grid_pos = new_pos
+	up_side = new_up_side
+	queue_redraw()  # _draw only runs again when asked; the colour may have changed
 	create_tween().tween_property(self, "position", Vector2(new_pos * TILE_SIZE), 0.15)
 
 
