@@ -9,6 +9,10 @@ var level_path: String = ""
 
 
 func _ready() -> void:
+	# Loop is a property of the imported stream, so set it on a loaded copy.
+	var music: AudioStreamMP3 = load("res://audio/music/calm.mp3")
+	music.loop = true
+	Audio.play_music(music)
 	var view: LevelView = LEVEL_VIEW_SCENE.instantiate()
 	if level_path != "":
 		view.level_path = level_path
