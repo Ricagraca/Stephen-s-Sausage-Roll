@@ -63,12 +63,13 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if action == "turn_left" or action == "turn_right":
 		return _try_turn(grid, next, -1 if action == "turn_left" else 1)
 	if action == "backward":
-		# Walking backwards never pushes; a sausage behind him just blocks the way.
 		var back: Vector2i = step(state["pos"], state["facing"], -1)
 		if not can_move(grid, state["pos"], state["facing"], -1):
 			return null
-		if sausage_at(state["sausages"], back) >= 0:
-			return null
+		# Stepping back pushes a sausage behind him away, the same way a forward step does.
+		var behind: int = sausage_at(state["sausages"], back)
+		if behind >= 0:
+			_push(next["sausages"], behind, -state["facing"])
 		next["pos"] = back
 		return next
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):

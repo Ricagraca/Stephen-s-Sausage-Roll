@@ -88,8 +88,19 @@ func _test_push() -> void:
 	var back: Variant = Rules.try_move(g, r, "backward")
 	_check(back != null and back["pos"] == Vector2i(0, 0), "backward steps back")
 	_check(Rules.try_move(g, st, "backward") == null, "backward off map blocked")
-	var behind := {"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 0, true)]}
-	_check(Rules.try_move(g, behind, "backward") == null, "sausage behind blocks backward")
+	# Stepping back pushes a sausage behind Stephen away from him.
+	var behind := {"pos": Vector2i(2, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 0, true)]}
+	var bk: Variant = Rules.try_move(g, behind, "backward")
+	_check(
+		bk != null and bk["pos"] == Vector2i(1, 0), "backward onto a sausage: Stephen steps back"
+	)
+	_check(bk["sausages"][0]["pos"] == Vector2i(-1, 0), "backward slides sausage behind him")
+	var roll_back := {
+		"pos": Vector2i(2, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, false)]
+	}
+	var rb: Variant = Rules.try_move(g, roll_back, "backward")
+	_check(rb != null and rb["sausages"][0]["pos"] == Vector2i(0, 0), "backward rolls sausage 1")
+	_check(rb["sausages"][0]["up_side"] == 1, "backward roll flips up_side")
 	_check(Rules.try_move(g, st, "turn_right")["facing"] == Vector2i.DOWN, "turn via try_move")
 
 
