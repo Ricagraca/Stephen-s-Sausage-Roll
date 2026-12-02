@@ -16,6 +16,7 @@ func _init() -> void:
 	_test_fork()
 	_test_push()
 	_test_turn_push()
+	_test_corner_push()
 	quit(1 if _failed else 0)
 
 
@@ -107,16 +108,36 @@ func _test_push() -> void:
 func _test_turn_push() -> void:
 	var g := Grid.from_text("...\n...\n...\n...")
 	# Swinging the fork from RIGHT to DOWN moves it towards LEFT at the end of the swing.
-	var flat := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 2, true)]}
+	var flat := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 2, true)]}
 	var t1: Variant = Rules.try_move(g, flat, "turn_right")
 	_check(t1 != null and t1["facing"] == Vector2i.DOWN, "turn onto sausage still turns")
-	_check(t1["sausages"][0]["pos"] == Vector2i(0, 2), "turn pushes sausage along the swing")
+	_check(t1["sausages"][0]["pos"] == Vector2i(-1, 2), "turn pushes sausage along the swing")
 	_check(t1["sausages"][0].get("up_side", 0) == 0, "end-on swing push does not roll")
 	var tall := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 2, false)]}
 	var t2: Variant = Rules.try_move(g, tall, "turn_right")
 	_check(t2["sausages"][0]["up_side"] == 1, "sideways swing push rolls")
 	var t3: Variant = Rules.try_move(g, flat, "turn_left")
-	_check(t3["facing"] == Vector2i.UP and t3["sausages"][0]["pos"] == Vector2i(1, 2), "free tile")
+	_check(t3["facing"] == Vector2i.UP and t3["sausages"][0]["pos"] == Vector2i(0, 2), "free tile")
+
+
+func _test_corner_push() -> void:
+	var g := Grid.from_text("...\n...\n...\n...")
+	# S . / . SS: swinging the fork down sweeps the diagonal sausage and rolls it down.
+	var diag := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 1, true)]}
+	var d1: Variant = Rules.try_move(g, diag, "turn_right")
+	_check(d1 != null and d1["facing"] == Vector2i.DOWN, "swing with diagonal sausage turns")
+	_check(d1["sausages"][0]["pos"] == Vector2i(1, 2), "diagonal sausage pushed down")
+	_check(d1["sausages"][0]["up_side"] == 1, "diagonal sausage rolls")
+	# Two sausages: the diagonal one goes down, the one in the fork's final tile goes left.
+	var g2 := Grid.from_text(".....\n.....\n.....\n.....")
+	var both := {
+		"pos": Vector2i(1, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [_sau(1, 1, false), _sau(2, 1, true)]
+	}
+	var d2: Variant = Rules.try_move(g2, both, "turn_right")
+	_check(d2["sausages"][1]["pos"] == Vector2i(2, 2), "corner sausage pushed down")
+	_check(d2["sausages"][0]["pos"] == Vector2i(0, 1), "final-tile sausage pushed left")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
