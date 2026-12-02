@@ -19,6 +19,7 @@ const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
 
 ## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
+const SAUSAGE_RADIUS: float = 0.3
 const STEP_TIME: float = 0.15
 
 var grid: Grid
@@ -75,7 +76,19 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 	node.position = _sausage_world(pos, horizontal)
 	node.rotation.y = 0.0 if horizontal else PI / 2.0
 	for x: float in [-0.5, 0.5]:
-		_add_block(Vector3(x, 0.3, 0), Vector3(1.0, 0.6, 0.6), Sausage.RAW_COLOR, node)
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = SAUSAGE_RADIUS
+		mesh.bottom_radius = SAUSAGE_RADIUS
+		mesh.height = 1.0
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Sausage.RAW_COLOR
+		mesh.material = material
+		var half := MeshInstance3D.new()
+		half.mesh = mesh
+		half.position = Vector3(x, SAUSAGE_RADIUS, 0)
+		# A cylinder stands along Y by default; turn it onto its side, along X.
+		half.rotation.z = PI / 2.0
+		node.add_child(half)
 	_sausage_nodes.append(node)
 	_state["sausages"].append({"pos": pos, "horizontal": horizontal})
 
@@ -91,7 +104,7 @@ func _paint_sausage(node: Node3D, data: Dictionary) -> void:
 	var cooked: Array = data.get("cooked", [[0, 0], [0, 0]])
 	var up: int = data.get("up_side", 0)
 	for half: int in 2:
-		var mesh: BoxMesh = (node.get_child(half) as MeshInstance3D).mesh
+		var mesh: PrimitiveMesh = (node.get_child(half) as MeshInstance3D).mesh
 		(mesh.material as StandardMaterial3D).albedo_color = Sausage.LEVEL_COLORS[cooked[up][half]]
 
 
@@ -112,7 +125,7 @@ func _sync_sausages(old_sausages: Array) -> void:
 		# Rolling about the long axis (local x); yaw of a vertical one flips the sign.
 		var turn: float = (delta.y if horizontal else delta.x) * PI / 2.0
 		_tween.tween_property(node, "rotation:x", turn, STEP_TIME).as_relative()
-		# Repaint at the end: a square block looks the same after a quarter-turn.
+		# Repaint at the end: a round sausage looks the same after a turn.
 		_tween.chain().tween_callback(_finish_roll.bind(node, data))
 
 
