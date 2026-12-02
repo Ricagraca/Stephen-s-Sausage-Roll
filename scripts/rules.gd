@@ -26,10 +26,17 @@ static func step(pos: Vector2i, facing: Vector2i, dir: int) -> Vector2i:
 	return pos + facing * dir
 
 
-## A step is allowed if Stephen and his fork both stay on the map, and Stephen stays out of water.
+## True if the step would put Stephen's feet on a grill (he refuses, and screams).
+static func steps_onto_grill(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
+	var target: Vector2i = step(pos, facing, dir)
+	return grid.in_bounds(target) and grid.get_tile(target) == Grid.Tile.GRILL
+
+
+## A step is allowed if Stephen and his fork both stay on the map, and Stephen stays off
+## water and off hot grills.
 static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
 	var target: Vector2i = step(pos, facing, dir)
-	if not grid.in_bounds(target) or grid.get_tile(target) == Grid.Tile.WATER:
+	if not grid.in_bounds(target) or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL]:
 		return false
 	return _fork_ok(grid, target, facing)
 

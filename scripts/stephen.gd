@@ -41,6 +41,17 @@ func try_move(grid: Grid, dir: int) -> bool:
 	return true
 
 
+## Placeholder scream (no audio asset yet): flash red and shake sideways.
+func scream() -> void:
+	_tween = create_tween()
+	modulate = Color.RED
+	for i in 3:
+		_tween.tween_property(self, "position:x", position.x + 6.0, 0.03)
+		_tween.tween_property(self, "position:x", position.x - 6.0, 0.03)
+	_tween.tween_callback(_snap_to_tile)
+	_tween.tween_callback(func() -> void: modulate = Color.WHITE)
+
+
 ## True while a step or turn animation runs.
 func is_busy() -> bool:
 	return _tween != null and _tween.is_running()
