@@ -19,6 +19,11 @@ Early development: the single-player building blocks exist, there is no complete
 **Next:** grill cooking, level 1 from a data file, win screen, undo/restart, losing in water, then multiplayer.
 Open work is tracked as GitHub issues; each one is a branch and a small pull request.
 
+### Demo
+Forward and backward pushes, and the fork swing (E) rolling a sausage on the corner tile (from PR #89):
+
+https://github.com/user-attachments/assets/fa53108f-0485-4b2e-904b-9c97ff092338
+
 ## Controls
 | Key | Action |
 |-----|--------|
