@@ -1,0 +1,71 @@
+class_name LevelView3D
+extends Node3D
+## Draws a Grid as 3D blocks: one box per tile, plus Stephen and his fork.
+## Only renders; never changes the grid. Movement and sausages come in later PRs.
+
+## Grid x -> world x, grid y -> world z (Godot 3D uses Y as "up").
+const TILE_SIZE: float = 1.0
+const GROUND_HEIGHT: float = 0.5
+
+const TILE_COLORS: Dictionary = {
+	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
+	Grid.Tile.GRASS: Color(0.3, 0.7, 0.3),
+	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
+}
+const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
+const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
+
+# Placeholder until levels are loaded from files (#61), same as the 2D view.
+const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
+
+var grid: Grid
+
+
+func _ready() -> void:
+	grid = Grid.from_text(DEMO_LEVEL)
+	if grid == null:
+		push_error("LevelView3D: demo level text is malformed")
+		return
+	for y: int in grid.height:
+		for x: int in grid.width:
+			var tile: Grid.Tile = grid.get_tile(Vector2i(x, y))
+			# Water sits lower than land so the island reads as raised ground.
+			var h: float = 0.1 if tile == Grid.Tile.WATER else GROUND_HEIGHT
+			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), TILE_COLORS[tile])
+	_spawn_stephen()
+	_place_camera()
+
+
+## Centre of a grid cell in world space, at ground level.
+func grid_to_world(pos: Vector2i) -> Vector3:
+	return Vector3(pos.x, GROUND_HEIGHT, pos.y) * TILE_SIZE
+
+
+func _spawn_stephen() -> void:
+	if grid.stephen_start == Vector2i(-1, -1):
+		return
+	var base: Vector3 = grid_to_world(grid.stephen_start)
+	_add_block(base + Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR)
+	# Fork: a thin block one half-tile ahead of him. Starts facing RIGHT like Stephen.
+	_add_block(base + Vector3(0.6, 0.4, 0), Vector3(0.6, 0.1, 0.1), FORK_COLOR)
+
+
+## Looks down at the middle of the map from a diagonal, like the original game.
+func _place_camera() -> void:
+	var camera := Camera3D.new()
+	add_child(camera)
+	var centre := Vector3(grid.width / 2.0, 0.0, grid.height / 2.0)
+	camera.position = centre + Vector3(0, 7, 7)
+	camera.look_at(centre)
+
+
+func _add_block(pos: Vector3, size: Vector3, color: Color) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh.material = material
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = pos
+	add_child(node)
