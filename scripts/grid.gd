@@ -17,6 +17,8 @@ var height: int
 var stephen_start: Vector2i = Vector2i(-1, -1)
 # Flat row-by-row array instead of nested arrays: one simple list that is cheap to copy (undo).
 var _tiles: Array[int] = []
+# Parallel to _tiles (same index); 0 = ground. Named elevation because height means row count.
+var _elevation: Array[int] = []
 
 
 func _init(w: int, h: int, fill: Tile = Tile.WATER) -> void:
@@ -24,6 +26,8 @@ func _init(w: int, h: int, fill: Tile = Tile.WATER) -> void:
 	height = h
 	_tiles.resize(w * h)
 	_tiles.fill(fill)
+	_elevation.resize(w * h)
+	_elevation.fill(0)
 
 
 func in_bounds(pos: Vector2i) -> bool:
@@ -44,12 +48,26 @@ func set_tile(pos: Vector2i, tile: Tile) -> void:
 	_tiles[pos.y * width + pos.x] = tile
 
 
+func get_elevation(pos: Vector2i) -> int:
+	# Off the map counts as ground level, like get_tile's safe answer.
+	if not in_bounds(pos):
+		return 0
+	return _elevation[pos.y * width + pos.x]
+
+
+func set_elevation(pos: Vector2i, elevation: int) -> void:
+	if not in_bounds(pos):
+		push_error("Grid.set_elevation: %s is outside the grid" % pos)
+		return
+	_elevation[pos.y * width + pos.x] = elevation
+
+
 ## Builds a grid from text like "~~~\n~.#\n~~~". Returns null if the text is malformed.
+## An optional digit map (0-9) after a blank line sets each tile's elevation.
 static func from_text(text: String) -> Grid:
-	var rows: PackedStringArray = []
-	# strip_edges also removes Windows "\r" line endings.
-	for line: String in text.strip_edges().split("\n"):
-		rows.append(line.strip_edges())
+	# Dropping "\r" first makes Windows line endings behave like "\n".
+	var blocks: PackedStringArray = text.replace("\r", "").strip_edges().split("\n\n", false, 1)
+	var rows: PackedStringArray = _rows(blocks[0])
 	var grid := Grid.new(rows[0].length(), rows.size())
 	for y: int in rows.size():
 		if rows[y].length() != grid.width:
@@ -65,7 +83,33 @@ static func from_text(text: String) -> Grid:
 				push_error("Grid.from_text: unknown tile '%s'" % ch)
 				return null
 			grid.set_tile(Vector2i(x, y), CHAR_TO_TILE[ch])
+	if blocks.size() > 1 and not grid._read_elevation(_rows(blocks[1])):
+		return null
 	return grid
+
+
+static func _rows(block: String) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	for line: String in block.strip_edges().split("\n"):
+		rows.append(line.strip_edges())
+	return rows
+
+
+## Fills elevation from digit rows. Returns false if the size or a character is wrong.
+func _read_elevation(rows: PackedStringArray) -> bool:
+	if rows.size() != height:
+		push_error("Grid.from_text: elevation map must have %d rows" % height)
+		return false
+	for y: int in height:
+		if rows[y].length() != width:
+			push_error("Grid.from_text: elevation row %d has a different width" % y)
+			return false
+		for x: int in width:
+			if not rows[y][x].is_valid_int():
+				push_error("Grid.from_text: elevation '%s' is not a digit" % rows[y][x])
+				return false
+			set_elevation(Vector2i(x, y), rows[y][x].to_int())
+	return true
 
 
 ## Inverse of from_text, handy for printing and tests.
@@ -80,4 +124,14 @@ func to_text() -> String:
 			else:
 				line += str(CHAR_TO_TILE.find_key(get_tile(pos)))
 		lines.append(line)
-	return "\n".join(lines)
+	var text := "\n".join(lines)
+	# Only write the optional elevation block when some tile is raised.
+	if _elevation.any(func(e: int) -> bool: return e != 0):
+		var digits: PackedStringArray = []
+		for y: int in height:
+			var line := ""
+			for x: int in width:
+				line += str(get_elevation(Vector2i(x, y)))
+			digits.append(line)
+		text += "\n\n" + "\n".join(digits)
+	return text
