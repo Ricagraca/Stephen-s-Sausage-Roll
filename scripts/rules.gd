@@ -77,7 +77,12 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		return next
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
 		return null
-	var hit: int = sausage_at(state["sausages"], fork_tile(state["pos"], state["facing"]))
+	# Stephen's own body must not step onto a sausage lying under the fork.
+	var ahead: Vector2i = step(state["pos"], state["facing"], 1)
+	if sausage_at(state["sausages"], ahead) >= 0:
+		return null
+	# The fork moves one tile forward and pushes whatever is in the tile it moves into.
+	var hit: int = sausage_at(state["sausages"], fork_tile(ahead, state["facing"]))
 	if hit >= 0:
 		_push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
