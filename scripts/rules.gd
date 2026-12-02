@@ -59,6 +59,34 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
+	var next: Variant = _move(grid, state, action)
+	if next != null:
+		cook(grid, state["sausages"], next["sausages"])
+	return next
+
+
+## Cooks the down side (1 - up_side) of every sausage that moved or rolled this turn.
+## Each side has two 1x1 segments, one per tile, with their own level: 0 raw, 1 cooked,
+## 2 burned. A segment on a grill gains one level, so a second pass over a grill burns it.
+## Sausages that did not move are skipped, otherwise turning in place would keep cooking.
+## state["cooked"][side][segment] is stored per sausage, so sausages never share levels.
+static func cook(grid: Grid, before: Array, after: Array) -> void:
+	for i in after.size():
+		var s: Dictionary = after[i]
+		var cooked: Array = s.get("cooked", [[0, 0], [0, 0]])
+		var old: Dictionary = before[i]
+		var moved: bool = s["pos"] != old["pos"] or s.get("up_side", 0) != old.get("up_side", 0)
+		if moved:
+			var down: int = 1 - s.get("up_side", 0)
+			var tiles: Array[Vector2i] = sausage_tiles(s)
+			for seg in tiles.size():
+				if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
+					cooked[down][seg] = mini(cooked[down][seg] + 1, 2)
+		s["cooked"] = cooked
+
+
+## The movement part of try_move, before cooking.
+static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Dictionary = state.duplicate(true)
 	if action == "turn_left" or action == "turn_right":
 		return _try_turn(grid, next, -1 if action == "turn_left" else 1)
@@ -116,9 +144,10 @@ static func _push(sausages: Array, index: int, dir: Vector2i) -> void:
 	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
 	var rolls: bool = dir != axis and dir != -axis
 	var up: int = s.get("up_side", 0)
-	var moved: Dictionary = {
-		"pos": s["pos"] + dir, "horizontal": s["horizontal"], "up_side": 1 - up if rolls else up
-	}
+	# Copy first so extra keys (like "cooked") survive the push.
+	var moved: Dictionary = s.duplicate(true)
+	moved["pos"] = s["pos"] + dir
+	moved["up_side"] = 1 - up if rolls else up
 	for tile in sausage_tiles(moved):
 		# A sausage in the way gets pushed the same way (it rolls if the push is sideways to it).
 		# Recomputed per tile: pushing it away may also have freed the second tile.

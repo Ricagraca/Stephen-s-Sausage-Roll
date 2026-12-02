@@ -17,6 +17,7 @@ func _init() -> void:
 	_test_push()
 	_test_turn_push()
 	_test_corner_push()
+	_test_cook()
 	quit(1 if _failed else 0)
 
 
@@ -138,6 +139,31 @@ func _test_corner_push() -> void:
 	var d2: Variant = Rules.try_move(g2, both, "turn_right")
 	_check(d2["sausages"][1]["pos"] == Vector2i(2, 2), "corner sausage pushed down")
 	_check(d2["sausages"][0]["pos"] == Vector2i(0, 1), "final-tile sausage pushed left")
+
+
+func _test_cook() -> void:
+	# Row 0: grass, grass, grill, grill. Row 1: grass only.
+	var g := Grid.from_text("..##\n....")
+	var before: Array = [_sau(0, 0, true), _sau(0, 1, true)]
+	var after: Array = [_sau(1, 0, true), _sau(1, 1, true)]
+	Rules.cook(g, before, after)
+	# Only the half on the grill cooks, on the down side (side 1 when up_side is 0).
+	_check(after[0]["cooked"] == [[0, 0], [0, 1]], "only the half on the grill cooks")
+	_check(after[1]["cooked"] == [[0, 0], [0, 0]], "grass cooks nothing")
+	# A second pass over the same half burns it.
+	var again: Array = [after[0].duplicate(true)]
+	var next: Array = [again[0].duplicate(true)]
+	next[0]["pos"] = Vector2i(2, 0)
+	Rules.cook(g, again, next)
+	_check(next[0]["cooked"][1] == [1, 2], "second pass burns the same half, cooks the new one")
+	var third: Array = [next[0].duplicate(true)]
+	third[0]["pos"] = Vector2i(1, 0)
+	Rules.cook(g, next, third)
+	_check(third[0]["cooked"][1] == [1, 2], "burned stays burned (max level)")
+	# A sausage that did not move is not cooked again.
+	var still: Array = [third[0].duplicate(true)]
+	Rules.cook(g, third, still)
+	_check(still[0]["cooked"] == third[0]["cooked"], "unmoved sausage does not cook")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
