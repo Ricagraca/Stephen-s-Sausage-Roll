@@ -59,6 +59,26 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
+	var next: Variant = _move(grid, state, action)
+	if next != null:
+		cook(grid, next["sausages"])
+	return next
+
+
+## Sausage side that touches a grill after a move gets cooked. Side 1 - up_side faces down.
+## Each sausage keeps its own "cooked" flags, so two sausages never share a cooked side.
+static func cook(grid: Grid, sausages: Array) -> void:
+	for s in sausages:
+		var down: int = 1 - s.get("up_side", 0)
+		var cooked: Array = s.get("cooked", [false, false])
+		for tile in sausage_tiles(s):
+			if grid.get_tile(tile) == Grid.Tile.GRILL:
+				cooked[down] = true
+		s["cooked"] = cooked
+
+
+## The movement part of try_move, before cooking.
+static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Dictionary = state.duplicate(true)
 	if action == "turn_left" or action == "turn_right":
 		return _try_turn(grid, next, -1 if action == "turn_left" else 1)
@@ -116,9 +136,10 @@ static func _push(sausages: Array, index: int, dir: Vector2i) -> void:
 	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
 	var rolls: bool = dir != axis and dir != -axis
 	var up: int = s.get("up_side", 0)
-	var moved: Dictionary = {
-		"pos": s["pos"] + dir, "horizontal": s["horizontal"], "up_side": 1 - up if rolls else up
-	}
+	# Copy first so extra keys (like "cooked") survive the push.
+	var moved: Dictionary = s.duplicate(true)
+	moved["pos"] = s["pos"] + dir
+	moved["up_side"] = 1 - up if rolls else up
 	for tile in sausage_tiles(moved):
 		# A sausage in the way gets pushed the same way (it rolls if the push is sideways to it).
 		# Recomputed per tile: pushing it away may also have freed the second tile.

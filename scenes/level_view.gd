@@ -95,6 +95,8 @@ func _apply(action: String) -> void:
 	_stephen.show_state(_state["pos"], _state["facing"])
 	for i in _sausage_nodes.size():
 		var s: Dictionary = _state["sausages"][i]
+		_sausage_nodes[i].cooked.assign(s.get("cooked", [false, false]))
+		_sausage_nodes[i].queue_redraw()
 		if (
 			s["pos"] != _sausage_nodes[i].grid_pos
 			or s.get("up_side", 0) != _sausage_nodes[i].up_side

@@ -17,6 +17,7 @@ func _init() -> void:
 	_test_push()
 	_test_turn_push()
 	_test_corner_push()
+	_test_cook()
 	quit(1 if _failed else 0)
 
 
@@ -138,6 +139,22 @@ func _test_corner_push() -> void:
 	var d2: Variant = Rules.try_move(g2, both, "turn_right")
 	_check(d2["sausages"][1]["pos"] == Vector2i(2, 2), "corner sausage pushed down")
 	_check(d2["sausages"][0]["pos"] == Vector2i(0, 1), "final-tile sausage pushed left")
+
+
+func _test_cook() -> void:
+	# Row 0: grass, grass, grill, grill. A horizontal sausage at x=1 covers grass + grill.
+	var g := Grid.from_text("..##\n....")
+	var sausages: Array = [_sau(1, 0, true), _sau(0, 1, true)]
+	Rules.cook(g, sausages)
+	_check(sausages[0]["cooked"] == [true, false], "down side cooks on grill")
+	_check(sausages[1]["cooked"] == [false, false], "grass cooks nothing")
+	# Roll it: side 1 is now down, on grass, so side 0 keeps its flag and side 1 stays raw.
+	sausages[0]["up_side"] = 1
+	Rules.cook(g, sausages)
+	_check(sausages[0]["cooked"] == [true, false], "cooked flag is kept after a roll")
+	var st := {"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT, "sausages": [sausages[0]]}
+	var moved: Variant = Rules.try_move(g, st, "forward")
+	_check(moved["sausages"][0]["cooked"][0], "cooked flag survives try_move")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
