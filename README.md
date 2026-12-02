@@ -20,7 +20,9 @@ Early development: the single-player building blocks exist, there is no complete
 Open work is tracked as GitHub issues; each one is a branch and a small pull request.
 
 ## Demo video
-[Watch the test scenarios (docs/tests-demo.mp4)](docs/tests-demo.mp4): 7 short clips of the push, roll,
+![Test scenarios demo](docs/tests-demo.gif)
+
+7 short clips (also as [mp4](docs/tests-demo.mp4)) of the push, roll,
 chain and fall rules that `tests/` checks, replayed on the real level view.
 
 ## Controls
