@@ -47,6 +47,8 @@ const STEP_TIME: float = 0.15
 var grid: Grid
 
 var _stephen: Node3D
+# Stephen's body only; it rises on raised tiles while the fork and sausages stay at ground level.
+var _body: Node3D
 # One Node3D per sausage, same order as _state["sausages"]; each holds two half-blocks.
 var _sausage_nodes: Array[Node3D] = []
 # What the rules work on; the blocks only mirror it.
@@ -78,8 +80,7 @@ func _ready() -> void:
 
 ## Centre of a grid cell in world space, at ground level.
 func grid_to_world(pos: Vector2i) -> Vector3:
-	var top: float = GROUND_HEIGHT + grid.get_elevation(pos) * ELEVATION_STEP
-	return Vector3(pos.x, top, pos.y) * TILE_SIZE
+	return Vector3(pos.x, GROUND_HEIGHT, pos.y) * TILE_SIZE
 
 
 func _spawn_stephen() -> void:
@@ -89,7 +90,10 @@ func _spawn_stephen() -> void:
 	_stephen = Node3D.new()
 	add_child(_stephen)
 	_stephen.position = grid_to_world(grid.stephen_start)
-	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _stephen)
+	_body = Node3D.new()
+	_stephen.add_child(_body)
+	_body.position.y = grid.get_elevation(grid.stephen_start) * ELEVATION_STEP
+	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _body)
 	_spawn_fork()
 
 
@@ -207,6 +211,8 @@ func _apply(action: String) -> void:
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_stephen, "position", grid_to_world(_state["pos"]), STEP_TIME)
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
+	var lift: float = grid.get_elevation(_state["pos"]) * ELEVATION_STEP
+	_tween.tween_property(_body, "position:y", lift, STEP_TIME)
 	_sync_sausages(old_sausages)
 
 
