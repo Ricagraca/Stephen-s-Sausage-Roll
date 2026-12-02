@@ -48,6 +48,15 @@ func _spawn_stephen() -> void:
 	_stephen.position = grid_to_world(grid.stephen_start)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if _stephen == null:
+		return
+	if event.is_action_pressed("turn_left"):
+		_stephen.try_turn(-1)
+	elif event.is_action_pressed("turn_right"):
+		_stephen.try_turn(1)
+
+
 func _draw() -> void:
 	if grid == null:
 		return
