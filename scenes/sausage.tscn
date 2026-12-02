@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sausage.gd" id="1_sausage"]
+
+[node name="Sausage" type="Node2D"]
+script = ExtResource("1_sausage")
