@@ -61,19 +61,27 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Variant = _move(grid, state, action)
 	if next != null:
-		cook(grid, next["sausages"])
+		cook(grid, state["sausages"], next["sausages"])
 	return next
 
 
-## Sausage side that touches a grill after a move gets cooked. Side 1 - up_side faces down.
-## Each sausage keeps its own "cooked" flags, so two sausages never share a cooked side.
-static func cook(grid: Grid, sausages: Array) -> void:
-	for s: Dictionary in sausages:
-		var down: int = 1 - s.get("up_side", 0)
-		var cooked: Array = s.get("cooked", [false, false])
-		for tile in sausage_tiles(s):
-			if grid.get_tile(tile) == Grid.Tile.GRILL:
-				cooked[down] = true
+## Cooks the down side (1 - up_side) of every sausage that moved or rolled this turn.
+## Each side has two 1x1 segments, one per tile, with their own level: 0 raw, 1 cooked,
+## 2 burned. A segment on a grill gains one level, so a second pass over a grill burns it.
+## Sausages that did not move are skipped, otherwise turning in place would keep cooking.
+## state["cooked"][side][segment] is stored per sausage, so sausages never share levels.
+static func cook(grid: Grid, before: Array, after: Array) -> void:
+	for i in after.size():
+		var s: Dictionary = after[i]
+		var cooked: Array = s.get("cooked", [[0, 0], [0, 0]])
+		var old: Dictionary = before[i]
+		var moved: bool = s["pos"] != old["pos"] or s.get("up_side", 0) != old.get("up_side", 0)
+		if moved:
+			var down: int = 1 - s.get("up_side", 0)
+			var tiles: Array[Vector2i] = sausage_tiles(s)
+			for seg in tiles.size():
+				if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
+					cooked[down][seg] = mini(cooked[down][seg] + 1, 2)
 		s["cooked"] = cooked
 
 
