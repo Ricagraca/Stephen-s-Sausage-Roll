@@ -54,6 +54,11 @@ func _spawn_stephen() -> void:
 
 
 func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
+	# A sausage fully in water is a lost game (see the lose issue); never start in that state.
+	var second: Vector2i = pos + (Vector2i.RIGHT if horizontal else Vector2i.DOWN)
+	if grid.get_tile(pos) == Grid.Tile.WATER and grid.get_tile(second) == Grid.Tile.WATER:
+		push_error("LevelView: sausage at %s would be fully in water" % pos)
+		return
 	var sausage: Sausage = SAUSAGE_SCENE.instantiate()
 	add_child(sausage)
 	sausage.grid_pos = pos
