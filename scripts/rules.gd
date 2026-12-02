@@ -38,6 +38,9 @@ static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> b
 	var target: Vector2i = step(pos, facing, dir)
 	if not grid.in_bounds(target) or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL]:
 		return false
+	# No climbing: Stephen can only step between tiles of the same elevation.
+	if grid.get_elevation(target) != grid.get_elevation(pos):
+		return false
 	return _fork_ok(grid, target, facing)
 
 
@@ -67,6 +70,8 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Variant = _move(grid, state, action)
+	if next != null and _climbs(grid, state["sausages"], next["sausages"]):
+		return null
 	if next != null:
 		cook(grid, state["sausages"], next["sausages"])
 	return next
@@ -90,6 +95,19 @@ static func cook(grid: Grid, before: Array, after: Array) -> void:
 				if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
 					cooked[down][seg] = mini(cooked[down][seg] + 1, 2)
 		s["cooked"] = cooked
+
+
+## True if any sausage that moved ends on a different elevation than it started on.
+## Blocking the push also blocks Stephen, because the whole action is then rejected.
+static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
+	for i: int in before.size():
+		if before[i]["pos"] == after[i]["pos"]:
+			continue
+		var level: int = grid.get_elevation(before[i]["pos"])
+		for tile: Vector2i in sausage_tiles(after[i]):
+			if grid.get_elevation(tile) != level:
+				return true
+	return false
 
 
 ## The movement part of try_move, before cooking.
