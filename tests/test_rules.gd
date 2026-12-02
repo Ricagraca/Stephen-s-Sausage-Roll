@@ -13,6 +13,7 @@ func _init() -> void:
 		f = Rules.turn(f, 1)
 	_check(f == Vector2i.UP, "four right turns return to start")
 	_test_move()
+	_test_elevation()
 	_test_fork()
 	_test_push()
 	_test_turn_push()
@@ -34,6 +35,17 @@ func _test_move() -> void:
 	_check(not Rules.can_move(g, Vector2i(1, 0), Vector2i.LEFT, -1), "backward onto grill")
 	_check(not Rules.can_move(g, Vector2i(1, 0), Vector2i.RIGHT, -1), "backward into water")
 	_check(Rules.step(Vector2i(2, 2), Vector2i.UP, -1) == Vector2i(2, 3), "backward = opposite")
+
+
+func _test_elevation() -> void:
+	# Row 0: three ground tiles then a raised one. Row 1 is all ground.
+	var g := Grid.from_text("....\n....\n\n0001\n0000")
+	_check(not Rules.can_move(g, Vector2i(2, 0), Vector2i.RIGHT, 1), "Stephen cannot climb")
+	_check(Rules.can_move(g, Vector2i(0, 0), Vector2i.RIGHT, 1), "flat step still works")
+	var flat := {"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(2, 1, false)]}
+	_check(Rules.try_move(g, flat, "forward") != null, "sausage pushed on flat ground")
+	var up := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(2, 0, false)]}
+	_check(Rules.try_move(g, up, "forward") == null, "sausage cannot be pushed up")
 
 
 func _test_fork() -> void:
