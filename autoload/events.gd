@@ -9,4 +9,7 @@ signal level_completed
 signal level_reset
 
 @warning_ignore("unused_signal")
+signal stephen_screamed
+
+@warning_ignore("unused_signal")
 signal move_made(direction: Vector2i)

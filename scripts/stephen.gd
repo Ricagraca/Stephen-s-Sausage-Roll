@@ -5,6 +5,8 @@ extends Node2D
 ## Tile size in pixels; must match LevelView.TILE_SIZE.
 const TILE_SIZE: int = 64
 
+const SCREAM_SOUND: AudioStream = preload("res://assets/audio/stephen_scream.mp3")
+
 var grid_pos: Vector2i = Vector2i.ZERO
 ## One of Vector2i.UP/DOWN/LEFT/RIGHT.
 var facing: Vector2i = Vector2i.RIGHT
@@ -12,6 +14,7 @@ var facing: Vector2i = Vector2i.RIGHT
 # Angle the marker is drawn at. Tweened, so it lags behind `facing` during a turn.
 var _angle: float = 0.0
 var _tween: Tween
+var _scream_player: AudioStreamPlayer
 
 
 ## Turns 90 degrees (dir -1 left, 1 right). Returns false if rejected or still animating.
@@ -39,6 +42,24 @@ func try_move(grid: Grid, dir: int) -> bool:
 	# Safety net: whatever the tween did, rest exactly on the tile.
 	_tween.tween_callback(_snap_to_tile)
 	return true
+
+
+## Plays the scream sound, flashes red and shakes sideways.
+func scream() -> void:
+	# Created on demand so the scene file needs no extra node.
+	if _scream_player == null:
+		_scream_player = AudioStreamPlayer.new()
+		_scream_player.stream = SCREAM_SOUND
+		add_child(_scream_player)
+	if not _scream_player.playing:
+		_scream_player.play()
+	_tween = create_tween()
+	modulate = Color.RED
+	for i in 3:
+		_tween.tween_property(self, "position:x", position.x + 6.0, 0.03)
+		_tween.tween_property(self, "position:x", position.x - 6.0, 0.03)
+	_tween.tween_callback(_snap_to_tile)
+	_tween.tween_callback(func() -> void: modulate = Color.WHITE)
 
 
 ## True while a step or turn animation runs.
