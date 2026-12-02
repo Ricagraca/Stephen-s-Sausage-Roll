@@ -9,6 +9,10 @@ config/name="Stephen's Sausage Roll"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4")
 
+[autoload]
+
+Events="*res://autoload/events.gd"
+
 [display]
 
 window/size/viewport_width=1280
