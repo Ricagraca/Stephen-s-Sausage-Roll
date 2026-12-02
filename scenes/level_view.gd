@@ -14,10 +14,11 @@ const TILE_COLORS: Dictionary = {
 const STEPHEN_SCENE: PackedScene = preload("res://scenes/stephen.tscn")
 const SAUSAGE_SCENE: PackedScene = preload("res://scenes/sausage.tscn")
 
-# Placeholder until levels are loaded from files (#61).
-const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
+const LEVEL_PATH: String = "res://levels/level_01.txt"
 
 var grid: Grid
+
+var _level: LevelLoader
 
 var _stephen: Stephen
 # The game state the rules work on; nodes below only mirror it (see Rules.try_move).
@@ -28,17 +29,16 @@ var _sausage_nodes: Array[Sausage] = []
 
 
 func _ready() -> void:
-	grid = Grid.from_text(DEMO_LEVEL)
-	if grid == null:
-		push_error("LevelView: demo level text is malformed")
+	_level = LevelLoader.parse(FileAccess.get_file_as_string(LEVEL_PATH))
+	if _level == null:
+		push_error("LevelView: %s is malformed" % LEVEL_PATH)
 		return
+	grid = _level.grid
 	# Anything outside the grid looks like open water, since the camera follows Stephen.
 	RenderingServer.set_default_clear_color(TILE_COLORS[Grid.Tile.WATER])
 	_spawn_stephen()
-	# Temporary demo sausages until the level loader (#61).
-	_spawn_sausage(Vector2i(5, 2), true)
-	_spawn_sausage(Vector2i(7, 5), false)
-	_spawn_sausage(Vector2i(3, 2), false)
+	for s: Dictionary in _level.sausages:
+		_spawn_sausage(s["pos"], s["horizontal"])
 	SausageRules.cook_initial(grid, _state["sausages"])
 	for i in _sausage_nodes.size():
 		_sausage_nodes[i].cooked = _state["sausages"][i]["cooked"]
@@ -56,6 +56,8 @@ func _spawn_stephen() -> void:
 	if grid.stephen_start == Vector2i(-1, -1):
 		return
 	_stephen = STEPHEN_SCENE.instantiate()
+	# Set before add_child so Stephen's _ready draws the fork the right way.
+	_stephen.facing = _level.facing
 	add_child(_stephen)
 	_stephen.grid_pos = grid.stephen_start
 	_stephen.position = grid_to_world(grid.stephen_start)
