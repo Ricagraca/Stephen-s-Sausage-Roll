@@ -84,14 +84,17 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	return next
 
 
-## Slides sausage `index` one tile along `dir` if the push is end-on and the spot is free.
+## Moves sausage `index` one tile along `dir` if the spot is free. End-on = slide;
+## sideways = roll, which also flips the side facing up.
 ## Water does not block: a sausage fully in water is a loss, decided elsewhere (#85).
 static func _push(sausages: Array, index: int, dir: Vector2i, grid: Grid) -> bool:
 	var s: Dictionary = sausages[index]
 	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
-	if dir != axis and dir != -axis:
-		return false  # sideways push = rolling, a later issue (#58)
-	var moved: Dictionary = {"pos": s["pos"] + dir, "horizontal": s["horizontal"]}
+	var rolls: bool = dir != axis and dir != -axis
+	var up: int = s.get("up_side", 0)
+	var moved: Dictionary = {
+		"pos": s["pos"] + dir, "horizontal": s["horizontal"], "up_side": 1 - up if rolls else up
+	}
 	for tile in sausage_tiles(moved):
 		if not grid.in_bounds(tile) or sausage_at(sausages, tile, index) >= 0:
 			return false

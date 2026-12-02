@@ -59,7 +59,16 @@ func _test_push() -> void:
 	}
 	_check(Rules.try_move(g, two, "forward") == null, "push into other sausage blocked")
 	var side := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, false)]}
-	_check(Rules.try_move(g, side, "forward") == null, "sideways push not yet allowed")
+	var rolled: Variant = Rules.try_move(g, side, "forward")
+	_check(rolled != null and rolled["sausages"][0]["pos"] == Vector2i(2, 0), "roll moves 1 tile")
+	_check(rolled["sausages"][0]["up_side"] == 1, "roll flips up_side")
+	_check(rolled["sausages"][0]["horizontal"] == false, "roll keeps orientation")
+	var again: Variant = Rules.try_move(g, rolled, "forward")
+	_check(again["sausages"][0]["up_side"] == 0, "second roll flips back")
+	var slid: Variant = Rules.try_move(g, st, "forward")
+	_check(slid["sausages"][0].get("up_side", 0) == 0, "end-on push keeps up_side")
+	var edge := {"pos": Vector2i(3, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(4, 0, false)]}
+	_check(Rules.try_move(g, edge, "forward") == null, "roll off map blocked")
 	var back: Variant = Rules.try_move(g, r, "backward")
 	_check(back != null and back["pos"] == Vector2i(0, 0), "backward steps back")
 	_check(Rules.try_move(g, st, "backward") == null, "backward off map blocked")
