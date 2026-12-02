@@ -11,9 +11,14 @@ static func turn(facing: Vector2i, dir: int) -> Vector2i:
 	return Vector2i(facing.y, -facing.x)
 
 
-## Whether a turn is allowed. Always true until forks and sausages exist (#55+).
-static func can_turn(_facing: Vector2i, _dir: int) -> bool:
-	return true
+## Tile the fork occupies: the one directly in front of Stephen.
+static func fork_tile(pos: Vector2i, facing: Vector2i) -> Vector2i:
+	return pos + facing
+
+
+## A turn is allowed if the fork, swung to the new facing, stays on the map.
+static func can_turn(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
+	return _fork_ok(grid, pos, turn(facing, dir))
 
 
 ## Tile reached by stepping from pos. dir is 1 (forward) or -1 (backward).
@@ -21,7 +26,15 @@ static func step(pos: Vector2i, facing: Vector2i, dir: int) -> Vector2i:
 	return pos + facing * dir
 
 
-## A step is allowed if it stays on the map and does not enter water.
+## A step is allowed if Stephen and his fork both stay on the map, and Stephen stays out of water.
 static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
 	var target: Vector2i = step(pos, facing, dir)
-	return grid.in_bounds(target) and grid.get_tile(target) != Grid.Tile.WATER
+	if not grid.in_bounds(target) or grid.get_tile(target) == Grid.Tile.WATER:
+		return false
+	return _fork_ok(grid, target, facing)
+
+
+## Water sits one level below the ground, so the fork may hang over it. Only the map edge
+## stops it for now; walls will join this check when they exist.
+static func _fork_ok(grid: Grid, pos: Vector2i, facing: Vector2i) -> bool:
+	return grid.in_bounds(fork_tile(pos, facing))
