@@ -13,6 +13,16 @@ const LEVEL_S := """
 ~S~
 ~~~"""
 
+const LEVEL_E := """
+~~~~~
+~..#~
+~~~~~
+
+00000
+00120
+00000
+"""
+
 var _failed := false
 
 
@@ -30,6 +40,13 @@ func _init() -> void:
 	_check(with_start.stephen_start == Vector2i(1, 1), "S sets stephen_start")
 	_check(with_start.get_tile(Vector2i(1, 1)) == Grid.Tile.GRASS, "S tile is grass")
 	_check(with_start.to_text() == LEVEL_S.strip_edges(), "S survives to_text")
+	var raised := Grid.from_text(LEVEL_E)
+	_check(raised.get_elevation(Vector2i(2, 1)) == 1, "(2,1) has elevation 1")
+	_check(raised.get_elevation(Vector2i(3, 1)) == 2, "(3,1) has elevation 2")
+	_check(raised.get_elevation(Vector2i(-1, 0)) == 0, "off the map is ground")
+	_check(raised.to_text() == LEVEL_E.strip_edges(), "elevation survives to_text")
+	_check(grid.get_elevation(Vector2i(1, 1)) == 0, "no elevation block means all 0")
+	_check(Grid.from_text("~~\n~~\n\n00") == null, "wrong elevation size is rejected")
 	quit(1 if _failed else 0)
 
 
