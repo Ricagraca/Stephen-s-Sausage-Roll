@@ -34,6 +34,25 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 - Cross-system messages go through the `Events` autoload (signals), not hard node paths.
 - Levels are data files in `levels/`.
 
+## Godot conventions (official style guide + best practices)
+- Folders: `scripts/` = pure logic only (no Node, no `extends Node*`). A script that extends a Node
+  lives next to its `.tscn` in `scenes/` with the same name (`stephen.tscn` + `stephen.gd`).
+  Existing `scripts/sausage.gd` and `scripts/stephen.gd` are Node scripts; move them in their own PR.
+- One concept per file; rules for a thing go in `<thing>_rules.gd`, drawing in the node script.
+- File order inside a script: `class_name`, `extends`, doc comment, signals, enums, constants,
+  `@export`, public vars, private vars (`_x`), `_ready`/`_process` callbacks, public funcs, private funcs.
+- "Call down, signal up": a parent calls methods on its children; a child tells its parent with a
+  signal. Siblings never reach for each other by node path; use the `Events` autoload.
+- A scene must work alone (press F6 on it). It gets what it needs from its parent, not by `get_node("../..")`.
+- Autoloads only for truly global services (`Events`, `Audio`, `Network`). Game state is NOT a global.
+- Game state is plain typed data passed in and out of `rules`. Avoid new magic dictionary keys:
+  document each key in the doc comment of the function that owns it.
+- Commit the `.uid` files Godot creates next to each `.gd` (Godot 4.4+): they keep references
+  valid when files are moved or renamed. Never commit `.godot/`.
+- Tests: pure rules are tested headless with `-s tests/test_*.gd`; anything needing autoloads is a
+  small test scene run with `res://tests/<name>.tscn`. Every bug fix adds a regression test.
+- Signals/functions/vars: `snake_case`; enum names `PascalCase`, enum values `UPPER_SNAKE`.
+
 ## GDScript style
 - Static typing everywhere (`var x: int`, `func f(a: Vector2i) -> bool`).
 - `snake_case` for files, functions, variables; `PascalCase` for classes and scene nodes.

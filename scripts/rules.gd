@@ -50,20 +50,6 @@ static func _fork_ok(grid: Grid, pos: Vector2i, facing: Vector2i) -> bool:
 	return grid.in_bounds(fork_tile(pos, facing))
 
 
-## Both tiles a sausage dict {pos, horizontal} covers; pos is the left/top one.
-static func sausage_tiles(s: Dictionary) -> Array[Vector2i]:
-	var along: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
-	return [s["pos"], s["pos"] + along]
-
-
-## Index of the sausage covering tile, or -1. `skip` lets a sausage ignore itself.
-static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
-	for i in sausages.size():
-		if i != skip and tile in sausage_tiles(sausages[i]):
-			return i
-	return -1
-
-
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.
 ## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
@@ -73,28 +59,8 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if next != null and _climbs(grid, state["sausages"], next["sausages"]):
 		return null
 	if next != null:
-		cook(grid, state["sausages"], next["sausages"])
+		SausageRules.cook(grid, state["sausages"], next["sausages"])
 	return next
-
-
-## Cooks the down side (1 - up_side) of every sausage that moved or rolled this turn.
-## Each side has two 1x1 segments, one per tile, with their own level: 0 raw, 1 cooked,
-## 2 burned. A segment on a grill gains one level, so a second pass over a grill burns it.
-## Sausages that did not move are skipped, otherwise turning in place would keep cooking.
-## state["cooked"][side][segment] is stored per sausage, so sausages never share levels.
-static func cook(grid: Grid, before: Array, after: Array) -> void:
-	for i in after.size():
-		var s: Dictionary = after[i]
-		var cooked: Array = s.get("cooked", [[0, 0], [0, 0]])
-		var old: Dictionary = before[i]
-		var moved: bool = s["pos"] != old["pos"] or s.get("up_side", 0) != old.get("up_side", 0)
-		if moved:
-			var down: int = 1 - s.get("up_side", 0)
-			var tiles: Array[Vector2i] = sausage_tiles(s)
-			for seg in tiles.size():
-				if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
-					cooked[down][seg] = mini(cooked[down][seg] + 1, 2)
-		s["cooked"] = cooked
 
 
 ## True if any sausage that moved ends on a different elevation than it started on.
@@ -104,7 +70,7 @@ static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
 		if before[i]["pos"] == after[i]["pos"]:
 			continue
 		var level: int = grid.get_elevation(before[i]["pos"])
-		for tile: Vector2i in sausage_tiles(after[i]):
+		for tile: Vector2i in SausageRules.sausage_tiles(after[i]):
 			if grid.get_elevation(tile) != level:
 				return true
 	return false
@@ -120,21 +86,21 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		if not can_move(grid, state["pos"], state["facing"], -1):
 			return null
 		# Stepping back pushes a sausage behind him away, the same way a forward step does.
-		var behind: int = sausage_at(state["sausages"], back)
+		var behind: int = SausageRules.sausage_at(state["sausages"], back)
 		if behind >= 0:
-			_push(next["sausages"], behind, -state["facing"])
+			SausageRules.push(next["sausages"], behind, -state["facing"])
 		next["pos"] = back
 		return next
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
 		return null
 	# Stephen's own body must not step onto a sausage lying under the fork.
 	var ahead: Vector2i = step(state["pos"], state["facing"], 1)
-	if sausage_at(state["sausages"], ahead) >= 0:
+	if SausageRules.sausage_at(state["sausages"], ahead) >= 0:
 		return null
 	# The fork moves one tile forward and pushes whatever is in the tile it moves into.
-	var hit: int = sausage_at(state["sausages"], fork_tile(ahead, state["facing"]))
+	var hit: int = SausageRules.sausage_at(state["sausages"], fork_tile(ahead, state["facing"]))
 	if hit >= 0:
-		_push(next["sausages"], hit, state["facing"])
+		SausageRules.push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
 	return next
 
@@ -148,35 +114,15 @@ static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
 	var new_facing: Vector2i = turn(next["facing"], dir)
 	# The bar sweeps the corner tile between the old and new fork tile on its way: it pushes
 	# a sausage there towards where the fork is heading, before reaching its final tile.
-	var corner: int = sausage_at(next["sausages"], next["pos"] + next["facing"] + new_facing)
+	var swept: Vector2i = next["pos"] + next["facing"] + new_facing
+	var corner: int = SausageRules.sausage_at(next["sausages"], swept)
 	if corner >= 0:
-		_push(next["sausages"], corner, new_facing)
-	var hit: int = sausage_at(next["sausages"], fork_tile(next["pos"], new_facing))
+		SausageRules.push(next["sausages"], corner, new_facing)
+	var hit: int = SausageRules.sausage_at(next["sausages"], fork_tile(next["pos"], new_facing))
 	if hit >= 0:
-		_push(next["sausages"], hit, turn(new_facing, dir))
+		SausageRules.push(next["sausages"], hit, turn(new_facing, dir))
 		# A chain could shove a sausage onto Stephen's own tile; that swing is not allowed.
-		if sausage_at(next["sausages"], next["pos"]) >= 0:
+		if SausageRules.sausage_at(next["sausages"], next["pos"]) >= 0:
 			return null
 	next["facing"] = new_facing
 	return next
-
-
-## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
-## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed
-## (it falls and the level is lost, decided elsewhere, #85), so this cannot fail.
-static func _push(sausages: Array, index: int, dir: Vector2i) -> void:
-	var s: Dictionary = sausages[index]
-	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
-	var rolls: bool = dir != axis and dir != -axis
-	var up: int = s.get("up_side", 0)
-	# Copy first so extra keys (like "cooked") survive the push.
-	var moved: Dictionary = s.duplicate(true)
-	moved["pos"] = s["pos"] + dir
-	moved["up_side"] = 1 - up if rolls else up
-	for tile in sausage_tiles(moved):
-		# A sausage in the way gets pushed the same way (it rolls if the push is sideways to it).
-		# Recomputed per tile: pushing it away may also have freed the second tile.
-		var other: int = sausage_at(sausages, tile, index)
-		if other >= 0:
-			_push(sausages, other, dir)
-	sausages[index] = moved

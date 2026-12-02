@@ -76,6 +76,7 @@ func _ready() -> void:
 	_spawn_sausage(Vector2i(5, 2), true)
 	_spawn_sausage(Vector2i(9, 5), false)
 	_spawn_sausage(Vector2i(3, 2), false)
+	SausageRules.cook_initial(grid, _state["sausages"])
 
 
 ## Centre of a grid cell in world space, at ground level.
@@ -97,13 +98,19 @@ func _spawn_stephen() -> void:
 	_spawn_fork()
 
 
-## Two half-blocks so each half can get its own cooking colour. The node sits between
-## the two tile centres; local +x is along the sausage (rotated 90 degrees if vertical).
+## Two half-cylinders so each half can get its own cooking colour. Node tree: node (position,
+## yaw) -> roller (flips over when the sausage rolls) -> two halves. Local +x is along it.
 func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 	var node := Node3D.new()
 	add_child(node)
 	node.position = _sausage_world(pos, horizontal)
-	node.rotation.y = 0.0 if horizontal else PI / 2.0
+	# Half 0 must sit on the first tile. Yawed by -90 degrees, local +x points down the map
+	# (towards the second tile), so both orientations keep half 0 first.
+	node.rotation.y = 0.0 if horizontal else -PI / 2.0
+	# The roller sits on the sausage's own axis so a flip spins it in place, not around the ground.
+	var roller := Node3D.new()
+	roller.position.y = SAUSAGE_RADIUS
+	node.add_child(roller)
 	for x: float in [-0.5, 0.5]:
 		var mesh := CylinderMesh.new()
 		mesh.top_radius = SAUSAGE_RADIUS
@@ -114,10 +121,10 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 		mesh.material = material
 		var half := MeshInstance3D.new()
 		half.mesh = mesh
-		half.position = Vector3(x, SAUSAGE_RADIUS, 0)
+		half.position.x = x
 		# A cylinder stands along Y by default; turn it onto its side, along X.
 		half.rotation.z = PI / 2.0
-		node.add_child(half)
+		roller.add_child(half)
 	_sausage_nodes.append(node)
 	_state["sausages"].append({"pos": pos, "horizontal": horizontal})
 
@@ -130,37 +137,31 @@ func _sausage_world(pos: Vector2i, horizontal: bool) -> Vector3:
 
 ## Paints each half from cooked[up_side][half] (0 raw, 1 cooked, 2 burned).
 func _paint_sausage(node: Node3D, data: Dictionary) -> void:
-	var cooked: Array = data.get("cooked", [[0, 0], [0, 0]])
+	var cooked: Array = data.get("cooked", SausageRules.new_cooked())
 	var up: int = data.get("up_side", 0)
 	for half: int in 2:
-		var mesh: PrimitiveMesh = (node.get_child(half) as MeshInstance3D).mesh
+		var mesh: PrimitiveMesh = (node.get_child(0).get_child(half) as MeshInstance3D).mesh
 		(mesh.material as StandardMaterial3D).albedo_color = Sausage.LEVEL_COLORS[cooked[up][half]]
 
 
-## Moves the blocks to match _state; a quarter-turn roll when up_side changed.
+## Moves the sausages to match _state; a roll flips the roller over (half a turn).
 func _sync_sausages(old_sausages: Array) -> void:
 	for i: int in _sausage_nodes.size():
 		var data: Dictionary = _state["sausages"][i]
 		var old: Dictionary = old_sausages[i]
 		var node: Node3D = _sausage_nodes[i]
-		var horizontal: bool = data["horizontal"]
-		var target: Vector3 = _sausage_world(data["pos"], horizontal)
+		var target: Vector3 = _sausage_world(data["pos"], data["horizontal"])
 		if target != node.position:
 			_tween.tween_property(node, "position", target, STEP_TIME)
 		if data.get("up_side", 0) == old.get("up_side", 0):
 			_paint_sausage(node, data)
 			continue
+		var roller: Node3D = node.get_child(0)
 		var delta: Vector2i = data["pos"] - old["pos"]
-		# Rolling about the long axis (local x); yaw of a vertical one flips the sign.
-		var turn: float = (delta.y if horizontal else delta.x) * PI / 2.0
-		_tween.tween_property(node, "rotation:x", turn, STEP_TIME).as_relative()
-		# Repaint at the end: a round sausage looks the same after a turn.
-		_tween.chain().tween_callback(_finish_roll.bind(node, data))
-
-
-func _finish_roll(node: Node3D, data: Dictionary) -> void:
-	node.rotation.x = 0.0
-	_paint_sausage(node, data)
+		var turn: float = (delta.y if data["horizontal"] else -delta.x) * PI
+		_tween.tween_property(roller, "rotation:x", turn, STEP_TIME).as_relative()
+		# Repaint at the end: the colour swap happens once the flip has landed.
+		_tween.chain().tween_callback(_paint_sausage.bind(node, data))
 
 
 ## Handle, crossbar and three tines, all blocks. Local +x is "forward", so the tines
