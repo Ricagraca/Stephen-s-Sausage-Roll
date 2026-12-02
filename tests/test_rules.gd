@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_move()
 	_test_fork()
 	_test_push()
+	_test_turn_push()
 	quit(1 if _failed else 0)
 
 
@@ -90,6 +91,21 @@ func _test_push() -> void:
 	var behind := {"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 0, true)]}
 	_check(Rules.try_move(g, behind, "backward") == null, "sausage behind blocks backward")
 	_check(Rules.try_move(g, st, "turn_right")["facing"] == Vector2i.DOWN, "turn via try_move")
+
+
+func _test_turn_push() -> void:
+	var g := Grid.from_text("...\n...\n...\n...")
+	# Swinging the fork from RIGHT to DOWN moves it towards LEFT at the end of the swing.
+	var flat := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 2, true)]}
+	var t1: Variant = Rules.try_move(g, flat, "turn_right")
+	_check(t1 != null and t1["facing"] == Vector2i.DOWN, "turn onto sausage still turns")
+	_check(t1["sausages"][0]["pos"] == Vector2i(0, 2), "turn pushes sausage along the swing")
+	_check(t1["sausages"][0].get("up_side", 0) == 0, "end-on swing push does not roll")
+	var tall := {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 2, false)]}
+	var t2: Variant = Rules.try_move(g, tall, "turn_right")
+	_check(t2["sausages"][0]["up_side"] == 1, "sideways swing push rolls")
+	var t3: Variant = Rules.try_move(g, flat, "turn_left")
+	_check(t3["facing"] == Vector2i.UP and t3["sausages"][0]["pos"] == Vector2i(1, 2), "free tile")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

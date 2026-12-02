@@ -61,11 +61,7 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Dictionary = state.duplicate(true)
 	if action == "turn_left" or action == "turn_right":
-		var dir: int = -1 if action == "turn_left" else 1
-		if not can_turn(grid, state["pos"], state["facing"], dir):
-			return null
-		next["facing"] = turn(state["facing"], dir)
-		return next
+		return _try_turn(grid, next, -1 if action == "turn_left" else 1)
 	if action == "backward":
 		# Walking backwards never pushes; a sausage behind him just blocks the way.
 		var back: Vector2i = step(state["pos"], state["facing"], -1)
@@ -86,6 +82,23 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if hit >= 0:
 		_push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
+	return next
+
+
+## Swings the fork (dir -1 left, 1 right) on `next`, a copy of the state, and returns it or null.
+## The fork pushes a sausage in the tile it swings into, along the swing's direction of travel,
+## so it never ends up lying over a sausage.
+static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
+	if not can_turn(grid, next["pos"], next["facing"], dir):
+		return null
+	var new_facing: Vector2i = turn(next["facing"], dir)
+	var hit: int = sausage_at(next["sausages"], fork_tile(next["pos"], new_facing))
+	if hit >= 0:
+		_push(next["sausages"], hit, turn(new_facing, dir))
+		# A chain could shove a sausage onto Stephen's own tile; that swing is not allowed.
+		if sausage_at(next["sausages"], next["pos"]) >= 0:
+			return null
+	next["facing"] = new_facing
 	return next
 
 
