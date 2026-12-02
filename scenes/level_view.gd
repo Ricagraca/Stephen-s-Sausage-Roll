@@ -88,6 +88,11 @@ func _apply(action: String) -> void:
 	# Ignore input mid-animation so the nodes never lag a state behind.
 	if _stephen.is_busy():
 		return
+	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
+	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
+		Events.stephen_screamed.emit()
+		_stephen.scream()
+		return
 	var next: Variant = Rules.try_move(grid, _state, action)
 	if next == null:
 		return
