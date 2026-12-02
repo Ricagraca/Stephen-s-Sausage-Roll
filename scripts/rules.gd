@@ -56,7 +56,7 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.
 ## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
-## action = "forward", "turn_left" or "turn_right". The input state is never changed,
+## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Dictionary = state.duplicate(true)
@@ -65,6 +65,15 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		if not can_turn(grid, state["pos"], state["facing"], dir):
 			return null
 		next["facing"] = turn(state["facing"], dir)
+		return next
+	if action == "backward":
+		# Walking backwards never pushes; a sausage behind him just blocks the way.
+		var back: Vector2i = step(state["pos"], state["facing"], -1)
+		if not can_move(grid, state["pos"], state["facing"], -1):
+			return null
+		if sausage_at(state["sausages"], back) >= 0:
+			return null
+		next["pos"] = back
 		return next
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
 		return null

@@ -41,6 +41,25 @@ func try_move(grid: Grid, dir: int) -> bool:
 	return true
 
 
+## True while a step or turn animation runs.
+func is_busy() -> bool:
+	return _tween != null and _tween.is_running()
+
+
+## Catches the picture up to a state the rules already accepted (no checks here).
+func show_state(new_pos: Vector2i, new_facing: Vector2i) -> void:
+	_tween = create_tween().set_parallel(true)
+	if new_facing != facing:
+		var dir: int = 1 if Rules.turn(facing, 1) == new_facing else -1
+		_tween.tween_method(_set_angle, _angle, _angle + dir * PI / 2.0, 0.12)
+		facing = new_facing
+	if new_pos != grid_pos:
+		grid_pos = new_pos
+		_tween.tween_property(self, "position", rest_position(new_pos), 0.15)
+	# Safety net: whatever the tween did, rest exactly on the tile.
+	_tween.chain().tween_callback(_snap_to_tile)
+
+
 ## World position of a tile's top-left corner. Stephen's circle is drawn half a tile
 ## from this origin, so standing here means his centre is exactly on the tile centre.
 static func rest_position(pos: Vector2i) -> Vector2:

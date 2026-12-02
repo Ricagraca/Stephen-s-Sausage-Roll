@@ -60,6 +60,11 @@ func _test_push() -> void:
 	_check(Rules.try_move(g, two, "forward") == null, "push into other sausage blocked")
 	var side := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, false)]}
 	_check(Rules.try_move(g, side, "forward") == null, "sideways push not yet allowed")
+	var back: Variant = Rules.try_move(g, r, "backward")
+	_check(back != null and back["pos"] == Vector2i(0, 0), "backward steps back")
+	_check(Rules.try_move(g, st, "backward") == null, "backward off map blocked")
+	var behind := {"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(0, 0, true)]}
+	_check(Rules.try_move(g, behind, "backward") == null, "sausage behind blocks backward")
 	_check(Rules.try_move(g, st, "turn_right")["facing"] == Vector2i.DOWN, "turn via try_move")
 
 
