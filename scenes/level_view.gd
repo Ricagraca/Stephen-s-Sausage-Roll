@@ -55,6 +55,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_stephen.try_turn(-1)
 	elif event.is_action_pressed("turn_right"):
 		_stephen.try_turn(1)
+	elif event.is_action_pressed("move_forward"):
+		_stephen.try_move(grid, 1)
+	elif event.is_action_pressed("move_backward"):
+		_stephen.try_move(grid, -1)
 
 
 func _draw() -> void:
