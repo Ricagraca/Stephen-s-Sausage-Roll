@@ -3,16 +3,19 @@ extends Control
 
 const PORT: int = 7777
 const GAME_SCENE: String = "res://scenes/main.tscn"
+const SELECT_SCENE: String = "res://scenes/level_select.tscn"
 
 @onready var _address_edit: LineEdit = %AddressEdit
 @onready var _host_button: Button = %HostButton
 @onready var _join_button: Button = %JoinButton
+@onready var _single_button: Button = %SinglePlayerButton
 @onready var _status_label: Label = %StatusLabel
 
 
 func _ready() -> void:
 	_host_button.pressed.connect(_on_host_pressed)
 	_join_button.pressed.connect(_on_join_pressed)
+	_single_button.pressed.connect(get_tree().change_scene_to_file.bind(SELECT_SCENE))
 	Network.peer_connected.connect(_on_peer_connected)
 	Network.connection_failed.connect(_on_connection_failed)
 

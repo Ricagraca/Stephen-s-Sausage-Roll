@@ -1,8 +1,18 @@
+class_name Main
 extends Node2D
-## Root scene. For now it only listens to the event bus to prove it works.
+## Root scene: shows the chosen level and listens to the event bus.
+
+const LEVEL_VIEW_SCENE: PackedScene = preload("res://scenes/level_view.tscn")
+
+## Level file to play; empty keeps the level view's default. Set before entering the tree.
+var level_path: String = ""
 
 
 func _ready() -> void:
+	var view: LevelView = LEVEL_VIEW_SCENE.instantiate()
+	if level_path != "":
+		view.level_path = level_path
+	add_child(view)
 	Events.level_completed.connect(_on_level_completed)
 	Events.level_reset.connect(_on_level_reset)
 	Events.move_made.connect(_on_move_made)

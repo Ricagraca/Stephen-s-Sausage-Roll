@@ -14,7 +14,8 @@ const TILE_COLORS: Dictionary = {
 const STEPHEN_SCENE: PackedScene = preload("res://scenes/stephen.tscn")
 const SAUSAGE_SCENE: PackedScene = preload("res://scenes/sausage.tscn")
 
-const LEVEL_PATH: String = "res://levels/level_01.txt"
+## Level file to load. Set by the parent (e.g. the level picker) before entering the tree.
+@export var level_path: String = "res://levels/level_01.txt"
 
 var grid: Grid
 
@@ -29,9 +30,9 @@ var _sausage_nodes: Array[Sausage] = []
 
 
 func _ready() -> void:
-	_level = LevelLoader.parse(FileAccess.get_file_as_string(LEVEL_PATH))
+	_level = LevelLoader.parse(FileAccess.get_file_as_string(level_path))
 	if _level == null:
-		push_error("LevelView: %s is malformed" % LEVEL_PATH)
+		push_error("LevelView: %s is malformed" % level_path)
 		return
 	grid = _level.grid
 	# Anything outside the grid looks like open water, since the camera follows Stephen.
