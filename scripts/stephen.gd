@@ -41,7 +41,7 @@ func try_move(grid: Grid, dir: int) -> bool:
 	return true
 
 
-## Placeholder scream (sound comes later): flash red and shake sideways.
+## Flashes red and shakes sideways to show Stephen is hurt.
 func scream() -> void:
 	_tween = create_tween()
 	modulate = Color.RED
