@@ -33,10 +33,10 @@ func _test_fork() -> void:
 	# Row 0: water, grass x3.  Row 1 is all grass.
 	var g := Grid.from_text("~...\n....")
 	_check(Rules.fork_tile(Vector2i(1, 1), Vector2i.UP) == Vector2i(1, 0), "fork is in front")
-	_check(not Rules.can_move(g, Vector2i(2, 0), Vector2i.LEFT, 1), "fork would enter water")
+	_check(Rules.can_move(g, Vector2i(2, 0), Vector2i.LEFT, 1), "fork may hang over water")
 	_check(not Rules.can_move(g, Vector2i(2, 1), Vector2i.RIGHT, 1), "fork would leave map")
-	_check(not Rules.can_turn(g, Vector2i(1, 1), Vector2i.RIGHT, -1), "turn swings fork into water")
-	_check(Rules.can_turn(g, Vector2i(2, 1), Vector2i.RIGHT, -1), "turn with fork on land")
+	_check(Rules.can_turn(g, Vector2i(0, 1), Vector2i.RIGHT, -1), "turn swings fork over water")
+	_check(not Rules.can_turn(g, Vector2i(3, 1), Vector2i.UP, 1), "turn swings fork off map")
 
 
 func _check(ok: bool, label: String) -> void:
