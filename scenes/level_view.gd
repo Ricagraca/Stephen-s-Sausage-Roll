@@ -57,6 +57,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_stephen.try_turn(1)
 
 
+## Polled every frame (not via key events) so holding W/S keeps walking: try_move
+## rejects calls while a step animates, so he moves again the moment he lands.
+func _process(_delta: float) -> void:
+	if _stephen == null:
+		return
+	if Input.is_action_pressed("move_forward"):
+		_stephen.try_move(grid, 1)
+	elif Input.is_action_pressed("move_backward"):
+		_stephen.try_move(grid, -1)
+
+
 func _draw() -> void:
 	if grid == null:
 		return

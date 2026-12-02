@@ -27,6 +27,36 @@ func try_turn(dir: int) -> bool:
 	return true
 
 
+## Steps one tile (dir 1 forward, -1 backward). Returns false if blocked or still animating.
+func try_move(grid: Grid, dir: int) -> bool:
+	if _tween != null and _tween.is_running():
+		return false
+	if not Rules.can_move(grid, grid_pos, facing, dir):
+		return false
+	grid_pos = Rules.step(grid_pos, facing, dir)
+	_tween = create_tween()
+	_tween.tween_property(self, "position", rest_position(grid_pos), 0.15)
+	# Safety net: whatever the tween did, rest exactly on the tile.
+	_tween.tween_callback(_snap_to_tile)
+	return true
+
+
+## World position of a tile's top-left corner. Stephen's circle is drawn half a tile
+## from this origin, so standing here means his centre is exactly on the tile centre.
+static func rest_position(pos: Vector2i) -> Vector2:
+	return Vector2(pos * TILE_SIZE)
+
+
+## True when no animation runs and he stands exactly on his tile.
+func is_at_rest() -> bool:
+	var busy: bool = _tween != null and _tween.is_running()
+	return not busy and position == rest_position(grid_pos)
+
+
+func _snap_to_tile() -> void:
+	position = rest_position(grid_pos)
+
+
 func _set_angle(angle: float) -> void:
 	_angle = angle
 	queue_redraw()
