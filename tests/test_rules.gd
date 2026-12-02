@@ -14,6 +14,7 @@ func _init() -> void:
 	_check(f == Vector2i.UP, "four right turns return to start")
 	_test_move()
 	_test_fork()
+	_test_push()
 	quit(1 if _failed else 0)
 
 
@@ -37,6 +38,33 @@ func _test_fork() -> void:
 	_check(not Rules.can_move(g, Vector2i(2, 1), Vector2i.RIGHT, 1), "fork would leave map")
 	_check(Rules.can_turn(g, Vector2i(0, 1), Vector2i.RIGHT, -1), "turn swings fork over water")
 	_check(not Rules.can_turn(g, Vector2i(3, 1), Vector2i.UP, 1), "turn swings fork off map")
+
+
+func _test_push() -> void:
+	# Row 0: grass x4, water. Row 1 is grass.
+	var g := Grid.from_text("....~\n.....")
+	var st := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, true)]}
+	var r: Variant = Rules.try_move(g, st, "forward")
+	_check(r != null and r["sausages"][0]["pos"] == Vector2i(2, 0), "push slides sausage 1")
+	_check(r["pos"] == Vector2i(1, 0), "Stephen follows")
+	_check(st["sausages"][0]["pos"] == Vector2i(1, 0), "input state unchanged")
+	var w: Variant = Rules.try_move(g, r, "forward")
+	_check(w != null and w["sausages"][0]["pos"] == Vector2i(3, 0), "push into water allowed")
+	var off := {"pos": Vector2i(2, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(3, 1, true)]}
+	_check(Rules.try_move(g, off, "forward") == null, "push off map blocked")
+	var two := {
+		"pos": Vector2i(0, 1),
+		"facing": Vector2i.RIGHT,
+		"sausages": [_sau(1, 1, true), _sau(3, 1, false)]
+	}
+	_check(Rules.try_move(g, two, "forward") == null, "push into other sausage blocked")
+	var side := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, false)]}
+	_check(Rules.try_move(g, side, "forward") == null, "sideways push not yet allowed")
+	_check(Rules.try_move(g, st, "turn_right")["facing"] == Vector2i.DOWN, "turn via try_move")
+
+
+func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
+	return {"pos": Vector2i(x, y), "horizontal": horizontal}
 
 
 func _check(ok: bool, label: String) -> void:

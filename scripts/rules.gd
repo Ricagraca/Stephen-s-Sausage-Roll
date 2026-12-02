@@ -38,3 +38,53 @@ static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> b
 ## stops it for now; walls will join this check when they exist.
 static func _fork_ok(grid: Grid, pos: Vector2i, facing: Vector2i) -> bool:
 	return grid.in_bounds(fork_tile(pos, facing))
+
+
+## Both tiles a sausage dict {pos, horizontal} covers; pos is the left/top one.
+static func sausage_tiles(s: Dictionary) -> Array[Vector2i]:
+	var along: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
+	return [s["pos"], s["pos"] + along]
+
+
+## Index of the sausage covering tile, or -1. `skip` lets a sausage ignore itself.
+static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
+	for i in sausages.size():
+		if i != skip and tile in sausage_tiles(sausages[i]):
+			return i
+	return -1
+
+
+## Applies one action to a game state and returns the NEW state, or null if not allowed.
+## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
+## action = "forward", "turn_left" or "turn_right". The input state is never changed,
+## which is what makes undo (keep old states) and networking (replay actions) easy.
+static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
+	var next: Dictionary = state.duplicate(true)
+	if action == "turn_left" or action == "turn_right":
+		var dir: int = -1 if action == "turn_left" else 1
+		if not can_turn(grid, state["pos"], state["facing"], dir):
+			return null
+		next["facing"] = turn(state["facing"], dir)
+		return next
+	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
+		return null
+	var hit: int = sausage_at(state["sausages"], fork_tile(state["pos"], state["facing"]))
+	if hit >= 0 and not _push(next["sausages"], hit, state["facing"], grid):
+		return null
+	next["pos"] = step(state["pos"], state["facing"], 1)
+	return next
+
+
+## Slides sausage `index` one tile along `dir` if the push is end-on and the spot is free.
+## Water does not block: a sausage fully in water is a loss, decided elsewhere (#85).
+static func _push(sausages: Array, index: int, dir: Vector2i, grid: Grid) -> bool:
+	var s: Dictionary = sausages[index]
+	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
+	if dir != axis and dir != -axis:
+		return false  # sideways push = rolling, a later issue (#58)
+	var moved: Dictionary = {"pos": s["pos"] + dir, "horizontal": s["horizontal"]}
+	for tile in sausage_tiles(moved):
+		if not grid.in_bounds(tile) or sausage_at(sausages, tile, index) >= 0:
+			return false
+	sausages[index] = moved
+	return true
