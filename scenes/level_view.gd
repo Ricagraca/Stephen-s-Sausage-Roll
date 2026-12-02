@@ -1,0 +1,44 @@
+class_name LevelView
+extends Node2D
+## Draws a Grid as coloured squares. Only renders; never changes the grid.
+
+## Pixels per grid tile. World position = grid position * TILE_SIZE.
+const TILE_SIZE: int = 64
+
+const TILE_COLORS: Dictionary = {
+	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
+	Grid.Tile.GRASS: Color(0.3, 0.7, 0.3),
+	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
+}
+
+# Placeholder until levels are loaded from files (#61).
+const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~.....~\n~~~~~~~"
+
+var grid: Grid
+
+@onready var _camera: Camera2D = $Camera2D
+
+
+func _ready() -> void:
+	grid = Grid.from_text(DEMO_LEVEL)
+	if grid == null:
+		push_error("LevelView: demo level text is malformed")
+		return
+	# Camera2D looks at its own position, so put it at the middle of the level.
+	_camera.position = Vector2(grid.width, grid.height) * TILE_SIZE / 2.0
+	queue_redraw()
+
+
+## Top-left corner, in world pixels, of the tile at a grid position.
+func grid_to_world(pos: Vector2i) -> Vector2:
+	return Vector2(pos * TILE_SIZE)
+
+
+func _draw() -> void:
+	if grid == null:
+		return
+	var size := Vector2(TILE_SIZE, TILE_SIZE)
+	for y in grid.height:
+		for x in grid.width:
+			var pos := Vector2i(x, y)
+			draw_rect(Rect2(grid_to_world(pos), size), TILE_COLORS[grid.get_tile(pos)])
