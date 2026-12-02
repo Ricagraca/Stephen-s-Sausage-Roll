@@ -12,6 +12,7 @@ const TILE_COLORS: Dictionary = {
 }
 
 const STEPHEN_SCENE: PackedScene = preload("res://scenes/stephen.tscn")
+const SAUSAGE_SCENE: PackedScene = preload("res://scenes/sausage.tscn")
 
 # Placeholder until levels are loaded from files (#61).
 const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
@@ -28,9 +29,13 @@ func _ready() -> void:
 	if grid == null:
 		push_error("LevelView: demo level text is malformed")
 		return
-	# Camera2D looks at its own position, so put it at the middle of the level.
-	_camera.position = Vector2(grid.width, grid.height) * TILE_SIZE / 2.0
+	# Anything outside the grid looks like open water, since the camera follows Stephen.
+	RenderingServer.set_default_clear_color(TILE_COLORS[Grid.Tile.WATER])
 	_spawn_stephen()
+	# Temporary demo sausages until the level loader (#61).
+	_spawn_sausage(Vector2i(5, 2), true)
+	_spawn_sausage(Vector2i(7, 5), false)
+	_spawn_sausage(Vector2i(3, 2), false)
 	queue_redraw()
 
 
@@ -48,6 +53,14 @@ func _spawn_stephen() -> void:
 	_stephen.position = grid_to_world(grid.stephen_start)
 
 
+func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
+	var sausage: Sausage = SAUSAGE_SCENE.instantiate()
+	add_child(sausage)
+	sausage.grid_pos = pos
+	sausage.horizontal = horizontal
+	sausage.position = grid_to_world(pos)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _stephen == null:
 		return
@@ -62,6 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if _stephen == null:
 		return
+	# His position is tweened, so the camera glides with him and he stays centred.
+	_camera.position = _stephen.position + Vector2(TILE_SIZE, TILE_SIZE) / 2.0
 	if Input.is_action_pressed("move_forward"):
 		_stephen.try_move(grid, 1)
 	elif Input.is_action_pressed("move_backward"):
