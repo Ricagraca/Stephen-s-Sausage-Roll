@@ -44,14 +44,28 @@ jobs:
 
       - name: Import project (catches broken resources)
         if: steps.has_project.outputs.yes == 'true'
-        run: godot --headless --path . --import || true
+        run: |
+          set -o pipefail
+          godot --headless --path . --import 2>&1 | tee import.log
+          if grep -E "ERROR:|SCRIPT ERROR|Parse Error" import.log; then
+            echo "Godot reported import errors."; exit 1
+          fi
+
+      - name: Parse every GDScript file (catches scripts no scene loads yet)
+        if: steps.has_project.outputs.yes == 'true'
+        run: |
+          status=0
+          while IFS= read -r -d '' f; do
+            godot --headless --path . --check-only -s "res://${f#./}" || status=1
+          done < <(find . -name '*.gd' -not -path './addons/*' -not -path './.godot/*' -print0)
+          exit $status
 
       - name: Load project and fail on script errors
         if: steps.has_project.outputs.yes == 'true'
         run: |
           godot --headless --path . --quit 2>&1 | tee godot.log
-          if grep -E "SCRIPT ERROR|Parse Error" godot.log; then
-            echo "Godot reported script errors."; exit 1
+          if grep -E "ERROR:|SCRIPT ERROR|Parse Error" godot.log; then
+            echo "Godot reported errors."; exit 1
           fi
 
       - name: Run GUT tests (only if GUT and tests exist)
