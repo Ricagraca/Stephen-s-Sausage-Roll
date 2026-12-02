@@ -78,16 +78,16 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
 		return null
 	var hit: int = sausage_at(state["sausages"], fork_tile(state["pos"], state["facing"]))
-	if hit >= 0 and not _push(next["sausages"], hit, state["facing"], grid):
-		return null
+	if hit >= 0:
+		_push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
 	return next
 
 
-## Moves sausage `index` one tile along `dir` if the spot is free. End-on = slide;
-## sideways = roll, which also flips the side facing up.
-## Water does not block: a sausage fully in water is a loss, decided elsewhere (#85).
-static func _push(sausages: Array, index: int, dir: Vector2i, grid: Grid) -> bool:
+## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
+## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed
+## (it falls and the level is lost, decided elsewhere, #85), so this cannot fail.
+static func _push(sausages: Array, index: int, dir: Vector2i) -> void:
 	var s: Dictionary = sausages[index]
 	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
 	var rolls: bool = dir != axis and dir != -axis
@@ -96,12 +96,9 @@ static func _push(sausages: Array, index: int, dir: Vector2i, grid: Grid) -> boo
 		"pos": s["pos"] + dir, "horizontal": s["horizontal"], "up_side": 1 - up if rolls else up
 	}
 	for tile in sausage_tiles(moved):
-		if not grid.in_bounds(tile):
-			return false
 		# A sausage in the way gets pushed the same way (it rolls if the push is sideways to it).
 		# Recomputed per tile: pushing it away may also have freed the second tile.
 		var other: int = sausage_at(sausages, tile, index)
-		if other >= 0 and not _push(sausages, other, dir, grid):
-			return false
+		if other >= 0:
+			_push(sausages, other, dir)
 	sausages[index] = moved
-	return true

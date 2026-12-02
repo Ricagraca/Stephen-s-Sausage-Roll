@@ -51,13 +51,14 @@ func _test_push() -> void:
 	var w: Variant = Rules.try_move(g, r, "forward")
 	_check(w != null and w["sausages"][0]["pos"] == Vector2i(3, 0), "push into water allowed")
 	var off := {"pos": Vector2i(2, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(3, 1, true)]}
-	_check(Rules.try_move(g, off, "forward") == null, "push off map blocked")
+	_check(Rules.try_move(g, off, "forward") != null, "push off map allowed (sausage falls)")
 	var two := {
 		"pos": Vector2i(0, 1),
 		"facing": Vector2i.RIGHT,
 		"sausages": [_sau(1, 1, true), _sau(3, 1, false)]
 	}
-	_check(Rules.try_move(g, two, "forward") == null, "push into other sausage blocked")
+	var tw: Variant = Rules.try_move(g, two, "forward")
+	_check(tw != null and tw["sausages"][1]["pos"] == Vector2i(4, 1), "slide pushes next sausage")
 	var side := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(1, 0, false)]}
 	var rolled: Variant = Rules.try_move(g, side, "forward")
 	_check(rolled != null and rolled["sausages"][0]["pos"] == Vector2i(2, 0), "roll moves 1 tile")
@@ -67,8 +68,6 @@ func _test_push() -> void:
 	_check(again["sausages"][0]["up_side"] == 0, "second roll flips back")
 	var slid: Variant = Rules.try_move(g, st, "forward")
 	_check(slid["sausages"][0].get("up_side", 0) == 0, "end-on push keeps up_side")
-	var edge := {"pos": Vector2i(3, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(4, 0, false)]}
-	_check(Rules.try_move(g, edge, "forward") == null, "roll off map blocked")
 	var chain := {
 		"pos": Vector2i(0, 0),
 		"facing": Vector2i.RIGHT,
@@ -82,7 +81,7 @@ func _test_push() -> void:
 		"facing": Vector2i.RIGHT,
 		"sausages": [_sau(1, 0, false), _sau(2, 0, false), _sau(3, 0, false), _sau(4, 0, false)]
 	}
-	_check(Rules.try_move(g, stuck, "forward") == null, "chain blocked at map edge")
+	_check(Rules.try_move(g, stuck, "forward") != null, "chain may push last sausage off map")
 	var back: Variant = Rules.try_move(g, r, "backward")
 	_check(back != null and back["pos"] == Vector2i(0, 0), "backward steps back")
 	_check(Rules.try_move(g, st, "backward") == null, "backward off map blocked")
