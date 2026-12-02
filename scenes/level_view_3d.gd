@@ -19,12 +19,15 @@ const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
 
 ## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
+const SAUSAGE_RADIUS: float = 0.3
 const STEP_TIME: float = 0.15
 
 var grid: Grid
 
 var _stephen: Node3D
-# What the rules work on; the blocks only mirror it. No sausages in 3D yet.
+# One Node3D per sausage, same order as _state["sausages"]; each holds two half-blocks.
+var _sausage_nodes: Array[Node3D] = []
+# What the rules work on; the blocks only mirror it.
 var _state: Dictionary = {}
 var _tween: Tween
 
@@ -43,6 +46,10 @@ func _ready() -> void:
 	_spawn_stephen()
 	_place_camera()
 	_state = {"pos": grid.stephen_start, "facing": Vector2i.RIGHT, "sausages": []}
+	# Temporary demo sausages until the level loader (#61); same as the 2D view.
+	_spawn_sausage(Vector2i(5, 2), true)
+	_spawn_sausage(Vector2i(7, 5), false)
+	_spawn_sausage(Vector2i(3, 2), false)
 
 
 ## Centre of a grid cell in world space, at ground level.
@@ -59,6 +66,72 @@ func _spawn_stephen() -> void:
 	_stephen.position = grid_to_world(grid.stephen_start)
 	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _stephen)
 	_spawn_fork()
+
+
+## Two half-blocks so each half can get its own cooking colour. The node sits between
+## the two tile centres; local +x is along the sausage (rotated 90 degrees if vertical).
+func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
+	var node := Node3D.new()
+	add_child(node)
+	node.position = _sausage_world(pos, horizontal)
+	node.rotation.y = 0.0 if horizontal else PI / 2.0
+	for x: float in [-0.5, 0.5]:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = SAUSAGE_RADIUS
+		mesh.bottom_radius = SAUSAGE_RADIUS
+		mesh.height = 1.0
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Sausage.RAW_COLOR
+		mesh.material = material
+		var half := MeshInstance3D.new()
+		half.mesh = mesh
+		half.position = Vector3(x, SAUSAGE_RADIUS, 0)
+		# A cylinder stands along Y by default; turn it onto its side, along X.
+		half.rotation.z = PI / 2.0
+		node.add_child(half)
+	_sausage_nodes.append(node)
+	_state["sausages"].append({"pos": pos, "horizontal": horizontal})
+
+
+## Middle of the two tiles the sausage covers.
+func _sausage_world(pos: Vector2i, horizontal: bool) -> Vector3:
+	var second: Vector2i = pos + (Vector2i.RIGHT if horizontal else Vector2i.DOWN)
+	return (grid_to_world(pos) + grid_to_world(second)) / 2.0
+
+
+## Paints each half from cooked[up_side][half] (0 raw, 1 cooked, 2 burned).
+func _paint_sausage(node: Node3D, data: Dictionary) -> void:
+	var cooked: Array = data.get("cooked", [[0, 0], [0, 0]])
+	var up: int = data.get("up_side", 0)
+	for half: int in 2:
+		var mesh: PrimitiveMesh = (node.get_child(half) as MeshInstance3D).mesh
+		(mesh.material as StandardMaterial3D).albedo_color = Sausage.LEVEL_COLORS[cooked[up][half]]
+
+
+## Moves the blocks to match _state; a quarter-turn roll when up_side changed.
+func _sync_sausages(old_sausages: Array) -> void:
+	for i: int in _sausage_nodes.size():
+		var data: Dictionary = _state["sausages"][i]
+		var old: Dictionary = old_sausages[i]
+		var node: Node3D = _sausage_nodes[i]
+		var horizontal: bool = data["horizontal"]
+		var target: Vector3 = _sausage_world(data["pos"], horizontal)
+		if target != node.position:
+			_tween.tween_property(node, "position", target, STEP_TIME)
+		if data.get("up_side", 0) == old.get("up_side", 0):
+			_paint_sausage(node, data)
+			continue
+		var delta: Vector2i = data["pos"] - old["pos"]
+		# Rolling about the long axis (local x); yaw of a vertical one flips the sign.
+		var turn: float = (delta.y if horizontal else delta.x) * PI / 2.0
+		_tween.tween_property(node, "rotation:x", turn, STEP_TIME).as_relative()
+		# Repaint at the end: a round sausage looks the same after a turn.
+		_tween.chain().tween_callback(_finish_roll.bind(node, data))
+
+
+func _finish_roll(node: Node3D, data: Dictionary) -> void:
+	node.rotation.x = 0.0
+	_paint_sausage(node, data)
 
 
 ## Handle, crossbar and three tines, all blocks. Local +x is "forward", so the tines
@@ -100,6 +173,7 @@ func _apply(action: String) -> void:
 	var next: Variant = Rules.try_move(grid, _state, action)
 	if next == null:
 		return
+	var old_sausages: Array = _state["sausages"].duplicate(true)
 	_state = next
 	var facing: Vector2i = _state["facing"]
 	# Grid +y is world +z, which flips the sign of the Y rotation. lerp_angle takes the short way.
@@ -108,6 +182,7 @@ func _apply(action: String) -> void:
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_stephen, "position", grid_to_world(_state["pos"]), STEP_TIME)
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
+	_sync_sausages(old_sausages)
 
 
 ## Fixed camera high above the map, tilted about 65 degrees and turned slightly sideways,
