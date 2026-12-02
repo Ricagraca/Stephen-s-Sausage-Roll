@@ -19,6 +19,8 @@ func _init() -> void:
 	_test_turn_push()
 	_test_corner_push()
 	_test_cook()
+	_test_roll_cooks_landing_side()
+	_test_cook_initial()
 	quit(1 if _failed else 0)
 
 
@@ -163,8 +165,8 @@ func _test_cook() -> void:
 	var after: Array = [_sau(1, 0, true), _sau(1, 1, true)]
 	Rules.cook(g, before, after)
 	# Only the half on the grill cooks, on the down side (side 1 when up_side is 0).
-	_check(after[0]["cooked"] == [[0, 0], [0, 1]], "only the half on the grill cooks")
-	_check(after[1]["cooked"] == [[0, 0], [0, 0]], "grass cooks nothing")
+	_check(after[0]["cooked"][1] == [0, 1], "only the half on the grill cooks")
+	_check(after[1]["cooked"] == Rules.new_cooked(), "grass cooks nothing")
 	# A second pass over the same half burns it.
 	var again: Array = [after[0].duplicate(true)]
 	var next: Array = [again[0].duplicate(true)]
@@ -179,6 +181,35 @@ func _test_cook() -> void:
 	var still: Array = [third[0].duplicate(true)]
 	Rules.cook(g, third, still)
 	_check(still[0]["cooked"] == third[0]["cooked"], "unmoved sausage does not cook")
+
+
+## Regression: a roll flips the sausage, so the side that was up lands on the grill.
+func _test_roll_cooks_landing_side() -> void:
+	# Stephen at (1,0) facing down; the sausage lies across (1,2)-(2,2); grills on row 3.
+	var g := Grid.from_text("....\n....\n....\n.##.")
+	var st := {"pos": Vector2i(1, 0), "facing": Vector2i.DOWN, "sausages": [_sau(1, 2, true)]}
+	var r: Variant = Rules.try_move(g, st, "forward")
+	var s: Dictionary = r["sausages"][0]
+	_check(s["pos"] == Vector2i(1, 3), "sausage rolled onto the grill")
+	_check(s["up_side"] == 1, "roll brings the other side up")
+	_check(s["cooked"][0] == [1, 1], "the side that landed on the grill cooks")
+	_check(s["cooked"][1] == [0, 0], "the side now facing up stays raw")
+	# Rolling off the grill onto grass cooks nothing more.
+	var g2 := Grid.from_text("....\n....\n.##.\n....\n....")
+	var sit: Dictionary = s.duplicate(true)
+	sit["pos"] = Vector2i(1, 2)
+	var back := {"pos": Vector2i(1, 4), "facing": Vector2i.UP, "sausages": [sit]}
+	var off: Variant = Rules.try_move(g2, back, "forward")
+	_check(off["sausages"][0]["cooked"] == s["cooked"], "rolling onto grass cooks nothing")
+
+
+func _test_cook_initial() -> void:
+	var g := Grid.from_text("..#.
+....")
+	var list: Array = [_sau(1, 0, true), _sau(0, 1, true)]
+	Rules.cook_initial(g, list)
+	_check(list[0]["cooked"][1] == [0, 1], "sausage starting on a grill cooks its down side")
+	_check(list[1]["cooked"] == Rules.new_cooked(), "sausage on grass starts raw")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

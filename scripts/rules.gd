@@ -77,7 +77,25 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	return next
 
 
-## Cooks the down side (1 - up_side) of every sausage that moved or rolled this turn.
+## A sausage has 2 sides (up and down), each split into two halves, one per tile.
+## Rolling one tile flips it over, so the side that was up now touches the ground.
+const SIDES: int = 2
+
+
+## Fresh cook levels: cooked[side][segment], all raw.
+static func new_cooked() -> Array:
+	var cooked: Array = []
+	for i in SIDES:
+		cooked.append([0, 0])
+	return cooked
+
+
+## Side touching the ground: the one opposite the side facing up.
+static func down_side(up_side: int) -> int:
+	return (up_side + SIDES / 2) % SIDES
+
+
+## Cooks the down side of every sausage that moved or rolled this turn.
 ## Each side has two 1x1 segments, one per tile, with their own level: 0 raw, 1 cooked,
 ## 2 burned. A segment on a grill gains one level, so a second pass over a grill burns it.
 ## Sausages that did not move are skipped, otherwise turning in place would keep cooking.
@@ -85,11 +103,11 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 static func cook(grid: Grid, before: Array, after: Array) -> void:
 	for i in after.size():
 		var s: Dictionary = after[i]
-		var cooked: Array = s.get("cooked", [[0, 0], [0, 0]])
+		var cooked: Array = s.get("cooked", new_cooked())
 		var old: Dictionary = before[i]
 		var moved: bool = s["pos"] != old["pos"] or s.get("up_side", 0) != old.get("up_side", 0)
 		if moved:
-			var down: int = 1 - s.get("up_side", 0)
+			var down: int = down_side(s.get("up_side", 0))
 			var tiles: Array[Vector2i] = sausage_tiles(s)
 			for seg in tiles.size():
 				if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
@@ -108,6 +126,19 @@ static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
 			if grid.get_elevation(tile) != level:
 				return true
 	return false
+
+
+## Level start: a sausage already lying on a grill has been cooking on its down side, so
+## cook that side once. Without this the first roll off a grill would show a raw sausage.
+static func cook_initial(grid: Grid, sausages: Array) -> void:
+	for s: Dictionary in sausages:
+		var cooked: Array = s.get("cooked", new_cooked())
+		var down: int = down_side(s.get("up_side", 0))
+		var tiles: Array[Vector2i] = sausage_tiles(s)
+		for seg in tiles.size():
+			if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
+				cooked[down][seg] = 1
+		s["cooked"] = cooked
 
 
 ## The movement part of try_move, before cooking.
