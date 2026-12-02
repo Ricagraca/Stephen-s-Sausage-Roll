@@ -216,15 +216,16 @@ func _apply(action: String) -> void:
 	_sync_sausages(old_sausages)
 
 
-## Fixed camera high above the map, tilted about 65 degrees and turned slightly sideways,
-## like the original game. The whole map stays in view instead of following Stephen.
+## Fixed camera high above the map, tilted about 78 degrees (close to a top view) and lined up
+## with the grid axes, so rows and columns stay parallel to the screen edges. The whole map
+## stays in view instead of following Stephen.
 func _place_camera() -> void:
 	var camera := Camera3D.new()
 	add_child(camera)
 	var centre := Vector3(grid.width / 2.0, 0.0, grid.height / 2.0)
 	camera.fov = 45.0
 	# Back off in proportion to the map width so bigger levels still fit.
-	camera.position = centre + Vector3(3, 12, 5) * maxf(1.0, grid.width / 7.0)
+	camera.position = centre + Vector3(0, 14, 3) * maxf(1.0, grid.width / 7.0)
 	camera.look_at(centre)
 
 
