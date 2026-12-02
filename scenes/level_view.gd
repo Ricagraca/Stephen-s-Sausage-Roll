@@ -39,7 +39,7 @@ func _ready() -> void:
 	_spawn_sausage(Vector2i(5, 2), true)
 	_spawn_sausage(Vector2i(7, 5), false)
 	_spawn_sausage(Vector2i(3, 2), false)
-	Rules.cook_initial(grid, _state["sausages"])
+	SausageRules.cook_initial(grid, _state["sausages"])
 	for i in _sausage_nodes.size():
 		_sausage_nodes[i].cooked = _state["sausages"][i]["cooked"]
 	_state["pos"] = _stephen.grid_pos
@@ -103,7 +103,7 @@ func _apply(action: String) -> void:
 	_stephen.show_state(_state["pos"], _state["facing"])
 	for i in _sausage_nodes.size():
 		var s: Dictionary = _state["sausages"][i]
-		_sausage_nodes[i].cooked = s.get("cooked", Rules.new_cooked())
+		_sausage_nodes[i].cooked = s.get("cooked", SausageRules.new_cooked())
 		_sausage_nodes[i].queue_redraw()
 		if (
 			s["pos"] != _sausage_nodes[i].grid_pos

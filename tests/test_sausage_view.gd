@@ -18,11 +18,11 @@ func _check_sausage(view: Node, index: int) -> void:
 	var data: Dictionary = view._state["sausages"][index]
 	var node: Node3D = view._sausage_nodes[index]
 	# Cook only segment 0 (the first tile) on the up side, then see which block turns brown.
-	var cooked: Array = Rules.new_cooked()
+	var cooked: Array = SausageRules.new_cooked()
 	cooked[data.get("up_side", 0)][0] = 1
 	data["cooked"] = cooked
 	view._paint_sausage(node, data)
-	var first: Vector3 = view.grid_to_world(Rules.sausage_tiles(data)[0])
+	var first: Vector3 = view.grid_to_world(SausageRules.sausage_tiles(data)[0])
 	var best: int = -1
 	var best_dist: float = INF
 	for half: int in 2:

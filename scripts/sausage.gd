@@ -16,7 +16,7 @@ var horizontal: bool = true
 ## Which of the two sides (0 or 1) faces up; only that side is drawn.
 var up_side: int = 0
 ## Cook level per side and per half: cooked[side][half], 0 raw, 1 cooked, 2 burned.
-var cooked: Array = Rules.new_cooked()
+var cooked: Array = SausageRules.new_cooked()
 
 
 ## Both tiles it covers; later rules use this to test collisions.

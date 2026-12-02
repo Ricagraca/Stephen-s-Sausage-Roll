@@ -163,23 +163,23 @@ func _test_cook() -> void:
 	var g := Grid.from_text("..##\n....")
 	var before: Array = [_sau(0, 0, true), _sau(0, 1, true)]
 	var after: Array = [_sau(1, 0, true), _sau(1, 1, true)]
-	Rules.cook(g, before, after)
+	SausageRules.cook(g, before, after)
 	# Only the half on the grill cooks, on the down side (side 1 when up_side is 0).
 	_check(after[0]["cooked"][1] == [0, 1], "only the half on the grill cooks")
-	_check(after[1]["cooked"] == Rules.new_cooked(), "grass cooks nothing")
+	_check(after[1]["cooked"] == SausageRules.new_cooked(), "grass cooks nothing")
 	# A second pass over the same half burns it.
 	var again: Array = [after[0].duplicate(true)]
 	var next: Array = [again[0].duplicate(true)]
 	next[0]["pos"] = Vector2i(2, 0)
-	Rules.cook(g, again, next)
+	SausageRules.cook(g, again, next)
 	_check(next[0]["cooked"][1] == [1, 2], "second pass burns the same half, cooks the new one")
 	var third: Array = [next[0].duplicate(true)]
 	third[0]["pos"] = Vector2i(1, 0)
-	Rules.cook(g, next, third)
+	SausageRules.cook(g, next, third)
 	_check(third[0]["cooked"][1] == [1, 2], "burned stays burned (max level)")
 	# A sausage that did not move is not cooked again.
 	var still: Array = [third[0].duplicate(true)]
-	Rules.cook(g, third, still)
+	SausageRules.cook(g, third, still)
 	_check(still[0]["cooked"] == third[0]["cooked"], "unmoved sausage does not cook")
 
 
@@ -207,9 +207,9 @@ func _test_cook_initial() -> void:
 	var g := Grid.from_text("..#.
 ....")
 	var list: Array = [_sau(1, 0, true), _sau(0, 1, true)]
-	Rules.cook_initial(g, list)
+	SausageRules.cook_initial(g, list)
 	_check(list[0]["cooked"][1] == [0, 1], "sausage starting on a grill cooks its down side")
-	_check(list[1]["cooked"] == Rules.new_cooked(), "sausage on grass starts raw")
+	_check(list[1]["cooked"] == SausageRules.new_cooked(), "sausage on grass starts raw")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

@@ -76,7 +76,7 @@ func _ready() -> void:
 	_spawn_sausage(Vector2i(5, 2), true)
 	_spawn_sausage(Vector2i(9, 5), false)
 	_spawn_sausage(Vector2i(3, 2), false)
-	Rules.cook_initial(grid, _state["sausages"])
+	SausageRules.cook_initial(grid, _state["sausages"])
 
 
 ## Centre of a grid cell in world space, at ground level.
@@ -137,7 +137,7 @@ func _sausage_world(pos: Vector2i, horizontal: bool) -> Vector3:
 
 ## Paints each half from cooked[up_side][half] (0 raw, 1 cooked, 2 burned).
 func _paint_sausage(node: Node3D, data: Dictionary) -> void:
-	var cooked: Array = data.get("cooked", Rules.new_cooked())
+	var cooked: Array = data.get("cooked", SausageRules.new_cooked())
 	var up: int = data.get("up_side", 0)
 	for half: int in 2:
 		var mesh: PrimitiveMesh = (node.get_child(0).get_child(half) as MeshInstance3D).mesh
