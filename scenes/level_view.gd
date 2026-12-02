@@ -25,6 +25,7 @@ var _stephen: Stephen
 # The game state the rules work on; nodes below only mirror it (see Rules.try_move).
 var _state: Dictionary = {}
 var _sausage_nodes: Array[Sausage] = []
+var _is_over: bool = false
 
 @onready var _camera: Camera2D = $Camera2D
 
@@ -92,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Asks the rules to do an action; if allowed, adopts the new state and animates to it.
 func _apply(action: String) -> void:
 	# Ignore input mid-animation so the nodes never lag a state behind.
-	if _stephen.is_busy():
+	if _stephen.is_busy() or _is_over:
 		return
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
 	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
@@ -113,6 +114,22 @@ func _apply(action: String) -> void:
 			or s.get("up_side", 0) != _sausage_nodes[i].up_side
 		):
 			_sausage_nodes[i].show_state(s["pos"], s.get("up_side", 0))
+	if Rules.is_game_over(grid, _state):
+		_end_game()
+
+
+## Stops input and tells the rest of the game; the label sits on a CanvasLayer so the camera
+## does not move it.
+func _end_game() -> void:
+	_is_over = true
+	Events.game_over.emit()
+	var layer := CanvasLayer.new()
+	var label := Label.new()
+	label.text = "Game over"
+	label.add_theme_font_size_override("font_size", 48)
+	label.position = Vector2(40, 30)
+	layer.add_child(label)
+	add_child(layer)
 
 
 ## Polled every frame (not via key events) so holding W/S keeps walking: _apply

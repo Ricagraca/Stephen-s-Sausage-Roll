@@ -6,6 +6,9 @@ extends Node
 signal level_completed
 
 @warning_ignore("unused_signal")
+signal game_over
+
+@warning_ignore("unused_signal")
 signal level_reset
 
 @warning_ignore("unused_signal")
