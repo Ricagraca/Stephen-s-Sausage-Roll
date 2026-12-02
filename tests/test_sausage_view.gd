@@ -26,12 +26,17 @@ func _check_sausage(view: Node, index: int) -> void:
 	var best: int = -1
 	var best_dist: float = INF
 	for half: int in 2:
-		var d: float = (node.get_child(0).get_child(half) as Node3D).global_position.distance_to(first)
+		var d: float = (node.get_child(0).get_child(half) as Node3D).global_position.distance_to(
+			first
+		)
 		if d < best_dist:
 			best_dist = d
 			best = half
 	var up: int = data.get("up_side", 0)
-	var color: Color = ((node.get_child(0).get_child(best) as MeshInstance3D).mesh.material as StandardMaterial3D).albedo_color
+	var color: Color = (
+		((node.get_child(0).get_child(best) as MeshInstance3D).mesh.material as StandardMaterial3D)
+		. albedo_color
+	)
 	var tag: String = "sausage %d (horizontal=%s)" % [index, data["horizontal"]]
 	var ok: bool = color == Sausage.COOKED_COLOR
 	print(("PASS " if ok else "FAIL ") + tag + ": segment 0 block")

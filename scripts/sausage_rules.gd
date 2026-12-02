@@ -3,6 +3,10 @@ extends RefCounted
 ## Pure sausage rules: where a sausage lies, how it is pushed and how it cooks.
 ## Data in, data out. No nodes, input or rendering. Rules calls these from try_move.
 
+## A sausage has 2 sides (up and down), each split into two halves, one per tile.
+## Rolling one tile flips it over, so the side that was up now touches the ground.
+const SIDES: int = 2
+
 
 ## Both tiles a sausage dict {pos, horizontal} covers; pos is the left/top one.
 static func sausage_tiles(s: Dictionary) -> Array[Vector2i]:
@@ -16,10 +20,6 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 		if i != skip and tile in sausage_tiles(sausages[i]):
 			return i
 	return -1
-
-## A sausage has 2 sides (up and down), each split into two halves, one per tile.
-## Rolling one tile flips it over, so the side that was up now touches the ground.
-const SIDES: int = 2
 
 
 ## Fresh cook levels: cooked[side][segment], all raw.
@@ -54,6 +54,7 @@ static func cook(grid: Grid, before: Array, after: Array) -> void:
 					cooked[down][seg] = mini(cooked[down][seg] + 1, 2)
 		s["cooked"] = cooked
 
+
 ## Level start: a sausage already lying on a grill has been cooking on its down side, so
 ## cook that side once. Without this the first roll off a grill would show a raw sausage.
 static func cook_initial(grid: Grid, sausages: Array) -> void:
@@ -65,6 +66,7 @@ static func cook_initial(grid: Grid, sausages: Array) -> void:
 			if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
 				cooked[down][seg] = 1
 		s["cooked"] = cooked
+
 
 ## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
 ## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed

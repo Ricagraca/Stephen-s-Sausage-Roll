@@ -204,8 +204,7 @@ func _test_roll_cooks_landing_side() -> void:
 
 
 func _test_cook_initial() -> void:
-	var g := Grid.from_text("..#.
-....")
+	var g := Grid.from_text("..#.\n....")
 	var list: Array = [_sau(1, 0, true), _sau(0, 1, true)]
 	SausageRules.cook_initial(g, list)
 	_check(list[0]["cooked"][1] == [0, 1], "sausage starting on a grill cooks its down side")
