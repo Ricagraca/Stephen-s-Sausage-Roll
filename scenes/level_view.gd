@@ -20,6 +20,9 @@ const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
 var grid: Grid
 
 var _stephen: Stephen
+# The game state the rules work on; nodes below only mirror it (see Rules.try_move).
+var _state: Dictionary = {}
+var _sausage_nodes: Array[Sausage] = []
 
 @onready var _camera: Camera2D = $Camera2D
 
@@ -36,6 +39,8 @@ func _ready() -> void:
 	_spawn_sausage(Vector2i(5, 2), true)
 	_spawn_sausage(Vector2i(7, 5), false)
 	_spawn_sausage(Vector2i(3, 2), false)
+	_state["pos"] = _stephen.grid_pos
+	_state["facing"] = _stephen.facing
 	queue_redraw()
 
 
@@ -64,28 +69,47 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 	sausage.grid_pos = pos
 	sausage.horizontal = horizontal
 	sausage.position = grid_to_world(pos)
+	_sausage_nodes.append(sausage)
+	var list: Array = _state.get_or_add("sausages", [])
+	list.append({"pos": pos, "horizontal": horizontal})
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _stephen == null:
 		return
 	if event.is_action_pressed("turn_left"):
-		_stephen.try_turn(grid, -1)
+		_apply("turn_left")
 	elif event.is_action_pressed("turn_right"):
-		_stephen.try_turn(grid, 1)
+		_apply("turn_right")
 
 
-## Polled every frame (not via key events) so holding W/S keeps walking: try_move
-## rejects calls while a step animates, so he moves again the moment he lands.
+## Asks the rules to do an action; if allowed, adopts the new state and animates to it.
+func _apply(action: String) -> void:
+	# Ignore input mid-animation so the nodes never lag a state behind.
+	if _stephen.is_busy():
+		return
+	var next: Variant = Rules.try_move(grid, _state, action)
+	if next == null:
+		return
+	_state = next
+	_stephen.show_state(_state["pos"], _state["facing"])
+	for i in _sausage_nodes.size():
+		var pos: Vector2i = _state["sausages"][i]["pos"]
+		if pos != _sausage_nodes[i].grid_pos:
+			_sausage_nodes[i].show_state(pos)
+
+
+## Polled every frame (not via key events) so holding W/S keeps walking: _apply
+## ignores calls while a step animates, so he moves again the moment he lands.
 func _process(_delta: float) -> void:
 	if _stephen == null:
 		return
 	# His position is tweened, so the camera glides with him and he stays centred.
 	_camera.position = _stephen.position + Vector2(TILE_SIZE, TILE_SIZE) / 2.0
 	if Input.is_action_pressed("move_forward"):
-		_stephen.try_move(grid, 1)
+		_apply("forward")
 	elif Input.is_action_pressed("move_backward"):
-		_stephen.try_move(grid, -1)
+		_apply("backward")
 
 
 func _draw() -> void:

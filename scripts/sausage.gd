@@ -22,6 +22,12 @@ func tiles() -> Array[Vector2i]:
 	return [grid_pos, second]
 
 
+## Slides the picture to a tile the rules already accepted (no checks here).
+func show_state(new_pos: Vector2i) -> void:
+	grid_pos = new_pos
+	create_tween().tween_property(self, "position", Vector2(new_pos * TILE_SIZE), 0.15)
+
+
 func _draw() -> void:
 	var radius: float = TILE_SIZE * 0.35
 	var half: float = TILE_SIZE / 2.0
