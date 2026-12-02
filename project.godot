@@ -19,3 +19,7 @@ window/stretch/mode="canvas_items"
 
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
