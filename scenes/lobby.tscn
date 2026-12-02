@@ -41,6 +41,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Join"
 
+[node name="SinglePlayerButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Single player"
+
 [node name="StatusLabel" type="Label" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
