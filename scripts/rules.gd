@@ -96,7 +96,12 @@ static func _push(sausages: Array, index: int, dir: Vector2i, grid: Grid) -> boo
 		"pos": s["pos"] + dir, "horizontal": s["horizontal"], "up_side": 1 - up if rolls else up
 	}
 	for tile in sausage_tiles(moved):
-		if not grid.in_bounds(tile) or sausage_at(sausages, tile, index) >= 0:
+		if not grid.in_bounds(tile):
+			return false
+		# A sausage in the way gets pushed the same way (it rolls if the push is sideways to it).
+		# Recomputed per tile: pushing it away may also have freed the second tile.
+		var other: int = sausage_at(sausages, tile, index)
+		if other >= 0 and not _push(sausages, other, dir, grid):
 			return false
 	sausages[index] = moved
 	return true

@@ -69,6 +69,20 @@ func _test_push() -> void:
 	_check(slid["sausages"][0].get("up_side", 0) == 0, "end-on push keeps up_side")
 	var edge := {"pos": Vector2i(3, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(4, 0, false)]}
 	_check(Rules.try_move(g, edge, "forward") == null, "roll off map blocked")
+	var chain := {
+		"pos": Vector2i(0, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [_sau(1, 0, false), _sau(2, 0, false)]
+	}
+	var cr: Variant = Rules.try_move(g, chain, "forward")
+	_check(cr != null and cr["sausages"][1]["pos"] == Vector2i(3, 0), "roll pushes next sausage")
+	_check(cr["sausages"][1]["up_side"] == 1, "pushed sausage rolls too")
+	var stuck := {
+		"pos": Vector2i(0, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [_sau(1, 0, false), _sau(2, 0, false), _sau(3, 0, false), _sau(4, 0, false)]
+	}
+	_check(Rules.try_move(g, stuck, "forward") == null, "chain blocked at map edge")
 	var back: Variant = Rules.try_move(g, r, "backward")
 	_check(back != null and back["pos"] == Vector2i(0, 0), "backward steps back")
 	_check(Rules.try_move(g, st, "backward") == null, "backward off map blocked")
