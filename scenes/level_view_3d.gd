@@ -6,6 +6,8 @@ extends Node3D
 ## Grid x -> world x, grid y -> world z (Godot 3D uses Y as "up").
 const TILE_SIZE: float = 1.0
 const GROUND_HEIGHT: float = 0.5
+## Extra world height per elevation level (Grid.get_elevation).
+const ELEVATION_STEP: float = 0.5
 
 const TILE_COLORS: Dictionary = {
 	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
@@ -16,7 +18,27 @@ const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 
 # Placeholder until levels are loaded from files (#61), same as the 2D view.
-const DEMO_LEVEL: String = "~~~~~~~\n~..#..~\n~.###.~\n~S....~\n~~~~~~~"
+const DEMO_LEVEL: String = """
+~~~~~~~~~~~~
+~..........~
+~.####.....~
+~..........~
+~..#...##..~
+~..........~
+~S.....~~..~
+~..........~
+~~~~~~~~~~~~
+
+000000000000
+000000001110
+000000001210
+000000001110
+000000000000
+000000000000
+000000000000
+000000000000
+000000000000
+"""
 
 ## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
 const SAUSAGE_RADIUS: float = 0.3
@@ -25,6 +47,8 @@ const STEP_TIME: float = 0.15
 var grid: Grid
 
 var _stephen: Node3D
+# Stephen's body only; it rises on raised tiles while the fork and sausages stay at ground level.
+var _body: Node3D
 # One Node3D per sausage, same order as _state["sausages"]; each holds two half-blocks.
 var _sausage_nodes: Array[Node3D] = []
 # What the rules work on; the blocks only mirror it.
@@ -42,13 +66,15 @@ func _ready() -> void:
 			var tile: Grid.Tile = grid.get_tile(Vector2i(x, y))
 			# Water sits lower than land so the island reads as raised ground.
 			var h: float = 0.1 if tile == Grid.Tile.WATER else GROUND_HEIGHT
+			# Raised tiles become taller blocks; the base stays on the floor.
+			h += grid.get_elevation(Vector2i(x, y)) * ELEVATION_STEP
 			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), TILE_COLORS[tile])
 	_spawn_stephen()
 	_place_camera()
 	_state = {"pos": grid.stephen_start, "facing": Vector2i.RIGHT, "sausages": []}
 	# Temporary demo sausages until the level loader (#61); same as the 2D view.
 	_spawn_sausage(Vector2i(5, 2), true)
-	_spawn_sausage(Vector2i(7, 5), false)
+	_spawn_sausage(Vector2i(9, 5), false)
 	_spawn_sausage(Vector2i(3, 2), false)
 
 
@@ -64,7 +90,10 @@ func _spawn_stephen() -> void:
 	_stephen = Node3D.new()
 	add_child(_stephen)
 	_stephen.position = grid_to_world(grid.stephen_start)
-	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _stephen)
+	_body = Node3D.new()
+	_stephen.add_child(_body)
+	_body.position.y = grid.get_elevation(grid.stephen_start) * ELEVATION_STEP
+	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _body)
 	_spawn_fork()
 
 
@@ -182,6 +211,8 @@ func _apply(action: String) -> void:
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_stephen, "position", grid_to_world(_state["pos"]), STEP_TIME)
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
+	var lift: float = grid.get_elevation(_state["pos"]) * ELEVATION_STEP
+	_tween.tween_property(_body, "position:y", lift, STEP_TIME)
 	_sync_sausages(old_sausages)
 
 
@@ -192,7 +223,8 @@ func _place_camera() -> void:
 	add_child(camera)
 	var centre := Vector3(grid.width / 2.0, 0.0, grid.height / 2.0)
 	camera.fov = 45.0
-	camera.position = centre + Vector3(3, 12, 5)
+	# Back off in proportion to the map width so bigger levels still fit.
+	camera.position = centre + Vector3(3, 12, 5) * maxf(1.0, grid.width / 7.0)
 	camera.look_at(centre)
 
 
