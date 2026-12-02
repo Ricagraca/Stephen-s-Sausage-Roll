@@ -58,8 +58,16 @@ func _spawn_stephen() -> void:
 	add_child(_stephen)
 	_stephen.position = grid_to_world(grid.stephen_start)
 	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _stephen)
-	# Fork: a thin block one half-tile ahead of him. Local +x is "forward".
-	_add_block(Vector3(0.6, 0.4, 0), Vector3(0.6, 0.1, 0.1), FORK_COLOR, _stephen)
+	_spawn_fork()
+
+
+## Handle, crossbar and three tines, all blocks. Local +x is "forward", so the tines
+## poke into the tile ahead of him (x = 1), where the rules say the fork is.
+func _spawn_fork() -> void:
+	_add_block(Vector3(0.55, 0.4, 0), Vector3(0.5, 0.1, 0.1), FORK_COLOR, _stephen)
+	_add_block(Vector3(0.85, 0.4, 0), Vector3(0.1, 0.1, 0.6), FORK_COLOR, _stephen)
+	for z: float in [-0.25, 0.0, 0.25]:
+		_add_block(Vector3(1.15, 0.4, z), Vector3(0.5, 0.08, 0.08), FORK_COLOR, _stephen)
 
 
 ## Polled every frame so holding W/S keeps walking; _apply ignores calls mid-animation.
