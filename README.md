@@ -25,6 +25,12 @@ Open work is tracked as GitHub issues; each one is a branch and a small pull req
 7 short clips (also as [mp4](docs/tests-demo.mp4)) of the push, roll,
 chain and fall rules that `tests/` checks, replayed on the real level view.
 
+## Level 1 (Infant) solution
+![Level 1 Infant solution](docs/infant-level.gif)
+
+The shortest solution (29 actions, found with a solver that uses the real rules),
+replayed on the real level view.
+
 ## Controls
 | Key | Action |
 |-----|--------|
