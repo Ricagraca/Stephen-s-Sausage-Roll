@@ -68,7 +68,7 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 ## Sausage side that touches a grill after a move gets cooked. Side 1 - up_side faces down.
 ## Each sausage keeps its own "cooked" flags, so two sausages never share a cooked side.
 static func cook(grid: Grid, sausages: Array) -> void:
-	for s in sausages:
+	for s: Dictionary in sausages:
 		var down: int = 1 - s.get("up_side", 0)
 		var cooked: Array = s.get("cooked", [false, false])
 		for tile in sausage_tiles(s):
