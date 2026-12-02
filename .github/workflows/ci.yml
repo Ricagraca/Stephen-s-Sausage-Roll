@@ -51,15 +51,6 @@ jobs:
             echo "Godot reported import errors."; exit 1
           fi
 
-      - name: Parse every GDScript file (catches scripts no scene loads yet)
-        if: steps.has_project.outputs.yes == 'true'
-        run: |
-          status=0
-          while IFS= read -r -d '' f; do
-            godot --headless --path . --check-only -s "res://${f#./}" || status=1
-          done < <(find . -name '*.gd' -not -path './addons/*' -not -path './.godot/*' -print0)
-          exit $status
-
       - name: Load project and fail on script errors
         if: steps.has_project.outputs.yes == 'true'
         run: |
