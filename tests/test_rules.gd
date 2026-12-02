@@ -55,9 +55,9 @@ func _test_fork() -> void:
 	var g := Grid.from_text("~...\n....")
 	_check(Rules.fork_tile(Vector2i(1, 1), Vector2i.UP) == Vector2i(1, 0), "fork is in front")
 	_check(Rules.can_move(g, Vector2i(2, 0), Vector2i.LEFT, 1), "fork may hang over water")
-	_check(not Rules.can_move(g, Vector2i(2, 1), Vector2i.RIGHT, 1), "fork would leave map")
+	_check(Rules.can_move(g, Vector2i(2, 1), Vector2i.RIGHT, 1), "fork may hang over the map edge")
 	_check(Rules.can_turn(g, Vector2i(0, 1), Vector2i.RIGHT, -1), "turn swings fork over water")
-	_check(not Rules.can_turn(g, Vector2i(3, 1), Vector2i.UP, 1), "turn swings fork off map")
+	_check(Rules.can_turn(g, Vector2i(3, 1), Vector2i.UP, 1), "fork may swing over the map edge")
 
 
 func _test_push() -> void:
