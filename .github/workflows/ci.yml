@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep this equal to the Godot version you use in the editor.
+  GODOT_VERSION: "4.4.1"
+
+jobs:
+  gdscript-style:
+    name: GDScript format and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install "gdtoolkit==4.*"
+      - run: bash scripts/check.sh
+
+  godot-validate:
+    name: Godot import and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip until the project exists
+        id: has_project
+        run: |
+          if [ -f project.godot ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "No project.godot yet, skipping."; fi
+
+      - uses: chickensoft-games/setup-godot@v2
+        if: steps.has_project.outputs.yes == 'true'
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+
+      - name: Import project (catches broken resources)
+        if: steps.has_project.outputs.yes == 'true'
+        run: godot --headless --path . --import || true
+
+      - name: Load project and fail on script errors
+        if: steps.has_project.outputs.yes == 'true'
+        run: |
+          godot --headless --path . --quit 2>&1 | tee godot.log
+          if grep -E "SCRIPT ERROR|Parse Error" godot.log; then
+            echo "Godot reported script errors."; exit 1
+          fi
+
+      - name: Run GUT tests (only if GUT and tests exist)
+        if: steps.has_project.outputs.yes == 'true'
+        run: |
+          if [ -f addons/gut/gut_cmdln.gd ] && [ -d tests ]; then
+            godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit
+          else
+            echo "No GUT tests yet, skipping."
+          fi

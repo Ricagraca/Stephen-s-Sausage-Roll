@@ -1,0 +1,28 @@
+# Godot 4
+.godot/
+.nomedia
+*.translation
+
+# Exports and builds
+build/
+export_credentials.cfg
+*.apk
+*.aab
+
+# Mono / C# (unused, harmless)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Python tooling (gdtoolkit)
+.venv/
+__pycache__/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local overrides
+.claude/settings.local.json

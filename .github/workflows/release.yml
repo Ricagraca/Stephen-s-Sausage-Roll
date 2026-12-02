@@ -1,0 +1,42 @@
+name: Release build
+
+# Optional CD: builds a Windows export when you push a tag like v0.1.0.
+# Needs export_presets.cfg committed with a preset named "Windows Desktop".
+
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  GODOT_VERSION: "4.4.1"
+
+permissions:
+  contents: write
+
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check export preset exists
+        run: test -f export_presets.cfg || { echo "Commit export_presets.cfg first (Project > Export in Godot)."; exit 1; }
+
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+
+      - run: godot --headless --path . --import || true
+
+      - name: Export
+        run: |
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/game.exe
+
+      - run: cd build/windows && zip -r ../game-windows.zip .
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: build/game-windows.zip
