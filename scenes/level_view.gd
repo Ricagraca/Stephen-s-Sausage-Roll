@@ -155,10 +155,6 @@ func _mirror_state() -> void:
 			or s.get("up_side", 0) != _sausage_nodes[i].up_side
 		):
 			_sausage_nodes[i].show_state(s["pos"], s.get("up_side", 0))
-	if Rules.is_game_over(grid, _state):
-		_end_game()
-	elif Rules.is_won(_state):
-		_win()
 
 
 ## Stops input and tells the rest of the game; the label sits on a CanvasLayer so the camera
