@@ -80,6 +80,17 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	return next
 
 
+## The level is won when every segment of every sausage is exactly cooked (level 1).
+## Raw (0) and burnt (2) segments both keep the level unsolved.
+static func is_won(state: Dictionary) -> bool:
+	for s: Dictionary in state["sausages"]:
+		for side: Array in s.get("cooked", SausageRules.new_cooked()):
+			for level: int in side:
+				if level != 1:
+					return false
+	return true
+
+
 ## True if any sausage that moved ends on a different elevation than it started on.
 ## Blocking the push also blocks Stephen, because the whole action is then rejected.
 static func _climbs(grid: Grid, before: Array, after: Array) -> bool:

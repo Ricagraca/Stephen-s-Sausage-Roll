@@ -82,7 +82,7 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _stephen == null:
+	if _stephen == null or _is_over:
 		return
 	if event.is_action_pressed("turn_left"):
 		_apply("turn_left")
@@ -116,6 +116,8 @@ func _apply(action: String) -> void:
 			_sausage_nodes[i].show_state(s["pos"], s.get("up_side", 0))
 	if Rules.is_game_over(grid, _state):
 		_end_game()
+	elif Rules.is_won(_state):
+		_win()
 
 
 ## Stops input and tells the rest of the game; the label sits on a CanvasLayer so the camera
@@ -123,11 +125,27 @@ func _apply(action: String) -> void:
 func _end_game() -> void:
 	_is_over = true
 	Events.game_over.emit()
+	_show_message("Game over", 48, false)
+
+
+## Same as _end_game, but for a solved level; the message is centred and larger.
+func _win() -> void:
+	_is_over = true
+	Events.level_completed.emit()
+	_show_message("Level complete!", 64, true)
+
+
+func _show_message(text: String, font_size: int, centred: bool) -> void:
 	var layer := CanvasLayer.new()
 	var label := Label.new()
-	label.text = "Game over"
-	label.add_theme_font_size_override("font_size", 48)
-	label.position = Vector2(40, 30)
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	if centred:
+		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	else:
+		label.position = Vector2(40, 30)
 	layer.add_child(label)
 	add_child(layer)
 
