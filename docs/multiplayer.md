@@ -42,11 +42,11 @@ unchanged: only one actor ever pushes or rolls a sausage.
 
 ## Follow-up issues
 
-Created from this decision (numbers in the PR description):
+Created from this decision:
 
-- Rules: players list in the state, `has_fork`, collision between Stephens, no pushing without the fork.
-- Level format: second start tile; load two Stephens.
-- Rendering: second Stephen in a different colour (2D and 3D).
-- Undo and restart disabled in multiplayer.
+- #123 Rules: players list in the state, `has_fork`, collision between Stephens, no pushing without the fork.
+- #124 Level format: second start tile; load two Stephens.
+- #125 Rendering: second Stephen in a different colour (2D and 3D).
+- #126 Undo and restart disabled in multiplayer.
 - #65 server-authoritative moves: actions carry a `player_id`.
 - #66 show both players and handle disconnect.
