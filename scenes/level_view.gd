@@ -25,6 +25,7 @@ var _stephen: Stephen
 # The game state the rules work on; nodes below only mirror it (see Rules.try_move).
 var _state: Dictionary = {}
 var _sausage_nodes: Array[Sausage] = []
+var _won: bool = false
 
 @onready var _camera: Camera2D = $Camera2D
 
@@ -81,7 +82,7 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _stephen == null:
+	if _stephen == null or _won:
 		return
 	if event.is_action_pressed("turn_left"):
 		_apply("turn_left")
@@ -92,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Asks the rules to do an action; if allowed, adopts the new state and animates to it.
 func _apply(action: String) -> void:
 	# Ignore input mid-animation so the nodes never lag a state behind.
-	if _stephen.is_busy():
+	if _won or _stephen.is_busy():
 		return
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
 	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
@@ -113,6 +114,23 @@ func _apply(action: String) -> void:
 			or s.get("up_side", 0) != _sausage_nodes[i].up_side
 		):
 			_sausage_nodes[i].show_state(s["pos"], s.get("up_side", 0))
+	if Rules.is_won(_state):
+		_won = true
+		Events.level_completed.emit()
+		_show_win_overlay()
+
+
+## A CanvasLayer draws on top of the world and ignores the camera, so the text stays centred.
+func _show_win_overlay() -> void:
+	var layer := CanvasLayer.new()
+	var label := Label.new()
+	label.text = "Level complete!"
+	label.add_theme_font_size_override("font_size", 64)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	layer.add_child(label)
+	add_child(layer)
 
 
 ## Polled every frame (not via key events) so holding W/S keeps walking: _apply

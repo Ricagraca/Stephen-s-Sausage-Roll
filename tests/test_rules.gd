@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_cook()
 	_test_roll_cooks_landing_side()
 	_test_cook_initial()
+	_test_is_won()
 	quit(1 if _failed else 0)
 
 
@@ -209,6 +210,19 @@ func _test_cook_initial() -> void:
 	SausageRules.cook_initial(g, list)
 	_check(list[0]["cooked"][1] == [0, 1], "sausage starting on a grill cooks its down side")
 	_check(list[1]["cooked"] == SausageRules.new_cooked(), "sausage on grass starts raw")
+
+
+func _test_is_won() -> void:
+	var done: Dictionary = _sau(0, 0, true)
+	done["cooked"] = [[1, 1], [1, 1]]
+	var half: Dictionary = _sau(1, 0, true)
+	half["cooked"] = [[1, 1], [0, 0]]
+	var burnt: Dictionary = _sau(2, 0, true)
+	burnt["cooked"] = [[1, 1], [1, 2]]
+	_check(Rules.is_won({"sausages": [done, done]}), "all sausages cooked wins")
+	_check(not Rules.is_won({"sausages": [done, half]}), "a raw side does not win")
+	_check(not Rules.is_won({"sausages": [burnt]}), "a burnt segment does not win")
+	_check(not Rules.is_won({"sausages": [_sau(0, 0, true)]}), "raw sausage does not win")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
