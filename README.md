@@ -28,6 +28,10 @@ chain and fall rules that `tests/` checks, replayed on the real level view.
 ## Level 1 (Infant) solution
 ![Level 1 Infant solution](docs/infant-level.gif)
 
+The same solution in the 3D view:
+
+![Level 1 Infant solution in 3D](docs/infant-level-3d.gif)
+
 The shortest solution (29 actions, found with a solver that uses the real rules),
 replayed on the real level view.
 
