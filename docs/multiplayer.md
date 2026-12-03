@@ -33,20 +33,20 @@ unchanged: only one actor ever pushes or rolls a sausage.
   a sausage (it blocks like a wall).
 - A Stephen is not a wall for the fork's reach: pushing a sausage into a Stephen is rejected.
 
-## Open questions (to settle in the follow-up issues)
+## Decisions on the open questions
 
-1. Can the fork be handed over (stand next to each other, press a key)? Suggested: yes,
-   it makes puzzles more interesting, but start with a fixed owner (the host).
-2. Undo (#63) with two players: one shared history means any player can undo the other's
-   move. Suggested: shared undo, either player can press it.
-3. Grill rule: does the player without the fork also scream on a grill? Suggested: yes,
-   same rule for both.
-4. Level format: a second start marker for Stephen 2 in the level files.
+1. **Fork owner is fixed** (the host). No handover for now.
+2. **Undo (#63) is single-player only.** In multiplayer it is disabled, so there is no shared history to sync.
+3. **Both Stephens scream on a grill.** Same rule for the one with and without the fork.
+4. **Level files get a second start marker** for Stephen 2.
 
 ## Follow-up issues
 
-- Rules: state with a list of players, `has_fork`, collision between Stephens.
+Created from this decision (numbers in the PR description):
+
+- Rules: players list in the state, `has_fork`, collision between Stephens, no pushing without the fork.
 - Level format: second start tile; load two Stephens.
 - Rendering: second Stephen in a different colour (2D and 3D).
+- Undo and restart disabled in multiplayer.
 - #65 server-authoritative moves: actions carry a `player_id`.
 - #66 show both players and handle disconnect.
