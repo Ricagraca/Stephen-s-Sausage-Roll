@@ -162,7 +162,7 @@ func _mirror_state() -> void:
 func _end_game() -> void:
 	_is_over = true
 	Events.game_over.emit()
-	_show_message("Game over", 48, false)
+	_show_message("Game over", 64, true)
 
 
 ## Same as _end_game, but for a solved level; the message is centred and larger.
