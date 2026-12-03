@@ -238,6 +238,8 @@ func _test_game_over() -> void:
 	_check(Rules.is_game_over(g, st), "both tiles water (vertical) is game over")
 	st["sausages"] = [_sau(0, 0, false)]
 	_check(not Rules.is_game_over(g, st), "vertical with one tile on land is safe")
+	_check(Rules.is_sunk(g, _sau(0, 0, true)), "is_sunk: both water")
+	_check(not Rules.is_sunk(g, _sau(1, 0, true)), "is_sunk: half over water stays up")
 	var burned: Dictionary = _sau(2, 0, false)
 	burned["cooked"] = [[0, 0], [0, 2], [0, 0], [0, 0]]
 	st["sausages"] = [burned]

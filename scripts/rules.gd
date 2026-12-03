@@ -59,12 +59,18 @@ static func is_game_over(grid: Grid, state: Dictionary) -> bool:
 		for side: Array in s.get("cooked", SausageRules.new_cooked()):
 			if 2 in side:
 				return true
-		var on_land: bool = false
-		for tile: Vector2i in SausageRules.sausage_tiles(s):
-			on_land = on_land or grid.get_tile(tile) != Grid.Tile.WATER
-		if not on_land:
+		if is_sunk(grid, s):
 			return true
 	return false
+
+
+## True when both tiles of one sausage are water (it falls in). Shared by the rules and the
+## views, so the 3D view can sink exactly the sausages that lose the game.
+static func is_sunk(grid: Grid, sausage: Dictionary) -> bool:
+	for tile: Vector2i in SausageRules.sausage_tiles(sausage):
+		if grid.get_tile(tile) != Grid.Tile.WATER:
+			return false
+	return true
 
 
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.

@@ -18,6 +18,8 @@ const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 
 const SAUSAGE_RADIUS: float = 0.3
+## Top of the water blocks (see _ready); a sunk sausage drops until it is below this.
+const WATER_HEIGHT: float = 0.1
 ## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
 const STEP_TIME: float = 0.15
 
@@ -130,6 +132,8 @@ func _sync_sausages(old_sausages: Array) -> void:
 		var old: Dictionary = old_sausages[i]
 		var node: Node3D = _sausage_nodes[i]
 		var target: Vector3 = _sausage_world(data["pos"], data["horizontal"])
+		if Rules.is_sunk(grid, data):
+			target.y = WATER_HEIGHT - SAUSAGE_RADIUS * 2.0
 		if target != node.position:
 			_tween.tween_property(node, "position", target, STEP_TIME)
 		if data.get("up_side", 0) == old.get("up_side", 0):
