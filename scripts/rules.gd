@@ -51,6 +51,22 @@ static func _fork_ok(_grid: Grid, _pos: Vector2i, _facing: Vector2i) -> bool:
 	return true
 
 
+## True if any sausage is lost: a half reached burned level 2 on any side, or both of its
+## tiles are water (it sank). One tile on land is safe, so it may hang over the edge.
+## Reads state["sausages"][i]["cooked"] (see SausageRules.new_cooked); missing means raw.
+static func is_game_over(grid: Grid, state: Dictionary) -> bool:
+	for s: Dictionary in state["sausages"]:
+		for side: Array in s.get("cooked", SausageRules.new_cooked()):
+			if 2 in side:
+				return true
+		var on_land: bool = false
+		for tile: Vector2i in SausageRules.sausage_tiles(s):
+			on_land = on_land or grid.get_tile(tile) != Grid.Tile.WATER
+		if not on_land:
+			return true
+	return false
+
+
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.
 ## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,

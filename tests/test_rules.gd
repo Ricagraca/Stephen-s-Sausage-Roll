@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_cook()
 	_test_roll_cooks_landing_side()
 	_test_cook_initial()
+	_test_game_over()
 	_test_is_won()
 	quit(1 if _failed else 0)
 
@@ -223,6 +224,25 @@ func _test_is_won() -> void:
 	_check(not Rules.is_won({"sausages": [done, half]}), "a raw side does not win")
 	_check(not Rules.is_won({"sausages": [burnt]}), "a burnt segment does not win")
 	_check(not Rules.is_won({"sausages": [_sau(0, 0, true)]}), "raw sausage does not win")
+
+
+func _test_game_over() -> void:
+	# Row 0: water, water, grass.  Row 1: grass, water, water.
+	var g := Grid.from_text("~~.\n.~~")
+	var st := {"sausages": [_sau(0, 0, true)]}
+	_check(Rules.is_game_over(g, st), "both tiles water (horizontal) is game over")
+	st["sausages"] = [_sau(1, 0, true)]
+	_check(not Rules.is_game_over(g, st), "one tile on land is safe")
+	st["sausages"] = [_sau(1, 0, false)]
+	_check(Rules.is_game_over(g, st), "both tiles water (vertical) is game over")
+	st["sausages"] = [_sau(0, 0, false)]
+	_check(not Rules.is_game_over(g, st), "vertical with one tile on land is safe")
+	var burned: Dictionary = _sau(2, 0, false)
+	burned["cooked"] = [[0, 0], [0, 2], [0, 0], [0, 0]]
+	st["sausages"] = [burned]
+	_check(Rules.is_game_over(g, st), "a burned half is game over")
+	burned["cooked"] = [[0, 0], [0, 1], [0, 0], [0, 0]]
+	_check(not Rules.is_game_over(g, st), "a merely cooked half is fine")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
