@@ -248,8 +248,7 @@ func _test_game_over() -> void:
 
 func _test_undo_keeps_old_state() -> void:
 	# Undo works because a move returns a NEW state and leaves the old one untouched.
-	var g := Grid.from_text("....
-....")
+	var g := Grid.from_text("....\n....")
 	var before: Dictionary = {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": []}
 	var snapshot: Dictionary = before.duplicate(true)
 	var after: Variant = Rules.try_move(g, before, "forward")
