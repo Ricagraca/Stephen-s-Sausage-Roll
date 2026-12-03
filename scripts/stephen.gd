@@ -61,8 +61,10 @@ func is_busy() -> bool:
 func show_state(new_pos: Vector2i, new_facing: Vector2i) -> void:
 	_tween = create_tween().set_parallel(true)
 	if new_facing != facing:
-		var dir: int = 1 if Rules.turn(facing, 1) == new_facing else -1
-		_tween.tween_method(_set_angle, _angle, _angle + dir * PI / 2.0, 0.12)
+		# angle_difference takes the short way round and also handles a 180 degree flip
+		# (restart/undo), which a fixed quarter turn left pointing 90 degrees off.
+		var target: float = _angle + angle_difference(_angle, Vector2(new_facing).angle())
+		_tween.tween_method(_set_angle, _angle, target, 0.12)
 		facing = new_facing
 	if new_pos != grid_pos:
 		grid_pos = new_pos

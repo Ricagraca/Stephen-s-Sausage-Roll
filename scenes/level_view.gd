@@ -26,6 +26,10 @@ var _stephen: Stephen
 var _state: Dictionary = {}
 var _sausage_nodes: Array[Sausage] = []
 var _is_over: bool = false
+# Earlier states, newest last. States are plain data, so undo is just popping one.
+var _history: Array[Dictionary] = []
+var _initial_state: Dictionary = {}
+var _message_layer: CanvasLayer
 
 @onready var _camera: Camera2D = $Camera2D
 
@@ -46,6 +50,7 @@ func _ready() -> void:
 		_sausage_nodes[i].cooked = _state["sausages"][i]["cooked"]
 	_state["pos"] = _stephen.grid_pos
 	_state["facing"] = _stephen.facing
+	_initial_state = _state.duplicate(true)
 	queue_redraw()
 
 
@@ -82,7 +87,15 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _stephen == null or _is_over:
+	if _stephen == null:
+		return
+	# Allowed even when the game is over, so a lost level can be undone.
+	if event.is_action_pressed("undo"):
+		_undo()
+	elif event.is_action_pressed("restart"):
+		_restore(_initial_state)
+		_history.clear()
+	if _is_over:
 		return
 	if event.is_action_pressed("turn_left"):
 		_apply("turn_left")
@@ -103,7 +116,35 @@ func _apply(action: String) -> void:
 	var next: Variant = Rules.try_move(grid, _state, action)
 	if next == null:
 		return
+	_history.append(_state)
 	_state = next
+	_mirror_state()
+	if Rules.is_game_over(grid, _state):
+		_end_game()
+	elif Rules.is_won(_state):
+		_win()
+
+
+func _undo() -> void:
+	if _history.is_empty() or _stephen.is_busy():
+		return
+	_restore(_history.pop_back())
+
+
+## Adopts a saved state and clears any end-of-game message.
+func _restore(state: Dictionary) -> void:
+	if _stephen.is_busy():
+		return
+	_state = state.duplicate(true)
+	_is_over = false
+	if _message_layer != null:
+		_message_layer.queue_free()
+		_message_layer = null
+	_mirror_state()
+
+
+## Makes the nodes show _state (the nodes never decide anything themselves).
+func _mirror_state() -> void:
 	_stephen.show_state(_state["pos"], _state["facing"])
 	for i in _sausage_nodes.size():
 		var s: Dictionary = _state["sausages"][i]
@@ -114,10 +155,6 @@ func _apply(action: String) -> void:
 			or s.get("up_side", 0) != _sausage_nodes[i].up_side
 		):
 			_sausage_nodes[i].show_state(s["pos"], s.get("up_side", 0))
-	if Rules.is_game_over(grid, _state):
-		_end_game()
-	elif Rules.is_won(_state):
-		_win()
 
 
 ## Stops input and tells the rest of the game; the label sits on a CanvasLayer so the camera
@@ -125,7 +162,7 @@ func _apply(action: String) -> void:
 func _end_game() -> void:
 	_is_over = true
 	Events.game_over.emit()
-	_show_message("Game over", 48, false)
+	_show_message("Game over", 64, true)
 
 
 ## Same as _end_game, but for a solved level; the message is centred and larger.
@@ -148,6 +185,7 @@ func _show_message(text: String, font_size: int, centred: bool) -> void:
 		label.position = Vector2(40, 30)
 	layer.add_child(label)
 	add_child(layer)
+	_message_layer = layer
 
 
 ## Polled every frame (not via key events) so holding W/S keeps walking: _apply

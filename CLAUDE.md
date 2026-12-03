@@ -8,8 +8,15 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
    Take the lowest `US-NN` whose "Blocked by" issues are all closed. Do not pick by guess.
 2. Before coding, state a plan in at most 8 lines (files, nodes, why). Wait for "go".
 3. Branch `us-NN-short-name`. Implement ONLY that issue. No drive-by refactors.
-4. Run `bash scripts/check.sh`. Fix failures. Do not paste its full output back.
+4. Verify before every push, and report which of these ran (and which could not):
+   - `bash scripts/check.sh` (gdformat + gdlint; CI runs the same). If `gdformat` is missing, say so.
+   - Headless parse of the whole project: `godot --headless --path . --quit`, no errors.
+   - Every test: `godot --headless --path . -s tests/test_<name>.gd` for each file in `tests/`.
+   - Godot is not on PATH; use `~/Downloads/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64/*_console.exe`.
+   - Do not paste full output back.
 5. Commit, push, open a PR with `gh pr create` using the PR template. Body has `Closes #<issue>`.
+   Commit messages and PR titles are `US-<ID>: description` (e.g. `US-63: Undo and restart`),
+   or `NO-STORY: description` when there is no issue (docs, lint, chores).
 6. Never merge. The owner reviews and merges.
 
 ## Token rules (important)

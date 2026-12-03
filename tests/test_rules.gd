@@ -23,6 +23,7 @@ func _init() -> void:
 	_test_cook_initial()
 	_test_game_over()
 	_test_is_won()
+	_test_undo_keeps_old_state()
 	quit(1 if _failed else 0)
 
 
@@ -243,6 +244,16 @@ func _test_game_over() -> void:
 	_check(Rules.is_game_over(g, st), "a burned half is game over")
 	burned["cooked"] = [[0, 0], [0, 1], [0, 0], [0, 0]]
 	_check(not Rules.is_game_over(g, st), "a merely cooked half is fine")
+
+
+func _test_undo_keeps_old_state() -> void:
+	# Undo works because a move returns a NEW state and leaves the old one untouched.
+	var g := Grid.from_text("....\n....")
+	var before: Dictionary = {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": []}
+	var snapshot: Dictionary = before.duplicate(true)
+	var after: Variant = Rules.try_move(g, before, "forward")
+	_check(after != null and after["pos"] == Vector2i(2, 1), "move returns the new state")
+	_check(before == snapshot, "old state is unchanged after a move")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

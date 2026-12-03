@@ -17,32 +17,11 @@ const TILE_COLORS: Dictionary = {
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 
-# Placeholder until levels are loaded from files (#61), same as the 2D view.
-const DEMO_LEVEL: String = """
-~~~~~~~~~~~~
-~..........~
-~.####.....~
-~..........~
-~..#...##..~
-~..........~
-~S.....~~..~
-~..........~
-~~~~~~~~~~~~
-
-000000000000
-000000001110
-000000001210
-000000001110
-000000000000
-000000000000
-000000000000
-000000000000
-000000000000
-"""
-
-## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
 const SAUSAGE_RADIUS: float = 0.3
+## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
 const STEP_TIME: float = 0.15
+
+@export var level_path: String = "res://levels/level_01.txt"
 
 var grid: Grid
 
@@ -57,10 +36,11 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	grid = Grid.from_text(DEMO_LEVEL)
-	if grid == null:
-		push_error("LevelView3D: demo level text is malformed")
+	var level: LevelLoader = LevelLoader.parse(FileAccess.get_file_as_string(level_path))
+	if level == null:
+		push_error("LevelView3D: %s is malformed" % level_path)
 		return
+	grid = level.grid
 	for y: int in grid.height:
 		for x: int in grid.width:
 			var tile: Grid.Tile = grid.get_tile(Vector2i(x, y))
@@ -70,12 +50,11 @@ func _ready() -> void:
 			h += grid.get_elevation(Vector2i(x, y)) * ELEVATION_STEP
 			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), TILE_COLORS[tile])
 	_spawn_stephen()
+	_stephen.rotation.y = atan2(-level.facing.y, level.facing.x)
 	_place_camera()
-	_state = {"pos": grid.stephen_start, "facing": Vector2i.RIGHT, "sausages": []}
-	# Temporary demo sausages until the level loader (#61); same as the 2D view.
-	_spawn_sausage(Vector2i(5, 2), true)
-	_spawn_sausage(Vector2i(9, 5), false)
-	_spawn_sausage(Vector2i(3, 2), false)
+	_state = {"pos": grid.stephen_start, "facing": level.facing, "sausages": []}
+	for sausage: Dictionary in level.sausages:
+		_spawn_sausage(sausage["pos"], sausage["horizontal"])
 	SausageRules.cook_initial(grid, _state["sausages"])
 
 
