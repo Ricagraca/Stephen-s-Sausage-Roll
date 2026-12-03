@@ -17,11 +17,11 @@ const TILE_COLORS: Dictionary = {
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 
-@export var level_path: String = "res://levels/level_01.txt"
-
-## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
 const SAUSAGE_RADIUS: float = 0.3
+## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
 const STEP_TIME: float = 0.15
+
+@export var level_path: String = "res://levels/level_01.txt"
 
 var grid: Grid
 
