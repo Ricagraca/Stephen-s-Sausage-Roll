@@ -10,3 +10,5 @@
 - A stabbed sausage is stuck to the fork: it moves with Stephen forward and backward (never rolls). Walking forward into a wall is blocked; walking backward into one frees the sausage: it stays and comes off the fork. Turning swings the sausage around Stephen with the fork; the turn is refused if another sausage is in the way (or a wall).
 
 ![Stab demo](stab-wall.gif)
+
+The GIF is played on `levels/level_02_wall.txt`: Stephen walks and turns in all four directions with an empty fork, stabs the sausage against the wall on the right, carries it back and turns with it, then backs the sausage into the wall beside him, which frees it.
