@@ -3,10 +3,10 @@ extends RefCounted
 ## A level as pure data: a rectangle of tile types.
 ## Rules read and change this; scenes only draw it.
 
-enum Tile { WATER, GRASS, GRILL }
+enum Tile { WATER, GRASS, GRILL, WALL }
 
 ## One character per tile in level text.
-const CHAR_TO_TILE: Dictionary = {"~": Tile.WATER, ".": Tile.GRASS, "#": Tile.GRILL}
+const CHAR_TO_TILE: Dictionary = {"~": Tile.WATER, ".": Tile.GRASS, "#": Tile.GRILL, "W": Tile.WALL}
 
 ## Marks Stephen's start in level text.
 const START_CHAR: String = "S"

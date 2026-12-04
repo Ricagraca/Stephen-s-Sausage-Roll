@@ -23,6 +23,9 @@ func _init() -> void:
 	_test_cook_initial()
 	_test_game_over()
 	_test_is_won()
+	_test_stab_against_wall()
+	_test_fork_never_in_wall()
+	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	quit(1 if _failed else 0)
 
@@ -246,6 +249,78 @@ func _test_game_over() -> void:
 	_check(Rules.is_game_over(g, st), "a burned half is game over")
 	burned["cooked"] = [[0, 0], [0, 1], [0, 0], [0, 0]]
 	_check(not Rules.is_game_over(g, st), "a merely cooked half is fine")
+
+
+func _test_stab_against_wall() -> void:
+	# Stephen at x=1 faces right; the sausage lies across x=3 (fork tile after the step); wall at x=4.
+	var g := Grid.from_text("......\n......")
+	g.set_tile(Vector2i(4, 0), Grid.Tile.WALL)
+	var sau: Dictionary = {"pos": Vector2i(3, 0), "horizontal": false}
+	var st: Dictionary = {"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [sau]}
+	var next: Variant = Rules.try_move(g, st, "forward")
+	_check(next != null and next["pos"] == Vector2i(2, 0), "stab: Stephen still steps")
+	_check(next["sausages"][0]["pos"] == Vector2i(3, 0), "stab: sausage does not move")
+	_check(next["sausages"][0].get("stabbed", false), "stab: sausage is flagged stabbed")
+	var free := Grid.from_text("......\n......")
+	var pushed: Variant = Rules.try_move(free, st, "forward")
+	_check(not pushed["sausages"][0].has("stabbed"), "no wall: plain push, not stabbed")
+	_check(pushed["sausages"][0]["pos"] == Vector2i(4, 0), "no wall: sausage slides")
+	_check(not Rules.can_move(g, Vector2i(3, 0), Vector2i.RIGHT, 1), "Stephen cannot enter a wall")
+
+
+func _test_fork_never_in_wall() -> void:
+	var g := Grid.from_text("....\n....")
+	g.set_tile(Vector2i(3, 0), Grid.Tile.WALL)
+	var st: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": []}
+	var at_wall: Variant = Rules.try_move(g, st, "forward")
+	_check(at_wall != null, "fork: step is fine while the fork stays off the wall")
+	_check(
+		Rules.try_move(g, at_wall, "forward") == null, "fork: cannot step so the fork enters a wall"
+	)
+	var below: Dictionary = {"pos": Vector2i(3, 1), "facing": Vector2i.LEFT, "sausages": []}
+	_check(Rules.try_move(g, below, "turn_right") == null, "fork: cannot turn the fork into a wall")
+
+
+func _test_carry_stabbed() -> void:
+	var g := Grid.from_text("........\n........")
+	g.set_tile(Vector2i(5, 0), Grid.Tile.WALL)
+	var sau: Dictionary = {"pos": Vector2i(3, 0), "horizontal": false, "stabbed": true}
+	var st: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.RIGHT, "sausages": [sau]}
+	var back: Variant = Rules.try_move(g, st, "backward")
+	_check(back["pos"] == Vector2i(1, 0), "carry: Stephen steps back")
+	_check(back["sausages"][0]["pos"] == Vector2i(2, 0), "carry: sausage follows the fork back")
+	var wall_g := Grid.from_text("........\n........")
+	wall_g.set_tile(Vector2i(2, 1), Grid.Tile.WALL)
+	var free: Variant = Rules.try_move(wall_g, st, "backward")
+	_check(free["pos"] == Vector2i(1, 0), "release: Stephen still steps back")
+	_check(free["sausages"][0]["pos"] == Vector2i(3, 0), "release: sausage stays at the wall")
+	_check(not free["sausages"][0].has("stabbed"), "release: sausage comes off the fork")
+	var fwd: Variant = Rules.try_move(g, st, "forward")
+	_check(fwd["sausages"][0]["pos"] == Vector2i(4, 0), "carry: sausage follows the fork forward")
+	_check(fwd["sausages"][0]["stabbed"], "carry: stays stabbed")
+	_check(
+		not fwd["sausages"][0].has("up_side") or fwd["sausages"][0]["up_side"] == 0,
+		"carry: never rolls"
+	)
+	_check(Rules.try_move(g, fwd, "forward") == null, "carry: wall blocks the carried sausage")
+	var big := Grid.from_text("........\n........\n........\n........\n........")
+	big.set_tile(Vector2i(3, 4), Grid.Tile.WALL)
+	var mid: Dictionary = {
+		"pos": Vector2i(2, 1), "facing": Vector2i.RIGHT, "sausages": [sau.duplicate()]
+	}
+	mid["sausages"][0]["pos"] = Vector2i(3, 1)
+	var down: Variant = Rules.try_move(big, mid, "turn_right")
+	_check(down["pos"] == Vector2i(2, 2), "strafe: Stephen steps sideways")
+	_check(down["facing"] == Vector2i.RIGHT, "strafe: he still faces the sausage")
+	_check(down["sausages"][0]["pos"] == Vector2i(3, 2), "strafe: sausage slides with the fork")
+	_check(not down["sausages"][0]["horizontal"], "strafe: sausage keeps its direction")
+	_check(down["sausages"][0]["stabbed"], "strafe: still stabbed")
+	_check(Rules.try_move(big, down, "turn_right") == null, "strafe: wall stops the sausage")
+	var up: Variant = Rules.try_move(big, mid, "turn_left")
+	_check(
+		up["pos"] == Vector2i(2, 0) and up["sausages"][0]["pos"] == Vector2i(3, 0),
+		"strafe: other side"
+	)
 
 
 func _test_undo_keeps_old_state() -> void:

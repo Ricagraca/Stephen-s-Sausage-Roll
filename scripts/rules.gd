@@ -35,8 +35,15 @@ static func steps_onto_grill(grid: Grid, pos: Vector2i, facing: Vector2i, dir: i
 ## A step is allowed if Stephen stays on the map, off water and off hot grills, and his fork
 ## is not blocked.
 static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
-	var target: Vector2i = step(pos, facing, dir)
-	if not grid.in_bounds(target) or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL]:
+	return _can_stand(grid, pos, step(pos, facing, dir), facing)
+
+
+## True if Stephen may go from `pos` to the neighbour `target` and then face `facing` there.
+static func _can_stand(grid: Grid, pos: Vector2i, target: Vector2i, facing: Vector2i) -> bool:
+	if (
+		not grid.in_bounds(target)
+		or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL, Grid.Tile.WALL]
+	):
 		return false
 	# No climbing: Stephen can only step between tiles of the same elevation.
 	if grid.get_elevation(target) != grid.get_elevation(pos):
@@ -45,10 +52,10 @@ static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> b
 
 
 ## Water sits one level below the ground, so the fork may hang over it, and everything
-## outside the map counts as water (see Grid.get_tile). Nothing blocks the fork for now;
-## walls will join this check when they exist.
-static func _fork_ok(_grid: Grid, _pos: Vector2i, _facing: Vector2i) -> bool:
-	return true
+## outside the map counts as water (see Grid.get_tile). Only a wall blocks the fork: it can
+## never be inside one, so Stephen cannot step or turn so that his fork lands in a wall.
+static func _fork_ok(grid: Grid, pos: Vector2i, facing: Vector2i) -> bool:
+	return grid.get_tile(fork_tile(pos, facing)) != Grid.Tile.WALL
 
 
 ## True if any sausage is lost: a half reached burned level 2 on any side, or both of its
@@ -75,11 +82,15 @@ static func is_sunk(grid: Grid, sausage: Dictionary) -> bool:
 
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.
 ## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
+## A sausage dict may also hold "stabbed": true once the fork has pinned it against a wall.
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Variant = _move(grid, state, action)
 	if next != null and _climbs(grid, state["sausages"], next["sausages"]):
+		return null
+	# A push never moves a sausage into a wall; only the fork stabs one (see _move).
+	if next != null and _in_wall(grid, next["sausages"]):
 		return null
 	if next != null:
 		SausageRules.cook(grid, state["sausages"], next["sausages"])
@@ -110,6 +121,15 @@ static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
 	return false
 
 
+## True if any sausage covers a wall tile.
+static func _in_wall(grid: Grid, sausages: Array) -> bool:
+	for s: Dictionary in sausages:
+		for tile: Vector2i in SausageRules.sausage_tiles(s):
+			if grid.get_tile(tile) == Grid.Tile.WALL:
+				return true
+	return false
+
+
 ## The movement part of try_move, before cooking.
 static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Dictionary = state.duplicate(true)
@@ -120,6 +140,15 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		if not can_move(grid, state["pos"], state["facing"], -1):
 			return null
 		# Stepping back pushes a sausage behind him away, the same way a forward step does.
+		var carried: int = SausageRules.stabbed_index(state["sausages"])
+		if (
+			carried >= 0
+			and SausageRules.push_hits_wall(grid, state["sausages"], carried, -state["facing"])
+		):
+			# Dragged into a wall: the sausage stays and slides off the fork.
+			next["sausages"][carried].erase("stabbed")
+		elif carried >= 0:
+			SausageRules.drag(next["sausages"], carried, -state["facing"])
 		var behind: int = SausageRules.sausage_at(state["sausages"], back)
 		if behind >= 0:
 			SausageRules.push(next["sausages"], behind, -state["facing"])
@@ -127,15 +156,40 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		return next
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
 		return null
-	# Stephen's own body must not step onto a sausage lying under the fork.
+	# Stephen's own body must not step onto a sausage lying under the fork, except the one
+	# stabbed on it: that one is carried along with the fork instead.
 	var ahead: Vector2i = step(state["pos"], state["facing"], 1)
-	if SausageRules.sausage_at(state["sausages"], ahead) >= 0:
+	var carried: int = SausageRules.stabbed_index(state["sausages"])
+	var under: int = SausageRules.sausage_at(state["sausages"], ahead)
+	if under >= 0 and under != carried:
 		return null
+	if carried >= 0:
+		SausageRules.drag(next["sausages"], carried, state["facing"])
+		next["pos"] = ahead
+		return next
 	# The fork moves one tile forward and pushes whatever is in the tile it moves into.
 	var hit: int = SausageRules.sausage_at(state["sausages"], fork_tile(ahead, state["facing"]))
-	if hit >= 0:
+	if hit >= 0 and SausageRules.push_hits_wall(grid, state["sausages"], hit, state["facing"]):
+		# Pushed against a wall: the sausage stays put and the fork stabs it instead.
+		next["sausages"][hit]["stabbed"] = true
+	elif hit >= 0:
 		SausageRules.push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
+	return next
+
+
+## With a sausage stabbed, the turn keys step Stephen sideways instead: he keeps facing the
+## sausage, and it keeps its direction and slides along with the fork. Refused if he cannot
+## stand there, the spot is taken by a sausage, or the sausage would hit a wall.
+static func _strafe(grid: Grid, next: Dictionary, dir: int, carried: int) -> Variant:
+	var side: Vector2i = turn(next["facing"], dir)
+	var target: Vector2i = next["pos"] + side
+	if not _can_stand(grid, next["pos"], target, next["facing"]):
+		return null
+	if SausageRules.sausage_at(next["sausages"], target) >= 0:
+		return null
+	SausageRules.drag(next["sausages"], carried, side)
+	next["pos"] = target
 	return next
 
 
@@ -143,6 +197,9 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 ## The fork pushes a sausage in the tile it swings into, along the swing's direction of travel,
 ## so it never ends up lying over a sausage. It also pushes one on the corner tile it sweeps.
 static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
+	var carried: int = SausageRules.stabbed_index(next["sausages"])
+	if carried >= 0:
+		return _strafe(grid, next, dir, carried)
 	if not can_turn(grid, next["pos"], next["facing"], dir):
 		return null
 	var new_facing: Vector2i = turn(next["facing"], dir)
