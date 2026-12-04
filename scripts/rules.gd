@@ -168,15 +168,27 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	return next
 
 
+## Swings the fork with a stabbed sausage stuck to it: the sausage turns around Stephen with the
+## fork. It does not push others; if another sausage is in its new place the turn is refused.
+static func _turn_carrying(next: Dictionary, dir: int, carried: int) -> Variant:
+	var rotated: Dictionary = SausageRules.rotate_about(next["sausages"][carried], next["pos"], dir)
+	for tile: Vector2i in SausageRules.sausage_tiles(rotated):
+		if SausageRules.sausage_at(next["sausages"], tile, carried) >= 0:
+			return null
+	next["sausages"][carried] = rotated
+	next["facing"] = turn(next["facing"], dir)
+	return next
+
+
 ## Swings the fork (dir -1 left, 1 right) on `next`, a copy of the state, and returns it or null.
 ## The fork pushes a sausage in the tile it swings into, along the swing's direction of travel,
 ## so it never ends up lying over a sausage. It also pushes one on the corner tile it sweeps.
 static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
-	# A stabbed sausage is stuck to the fork and the views cannot rotate it yet: no turning.
 	if not can_turn(grid, next["pos"], next["facing"], dir):
 		return null
-	if SausageRules.stabbed_index(next["sausages"]) >= 0:
-		return null
+	var carried: int = SausageRules.stabbed_index(next["sausages"])
+	if carried >= 0:
+		return _turn_carrying(next, dir, carried)
 	var new_facing: Vector2i = turn(next["facing"], dir)
 	# The bar sweeps the corner tile between the old and new fork tile on its way: it pushes
 	# a sausage there towards where the fork is heading, before reaching its final tile.

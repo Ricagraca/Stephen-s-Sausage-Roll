@@ -290,7 +290,14 @@ func _test_carry_stabbed() -> void:
 	_check(fwd["sausages"][0]["stabbed"], "carry: stays stabbed")
 	_check(not fwd["sausages"][0].has("up_side") or fwd["sausages"][0]["up_side"] == 0, "carry: never rolls")
 	_check(Rules.try_move(g, fwd, "forward") == null, "carry: wall blocks the carried sausage")
-	_check(Rules.try_move(g, st, "turn_left") == null, "carry: cannot turn while stabbed")
+	var turned: Variant = Rules.try_move(g, st, "turn_right")
+	_check(turned["facing"] == Vector2i.DOWN, "carry: Stephen turns")
+	_check(turned["sausages"][0]["horizontal"], "carry: sausage turns with the fork")
+	_check(turned["sausages"][0]["pos"] == Vector2i(1, 1), "carry: sausage swings around Stephen")
+	_check(turned["sausages"][0]["stabbed"], "carry: still stabbed after turning")
+	var blocked: Dictionary = st.duplicate(true)
+	blocked["sausages"].append({"pos": Vector2i(1, 1), "horizontal": true})
+	_check(Rules.try_move(g, blocked, "turn_right") == null, "carry: turn refused if the spot is taken")
 
 
 func _test_undo_keeps_old_state() -> void:

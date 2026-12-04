@@ -137,6 +137,10 @@ func _sync_sausages(old_sausages: Array) -> void:
 			target.y = WATER_HEIGHT - SAUSAGE_RADIUS * 2.0
 		if target != node.position:
 			_tween.tween_property(node, "position", target, STEP_TIME)
+		# A sausage stuck to the fork turns with it (see _spawn_sausage for the yaw values).
+		var yaw: float = 0.0 if data["horizontal"] else -PI / 2.0
+		if not is_equal_approx(yaw, node.rotation.y):
+			_tween.tween_property(node, "rotation:y", yaw, STEP_TIME)
 		if data.get("up_side", 0) == old.get("up_side", 0):
 			_paint_sausage(node, data)
 			continue
