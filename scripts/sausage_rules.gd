@@ -82,6 +82,22 @@ static func push_hits_wall(grid: Grid, sausages: Array, index: int, dir: Vector2
 	return false
 
 
+## Index of the sausage stabbed on the fork (state key "stabbed"), or -1.
+static func stabbed_index(sausages: Array) -> int:
+	for i in sausages.size():
+		if sausages[i].get("stabbed", false):
+			return i
+	return -1
+
+
+## Carries the stabbed sausage one tile along `dir` with the fork. Like push, but it never
+## rolls: the fork holds it, so the side facing up stays the same.
+static func drag(sausages: Array, index: int, dir: Vector2i) -> void:
+	var up: int = sausages[index].get("up_side", 0)
+	push(sausages, index, dir)
+	sausages[index]["up_side"] = up
+
+
 ## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
 ## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed
 ## (it falls and the level is lost, decided elsewhere, #85), so this cannot fail.

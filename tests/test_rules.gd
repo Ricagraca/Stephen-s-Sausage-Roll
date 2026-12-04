@@ -24,6 +24,7 @@ func _init() -> void:
 	_test_game_over()
 	_test_is_won()
 	_test_stab_against_wall()
+	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	quit(1 if _failed else 0)
 
@@ -266,6 +267,23 @@ func _test_stab_against_wall() -> void:
 	_check(not pushed["sausages"][0].has("stabbed"), "no wall: plain push, not stabbed")
 	_check(pushed["sausages"][0]["pos"] == Vector2i(4, 0), "no wall: sausage slides")
 	_check(not Rules.can_move(g, Vector2i(3, 0), Vector2i.RIGHT, 1), "Stephen cannot enter a wall")
+
+
+func _test_carry_stabbed() -> void:
+	var g := Grid.from_text("........
+........")
+	g.set_tile(Vector2i(5, 0), Grid.Tile.WALL)
+	var sau: Dictionary = {"pos": Vector2i(3, 0), "horizontal": false, "stabbed": true}
+	var st: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.RIGHT, "sausages": [sau]}
+	var back: Variant = Rules.try_move(g, st, "backward")
+	_check(back["pos"] == Vector2i(1, 0), "carry: Stephen steps back")
+	_check(back["sausages"][0]["pos"] == Vector2i(2, 0), "carry: sausage follows the fork back")
+	var fwd: Variant = Rules.try_move(g, st, "forward")
+	_check(fwd["sausages"][0]["pos"] == Vector2i(4, 0), "carry: sausage follows the fork forward")
+	_check(fwd["sausages"][0]["stabbed"], "carry: stays stabbed")
+	_check(not fwd["sausages"][0].has("up_side") or fwd["sausages"][0]["up_side"] == 0, "carry: never rolls")
+	_check(Rules.try_move(g, fwd, "forward") == null, "carry: wall blocks the carried sausage")
+	_check(Rules.try_move(g, st, "turn_left") == null, "carry: cannot turn while stabbed")
 
 
 func _test_undo_keeps_old_state() -> void:

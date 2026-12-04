@@ -7,6 +7,6 @@
   sausage, setting `"stabbed": true` on that sausage in the state.
 - Without a wall in the way, pushes behave as before.
 - Walking backward or turning the fork into a wall is simply rejected (no stab).
-- A stabbed flag changes nothing else yet; carrying a stabbed sausage is a later story.
+- A stabbed sausage is stuck to the fork: it moves with Stephen forward and backward (never rolls). A wall in its way blocks the step. Turning is not allowed while carrying (the views cannot rotate it yet).
 
 ![Stab demo](stab-wall.gif)

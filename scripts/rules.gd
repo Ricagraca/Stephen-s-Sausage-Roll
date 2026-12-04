@@ -133,6 +133,9 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		if not can_move(grid, state["pos"], state["facing"], -1):
 			return null
 		# Stepping back pushes a sausage behind him away, the same way a forward step does.
+		var carried: int = SausageRules.stabbed_index(state["sausages"])
+		if carried >= 0:
+			SausageRules.drag(next["sausages"], carried, -state["facing"])
 		var behind: int = SausageRules.sausage_at(state["sausages"], back)
 		if behind >= 0:
 			SausageRules.push(next["sausages"], behind, -state["facing"])
@@ -140,10 +143,17 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		return next
 	if action != "forward" or not can_move(grid, state["pos"], state["facing"], 1):
 		return null
-	# Stephen's own body must not step onto a sausage lying under the fork.
+	# Stephen's own body must not step onto a sausage lying under the fork, except the one
+	# stabbed on it: that one is carried along with the fork instead.
 	var ahead: Vector2i = step(state["pos"], state["facing"], 1)
-	if SausageRules.sausage_at(state["sausages"], ahead) >= 0:
+	var carried: int = SausageRules.stabbed_index(state["sausages"])
+	var under: int = SausageRules.sausage_at(state["sausages"], ahead)
+	if under >= 0 and under != carried:
 		return null
+	if carried >= 0:
+		SausageRules.drag(next["sausages"], carried, state["facing"])
+		next["pos"] = ahead
+		return next
 	# The fork moves one tile forward and pushes whatever is in the tile it moves into.
 	var hit: int = SausageRules.sausage_at(state["sausages"], fork_tile(ahead, state["facing"]))
 	if hit >= 0 and SausageRules.push_hits_wall(grid, state["sausages"], hit, state["facing"]):
@@ -159,7 +169,10 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 ## The fork pushes a sausage in the tile it swings into, along the swing's direction of travel,
 ## so it never ends up lying over a sausage. It also pushes one on the corner tile it sweeps.
 static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
+	# A stabbed sausage is stuck to the fork and the views cannot rotate it yet: no turning.
 	if not can_turn(grid, next["pos"], next["facing"], dir):
+		return null
+	if SausageRules.stabbed_index(next["sausages"]) >= 0:
 		return null
 	var new_facing: Vector2i = turn(next["facing"], dir)
 	# The bar sweeps the corner tile between the old and new fork tile on its way: it pushes
