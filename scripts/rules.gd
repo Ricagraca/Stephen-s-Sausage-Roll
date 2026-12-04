@@ -134,7 +134,10 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 			return null
 		# Stepping back pushes a sausage behind him away, the same way a forward step does.
 		var carried: int = SausageRules.stabbed_index(state["sausages"])
-		if carried >= 0:
+		if carried >= 0 and SausageRules.push_hits_wall(grid, state["sausages"], carried, -state["facing"]):
+			# Dragged into a wall: the sausage stays and slides off the fork.
+			next["sausages"][carried].erase("stabbed")
+		elif carried >= 0:
 			SausageRules.drag(next["sausages"], carried, -state["facing"])
 		var behind: int = SausageRules.sausage_at(state["sausages"], back)
 		if behind >= 0:

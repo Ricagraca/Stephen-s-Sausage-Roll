@@ -278,6 +278,13 @@ func _test_carry_stabbed() -> void:
 	var back: Variant = Rules.try_move(g, st, "backward")
 	_check(back["pos"] == Vector2i(1, 0), "carry: Stephen steps back")
 	_check(back["sausages"][0]["pos"] == Vector2i(2, 0), "carry: sausage follows the fork back")
+	var wall_g := Grid.from_text("........
+........")
+	wall_g.set_tile(Vector2i(2, 0), Grid.Tile.WALL)
+	var free: Variant = Rules.try_move(wall_g, st, "backward")
+	_check(free["pos"] == Vector2i(1, 0), "release: Stephen still steps back")
+	_check(free["sausages"][0]["pos"] == Vector2i(3, 0), "release: sausage stays at the wall")
+	_check(not free["sausages"][0].has("stabbed"), "release: sausage comes off the fork")
 	var fwd: Variant = Rules.try_move(g, st, "forward")
 	_check(fwd["sausages"][0]["pos"] == Vector2i(4, 0), "carry: sausage follows the fork forward")
 	_check(fwd["sausages"][0]["stabbed"], "carry: stays stabbed")
