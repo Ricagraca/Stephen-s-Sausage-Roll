@@ -33,10 +33,11 @@ func _check_sausage(view: Node, index: int) -> void:
 			best_dist = d
 			best = half
 	var up: int = data.get("up_side", 0)
-	var color: Color = (
-		((node.get_child(0).get_child(best) as MeshInstance3D).mesh.material as StandardMaterial3D)
-		. albedo_color
+	var material: ShaderMaterial = (
+		(node.get_child(0).get_child(best) as MeshInstance3D).mesh.material
 	)
+	# The up side is the top colour; the down side shows underneath.
+	var color: Color = material.get_shader_parameter("top_color")
 	var tag: String = "sausage %d (horizontal=%s)" % [index, data["horizontal"]]
 	var ok: bool = color == Sausage.COOKED_COLOR
 	print(("PASS " if ok else "FAIL ") + tag + ": segment 0 block")
