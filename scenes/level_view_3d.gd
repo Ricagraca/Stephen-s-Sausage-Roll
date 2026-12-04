@@ -277,7 +277,8 @@ func _place_camera() -> void:
 	camera.look_at(centre)
 
 
-## Water is the ocean (see _add_ocean); grill uses an animated shader; grass gets a dirt block with a green top and tufts.
+## Water is the ocean (see _add_ocean); grill uses an animated shader;
+## grass gets a dirt block with a green top and tufts.
 func _add_tile(tile: Grid.Tile, base: Vector3, h: float) -> void:
 	if tile == Grid.Tile.WATER:
 		return
