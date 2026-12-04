@@ -303,7 +303,19 @@ func _test_carry_stabbed() -> void:
 	_check(fwd["sausages"][0]["stabbed"], "carry: stays stabbed")
 	_check(not fwd["sausages"][0].has("up_side") or fwd["sausages"][0]["up_side"] == 0, "carry: never rolls")
 	_check(Rules.try_move(g, fwd, "forward") == null, "carry: wall blocks the carried sausage")
-	_check(Rules.try_move(g, st, "turn_left") == null, "carry: cannot turn while stabbed")
+	var big := Grid.from_text("........\n........\n........\n........\n........")
+	big.set_tile(Vector2i(3, 4), Grid.Tile.WALL)
+	var mid: Dictionary = {"pos": Vector2i(2, 1), "facing": Vector2i.RIGHT, "sausages": [sau.duplicate()]}
+	mid["sausages"][0]["pos"] = Vector2i(3, 1)
+	var down: Variant = Rules.try_move(big, mid, "turn_right")
+	_check(down["pos"] == Vector2i(2, 2), "strafe: Stephen steps sideways")
+	_check(down["facing"] == Vector2i.RIGHT, "strafe: he still faces the sausage")
+	_check(down["sausages"][0]["pos"] == Vector2i(3, 2), "strafe: sausage slides with the fork")
+	_check(not down["sausages"][0]["horizontal"], "strafe: sausage keeps its direction")
+	_check(down["sausages"][0]["stabbed"], "strafe: still stabbed")
+	_check(Rules.try_move(big, down, "turn_right") == null, "strafe: wall stops the sausage")
+	var up: Variant = Rules.try_move(big, mid, "turn_left")
+	_check(up["pos"] == Vector2i(2, 0) and up["sausages"][0]["pos"] == Vector2i(3, 0), "strafe: other side")
 
 
 func _test_undo_keeps_old_state() -> void:

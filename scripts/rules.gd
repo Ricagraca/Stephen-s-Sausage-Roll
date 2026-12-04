@@ -35,7 +35,11 @@ static func steps_onto_grill(grid: Grid, pos: Vector2i, facing: Vector2i, dir: i
 ## A step is allowed if Stephen stays on the map, off water and off hot grills, and his fork
 ## is not blocked.
 static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
-	var target: Vector2i = step(pos, facing, dir)
+	return _can_stand(grid, pos, step(pos, facing, dir), facing)
+
+
+## True if Stephen may go from `pos` to the neighbour `target` and then face `facing` there.
+static func _can_stand(grid: Grid, pos: Vector2i, target: Vector2i, facing: Vector2i) -> bool:
 	if not grid.in_bounds(target) or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL, Grid.Tile.WALL]:
 		return false
 	# No climbing: Stephen can only step between tiles of the same elevation.
@@ -168,14 +172,29 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	return next
 
 
+## With a sausage stabbed, the turn keys step Stephen sideways instead: he keeps facing the
+## sausage, and it keeps its direction and slides along with the fork. Refused if he cannot
+## stand there, the spot is taken by a sausage, or the sausage would hit a wall.
+static func _strafe(grid: Grid, next: Dictionary, dir: int, carried: int) -> Variant:
+	var side: Vector2i = turn(next["facing"], dir)
+	var target: Vector2i = next["pos"] + side
+	if not _can_stand(grid, next["pos"], target, next["facing"]):
+		return null
+	if SausageRules.sausage_at(next["sausages"], target) >= 0:
+		return null
+	SausageRules.drag(next["sausages"], carried, side)
+	next["pos"] = target
+	return next
+
+
 ## Swings the fork (dir -1 left, 1 right) on `next`, a copy of the state, and returns it or null.
 ## The fork pushes a sausage in the tile it swings into, along the swing's direction of travel,
 ## so it never ends up lying over a sausage. It also pushes one on the corner tile it sweeps.
 static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
-	# A stabbed sausage is stuck to the fork and the views cannot rotate it yet: no turning.
+	var carried: int = SausageRules.stabbed_index(next["sausages"])
+	if carried >= 0:
+		return _strafe(grid, next, dir, carried)
 	if not can_turn(grid, next["pos"], next["facing"], dir):
-		return null
-	if SausageRules.stabbed_index(next["sausages"]) >= 0:
 		return null
 	var new_facing: Vector2i = turn(next["facing"], dir)
 	# The bar sweeps the corner tile between the old and new fork tile on its way: it pushes

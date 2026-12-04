@@ -39,9 +39,10 @@ replayed on the real level view.
 ![Stab against a wall](docs/stab-wall.gif)
 
 Play it with `level_02_wall` in the level picker. Pushing a sausage against a wall makes the fork
-stab it. While stabbed, the sausage is stuck to the fork: Stephen can only walk forward and back,
-and neither he nor the sausage can change direction (turns are refused). If walking back would
-drag the sausage into a wall, it stays there and comes off the fork. The fork can never enter a wall.
+stab it. While stabbed, the sausage is stuck to the fork: Stephen can walk forward and back, and
+the turn keys make him sidestep instead. He always keeps facing the sausage, and neither he nor
+the sausage can change direction. If walking back would drag the sausage into a wall, it stays
+there and comes off the fork. The fork can never enter a wall.
 
 ## Controls
 | Key | Action |
