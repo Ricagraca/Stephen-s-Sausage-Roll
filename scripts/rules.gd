@@ -40,7 +40,10 @@ static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> b
 
 ## True if Stephen may go from `pos` to the neighbour `target` and then face `facing` there.
 static func _can_stand(grid: Grid, pos: Vector2i, target: Vector2i, facing: Vector2i) -> bool:
-	if not grid.in_bounds(target) or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL, Grid.Tile.WALL]:
+	if (
+		not grid.in_bounds(target)
+		or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL, Grid.Tile.WALL]
+	):
 		return false
 	# No climbing: Stephen can only step between tiles of the same elevation.
 	if grid.get_elevation(target) != grid.get_elevation(pos):
@@ -138,7 +141,10 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 			return null
 		# Stepping back pushes a sausage behind him away, the same way a forward step does.
 		var carried: int = SausageRules.stabbed_index(state["sausages"])
-		if carried >= 0 and SausageRules.push_hits_wall(grid, state["sausages"], carried, -state["facing"]):
+		if (
+			carried >= 0
+			and SausageRules.push_hits_wall(grid, state["sausages"], carried, -state["facing"])
+		):
 			# Dragged into a wall: the sausage stays and slides off the fork.
 			next["sausages"][carried].erase("stabbed")
 		elif carried >= 0:
