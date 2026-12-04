@@ -112,7 +112,8 @@ func _apply(action: String) -> void:
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
 	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
 		Events.stephen_screamed.emit()
-		_stephen.scream()
+		var grill: Vector2i = _state["pos"] + _state["facing"] * dir
+		_stephen.touch(grill)
 		return
 	var next: Variant = Rules.try_move(grid, _state, action)
 	if next == null:
