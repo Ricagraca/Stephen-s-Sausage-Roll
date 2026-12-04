@@ -52,6 +52,17 @@ func scream() -> void:
 	_tween.tween_callback(func() -> void: modulate = Color.WHITE)
 
 
+## Steps onto a hot grill tile, flashes red, then is thrown back to his own tile.
+## Purely visual: grid_pos does not change, so the game state is untouched.
+func touch(target: Vector2i) -> void:
+	_tween = create_tween()
+	_tween.tween_property(self, "position", rest_position(target), 0.08)
+	_tween.tween_callback(func() -> void: modulate = Color.RED)
+	_tween.tween_interval(0.2)
+	_tween.tween_property(self, "position", rest_position(grid_pos), 0.08)
+	_tween.tween_callback(func() -> void: modulate = Color.WHITE)
+
+
 ## True while a step or turn animation runs.
 func is_busy() -> bool:
 	return _tween != null and _tween.is_running()

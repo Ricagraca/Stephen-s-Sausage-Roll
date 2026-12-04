@@ -247,6 +247,11 @@ func _apply(action: String) -> void:
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
 	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
 		Events.stephen_screamed.emit()
+		var grill: Vector2i = _state["pos"] + _state["facing"] * dir
+		_tween = create_tween()
+		_tween.tween_property(_stephen, "position", grid_to_world(grill), STEP_TIME / 2.0)
+		_tween.tween_interval(0.2)
+		_tween.tween_property(_stephen, "position", grid_to_world(_state["pos"]), STEP_TIME / 2.0)
 		return
 	var next: Variant = Rules.try_move(grid, _state, action)
 	if next == null:
