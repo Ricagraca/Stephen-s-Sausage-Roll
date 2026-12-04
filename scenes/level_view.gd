@@ -150,8 +150,6 @@ func _mirror_state() -> void:
 	for i in _sausage_nodes.size():
 		var s: Dictionary = _state["sausages"][i]
 		_sausage_nodes[i].cooked = s.get("cooked", SausageRules.new_cooked())
-		# A sausage stuck to the fork turns with it, so its orientation can change too.
-		_sausage_nodes[i].horizontal = s["horizontal"]
 		_sausage_nodes[i].queue_redraw()
 		if (
 			s["pos"] != _sausage_nodes[i].grid_pos

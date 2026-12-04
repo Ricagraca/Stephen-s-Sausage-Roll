@@ -98,28 +98,6 @@ static func drag(sausages: Array, index: int, dir: Vector2i) -> void:
 	sausages[index]["up_side"] = up
 
 
-## Copy of sausage `s` turned 90 degrees around `center` (dir -1 left, 1 right, as Rules.turn).
-## The first half may end up on the second tile, so the cook levels swap to follow their halves.
-static func rotate_about(s: Dictionary, center: Vector2i, dir: int) -> Dictionary:
-	var tiles: Array[Vector2i] = sausage_tiles(s)
-	var a: Vector2i = center + _turn_offset(tiles[0] - center, dir)
-	var b: Vector2i = center + _turn_offset(tiles[1] - center, dir)
-	var moved: Dictionary = s.duplicate(true)
-	moved["horizontal"] = a.y == b.y
-	moved["pos"] = Vector2i(mini(a.x, b.x), mini(a.y, b.y))
-	if a != moved["pos"]:
-		for side: Array in moved.get("cooked", []):
-			side.reverse()
-	return moved
-
-
-## Same maths as Rules.turn (y points down); kept here so the two rule files stay independent.
-static func _turn_offset(offset: Vector2i, dir: int) -> Vector2i:
-	if dir > 0:
-		return Vector2i(-offset.y, offset.x)
-	return Vector2i(offset.y, -offset.x)
-
-
 ## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
 ## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed
 ## (it falls and the level is lost, decided elsewhere, #85), so this cannot fail.
