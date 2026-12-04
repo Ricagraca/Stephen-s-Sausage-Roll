@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "gdtoolkit==4.*"
-      - run: bash scripts/check.sh
+      - run: bash .github/scripts/check.sh
 
   godot-validate:
     name: Godot import and tests

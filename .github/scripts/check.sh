@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Format check + lint for all GDScript files. Used locally and by CI.
 # Setup once:  pip install "gdtoolkit==4.*"
-# Auto-fix formatting:  bash scripts/check.sh --fix
+# Auto-fix formatting:  bash .github/scripts/check.sh --fix
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 mapfile -d '' files < <(find . -name '*.gd' \
   -not -path './addons/*' -not -path './.godot/*' -not -path './build/*' -print0)

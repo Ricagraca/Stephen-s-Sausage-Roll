@@ -9,7 +9,7 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 2. Before coding, state a plan in at most 8 lines (files, nodes, why). Wait for "go".
 3. Branch `us-NN-short-name`. Implement ONLY that issue. No drive-by refactors.
 4. Verify before every push, and report which of these ran (and which could not):
-   - `bash scripts/check.sh` (gdformat + gdlint; CI runs the same). If `gdformat` is missing, say so.
+   - `bash .github/scripts/check.sh` (gdformat + gdlint; CI runs the same). If `gdformat` is missing, say so.
    - Headless parse of the whole project: `godot --headless --path . --quit`, no errors.
    - Every test: `godot --headless --path . -s tests/test_<name>.gd` for each file in `tests/`.
    - Godot is not on PATH; use `~/Downloads/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64/*_console.exe`.
@@ -68,5 +68,5 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 - Format and lint with gdtoolkit (`gdformat`, `gdlint`); CI enforces it.
 
 ## Commands
-- Check (format + lint): `bash scripts/check.sh`
+- Check (format + lint): `bash .github/scripts/check.sh`
 - Run game: open in Godot editor (F5). Headless import: `godot --headless --path . --import`
