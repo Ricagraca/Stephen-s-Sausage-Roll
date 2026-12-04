@@ -13,6 +13,7 @@ const TILE_COLORS: Dictionary = {
 	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
 	Grid.Tile.GRASS: Color(0.3, 0.7, 0.3),
 	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
+	Grid.Tile.WALL: Color(0.45, 0.45, 0.5),
 }
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)

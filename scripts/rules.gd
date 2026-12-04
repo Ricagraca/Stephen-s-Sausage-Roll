@@ -36,7 +36,7 @@ static func steps_onto_grill(grid: Grid, pos: Vector2i, facing: Vector2i, dir: i
 ## is not blocked.
 static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
 	var target: Vector2i = step(pos, facing, dir)
-	if not grid.in_bounds(target) or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL]:
+	if not grid.in_bounds(target) or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL, Grid.Tile.WALL]:
 		return false
 	# No climbing: Stephen can only step between tiles of the same elevation.
 	if grid.get_elevation(target) != grid.get_elevation(pos):
@@ -75,11 +75,15 @@ static func is_sunk(grid: Grid, sausage: Dictionary) -> bool:
 
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.
 ## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
+## A sausage dict may also hold "stabbed": true once the fork has pinned it against a wall.
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Variant = _move(grid, state, action)
 	if next != null and _climbs(grid, state["sausages"], next["sausages"]):
+		return null
+	# A push never moves a sausage into a wall; only the fork stabs one (see _move).
+	if next != null and _in_wall(grid, next["sausages"]):
 		return null
 	if next != null:
 		SausageRules.cook(grid, state["sausages"], next["sausages"])
@@ -110,6 +114,15 @@ static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
 	return false
 
 
+## True if any sausage covers a wall tile.
+static func _in_wall(grid: Grid, sausages: Array) -> bool:
+	for s: Dictionary in sausages:
+		for tile: Vector2i in SausageRules.sausage_tiles(s):
+			if grid.get_tile(tile) == Grid.Tile.WALL:
+				return true
+	return false
+
+
 ## The movement part of try_move, before cooking.
 static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Dictionary = state.duplicate(true)
@@ -133,7 +146,10 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		return null
 	# The fork moves one tile forward and pushes whatever is in the tile it moves into.
 	var hit: int = SausageRules.sausage_at(state["sausages"], fork_tile(ahead, state["facing"]))
-	if hit >= 0:
+	if hit >= 0 and SausageRules.push_hits_wall(grid, state["sausages"], hit, state["facing"]):
+		# Pushed against a wall: the sausage stays put and the fork stabs it instead.
+		next["sausages"][hit]["stabbed"] = true
+	elif hit >= 0:
 		SausageRules.push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
 	return next

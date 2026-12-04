@@ -23,6 +23,7 @@ func _init() -> void:
 	_test_cook_initial()
 	_test_game_over()
 	_test_is_won()
+	_test_stab_against_wall()
 	_test_undo_keeps_old_state()
 	quit(1 if _failed else 0)
 
@@ -246,6 +247,25 @@ func _test_game_over() -> void:
 	_check(Rules.is_game_over(g, st), "a burned half is game over")
 	burned["cooked"] = [[0, 0], [0, 1], [0, 0], [0, 0]]
 	_check(not Rules.is_game_over(g, st), "a merely cooked half is fine")
+
+
+func _test_stab_against_wall() -> void:
+	# Row: Stephen at x=1 facing right, sausage lying across x=3 (fork tile after the step), wall at x=4.
+	var g := Grid.from_text("......
+......")
+	g.set_tile(Vector2i(4, 0), Grid.Tile.WALL)
+	var sau: Dictionary = {"pos": Vector2i(3, 0), "horizontal": false}
+	var st: Dictionary = {"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [sau]}
+	var next: Variant = Rules.try_move(g, st, "forward")
+	_check(next != null and next["pos"] == Vector2i(2, 0), "stab: Stephen still steps")
+	_check(next["sausages"][0]["pos"] == Vector2i(3, 0), "stab: sausage does not move")
+	_check(next["sausages"][0].get("stabbed", false), "stab: sausage is flagged stabbed")
+	var free := Grid.from_text("......
+......")
+	var pushed: Variant = Rules.try_move(free, st, "forward")
+	_check(not pushed["sausages"][0].has("stabbed"), "no wall: plain push, not stabbed")
+	_check(pushed["sausages"][0]["pos"] == Vector2i(4, 0), "no wall: sausage slides")
+	_check(not Rules.can_move(g, Vector2i(3, 0), Vector2i.RIGHT, 1), "Stephen cannot enter a wall")
 
 
 func _test_undo_keeps_old_state() -> void:

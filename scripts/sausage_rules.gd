@@ -68,6 +68,20 @@ static func cook_initial(grid: Grid, sausages: Array) -> void:
 		s["cooked"] = cooked
 
 
+## True if pushing sausage `index` one tile along `dir` would put it, or a sausage it shoves
+## along, on a wall tile. Read-only: the sausages are not changed.
+static func push_hits_wall(grid: Grid, sausages: Array, index: int, dir: Vector2i) -> bool:
+	var moved: Dictionary = sausages[index].duplicate()
+	moved["pos"] = moved["pos"] + dir
+	for tile in sausage_tiles(moved):
+		if grid.get_tile(tile) == Grid.Tile.WALL:
+			return true
+		var other: int = sausage_at(sausages, tile, index)
+		if other >= 0 and push_hits_wall(grid, sausages, other, dir):
+			return true
+	return false
+
+
 ## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
 ## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed
 ## (it falls and the level is lost, decided elsewhere, #85), so this cannot fail.
