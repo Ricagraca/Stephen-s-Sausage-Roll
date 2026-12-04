@@ -5,7 +5,7 @@ extends Node2D
 const LEVEL_VIEW_SCENE: PackedScene = preload("res://scenes/level_view.tscn")
 
 ## Level file to play; empty keeps the level view's default. Set before entering the tree.
-var level_path: String = ""
+@export var level_path: String = ""
 
 
 func _ready() -> void:
