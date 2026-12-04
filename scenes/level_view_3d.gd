@@ -15,6 +15,12 @@ const TILE_COLORS: Dictionary = {
 	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
 	Grid.Tile.WALL: Color(0.45, 0.45, 0.5),
 }
+## Kenney (CC0) models. Both are about one tile wide; _add_tile squashes them to the tile height.
+const WALL_MODEL: PackedScene = preload("res://assets/models/wall.glb")
+const GRASS_MODEL: PackedScene = preload("res://assets/models/grass_block.glb")
+## Native sizes of those models, measured once, so they can be scaled to exactly 1 x h x 1.
+const WALL_MODEL_SIZE: Vector3 = Vector3(1.0, 1.1, 1.0)
+const GRASS_MODEL_SIZE: Vector3 = Vector3(1.082, 1.0, 1.082)
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 
@@ -51,7 +57,7 @@ func _ready() -> void:
 			var h: float = 0.1 if tile == Grid.Tile.WATER else GROUND_HEIGHT
 			# Raised tiles become taller blocks; the base stays on the floor.
 			h += grid.get_elevation(Vector2i(x, y)) * ELEVATION_STEP
-			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), TILE_COLORS[tile])
+			_add_tile(tile, Vector3(x, 0.0, y), h)
 	_spawn_stephen()
 	_stephen.rotation.y = atan2(-level.facing.y, level.facing.x)
 	_place_camera()
@@ -213,11 +219,44 @@ func _place_camera() -> void:
 	camera.look_at(centre)
 
 
+## Walls and grass use real models; water and grill stay boxes but get shiny or glowing materials.
+func _add_tile(tile: Grid.Tile, base: Vector3, h: float) -> void:
+	var model: PackedScene = null
+	var native: Vector3 = Vector3.ONE
+	if tile == Grid.Tile.WALL:
+		model = WALL_MODEL
+		native = WALL_MODEL_SIZE
+	elif tile == Grid.Tile.GRASS:
+		model = GRASS_MODEL
+		native = GRASS_MODEL_SIZE
+	if model != null:
+		var node: Node3D = model.instantiate()
+		node.position = base
+		node.scale = Vector3(1.0 / native.x, h / native.y, 1.0 / native.z)
+		add_child(node)
+		return
+	var material := StandardMaterial3D.new()
+	material.albedo_color = TILE_COLORS[tile]
+	if tile == Grid.Tile.WATER:
+		material.roughness = 0.1
+		material.metallic_specular = 1.0
+	elif tile == Grid.Tile.GRILL:
+		# Glowing embers: emission ignores shadows, so the grill looks hot.
+		material.emission_enabled = true
+		material.emission = Color(1.0, 0.25, 0.05)
+		material.emission_energy_multiplier = 0.8
+	_add_box(base + Vector3(0, h / 2.0, 0), Vector3(1, h, 1), material, self)
+
+
 func _add_block(pos: Vector3, size: Vector3, color: Color, parent: Node3D = self) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
+	_add_box(pos, size, material, parent)
+
+
+func _add_box(pos: Vector3, size: Vector3, material: Material, parent: Node3D) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
 	mesh.material = material
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
