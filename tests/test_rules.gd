@@ -24,6 +24,7 @@ func _init() -> void:
 	_test_game_over()
 	_test_is_won()
 	_test_stab_against_wall()
+	_test_fork_never_in_wall()
 	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	quit(1 if _failed else 0)
@@ -269,6 +270,18 @@ func _test_stab_against_wall() -> void:
 	_check(not Rules.can_move(g, Vector2i(3, 0), Vector2i.RIGHT, 1), "Stephen cannot enter a wall")
 
 
+func _test_fork_never_in_wall() -> void:
+	var g := Grid.from_text("....
+....")
+	g.set_tile(Vector2i(3, 0), Grid.Tile.WALL)
+	var st: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": []}
+	var at_wall: Variant = Rules.try_move(g, st, "forward")
+	_check(at_wall != null, "fork: step is fine while the fork stays off the wall")
+	_check(Rules.try_move(g, at_wall, "forward") == null, "fork: cannot step so the fork enters a wall")
+	var below: Dictionary = {"pos": Vector2i(3, 1), "facing": Vector2i.LEFT, "sausages": []}
+	_check(Rules.try_move(g, below, "turn_right") == null, "fork: cannot turn the fork into a wall")
+
+
 func _test_carry_stabbed() -> void:
 	var g := Grid.from_text("........
 ........")
@@ -280,7 +293,7 @@ func _test_carry_stabbed() -> void:
 	_check(back["sausages"][0]["pos"] == Vector2i(2, 0), "carry: sausage follows the fork back")
 	var wall_g := Grid.from_text("........
 ........")
-	wall_g.set_tile(Vector2i(2, 0), Grid.Tile.WALL)
+	wall_g.set_tile(Vector2i(2, 1), Grid.Tile.WALL)
 	var free: Variant = Rules.try_move(wall_g, st, "backward")
 	_check(free["pos"] == Vector2i(1, 0), "release: Stephen still steps back")
 	_check(free["sausages"][0]["pos"] == Vector2i(3, 0), "release: sausage stays at the wall")

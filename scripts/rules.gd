@@ -45,10 +45,10 @@ static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> b
 
 
 ## Water sits one level below the ground, so the fork may hang over it, and everything
-## outside the map counts as water (see Grid.get_tile). Nothing blocks the fork for now;
-## walls will join this check when they exist.
-static func _fork_ok(_grid: Grid, _pos: Vector2i, _facing: Vector2i) -> bool:
-	return true
+## outside the map counts as water (see Grid.get_tile). Only a wall blocks the fork: it can
+## never be inside one, so Stephen cannot step or turn so that his fork lands in a wall.
+static func _fork_ok(grid: Grid, pos: Vector2i, facing: Vector2i) -> bool:
+	return grid.get_tile(fork_tile(pos, facing)) != Grid.Tile.WALL
 
 
 ## True if any sausage is lost: a half reached burned level 2 on any side, or both of its

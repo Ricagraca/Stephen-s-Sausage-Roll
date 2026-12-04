@@ -11,4 +11,4 @@
 
 ![Stab demo](stab-wall.gif)
 
-The GIF is played on `levels/level_02_wall.txt`: Stephen walks and turns in all four directions with an empty fork, stabs the sausage against the wall on the right, then backs up with it. The sausage would be dragged into the wall below Stephen's path, so it stays there and comes off the fork.
+The GIF is played on `levels/level_02_wall.txt`: Stephen walks and turns in all four directions with an empty fork, stabs the sausage against the wall on the right, carries it back and forth, then backs up until the sausage would be dragged into the small wall below his path, so it stays and comes off the fork. The fork itself can never enter a wall: Stephen cannot step or turn so that it would.
