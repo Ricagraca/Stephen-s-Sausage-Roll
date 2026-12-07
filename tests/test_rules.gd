@@ -30,6 +30,7 @@ func _init() -> void:
 	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	_test_sausage_below()
+	_test_sunk_untouchable()
 	quit(1 if _failed else 0)
 
 
@@ -397,6 +398,16 @@ func _test_sausage_below() -> void:
 		"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(3, 0, true)]
 	}
 	_check(Rules.try_move(ladder, top, "forward") == null, "below: no climbing down onto it")
+
+
+## Issue #139: a sausage that sank is under the water, so the fork passes over it.
+func _test_sunk_untouchable() -> void:
+	var g := Grid.from_text(".....~~~")
+	var sau: Dictionary = _sau(5, 0, true)
+	var st: Dictionary = {"pos": Vector2i(3, 0), "facing": Vector2i.RIGHT, "sausages": [sau]}
+	var next: Variant = Rules.try_move(g, st, "forward")
+	_check(next != null and next["pos"] == Vector2i(4, 0), "sunk: Stephen still steps")
+	_check(next != null and next["sausages"] == [sau], "sunk: the fork does not touch it")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

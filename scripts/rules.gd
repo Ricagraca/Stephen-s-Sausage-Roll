@@ -100,13 +100,14 @@ static func is_sunk(grid: Grid, sausage: Dictionary) -> bool:
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
-	# Loose sausages below Stephen are out of his reach: the rules run without them.
+	# Loose sausages below Stephen, or sunk, are out of his reach: the rules run without them.
 	var level: int = grid.get_elevation(state["pos"])
 	var reach: Array = []
 	var below: Dictionary = {}  # index in state["sausages"] -> sausage
 	for i: int in state["sausages"].size():
 		var s: Dictionary = state["sausages"][i]
-		if not s.get("stabbed", false) and grid.get_elevation(s["pos"]) < level:
+		var lower: bool = grid.get_elevation(s["pos"]) < level or is_sunk(grid, s)
+		if lower and not s.get("stabbed", false):
 			below[i] = s
 		else:
 			reach.append(s)
@@ -159,8 +160,10 @@ static func _lands_on(grid: Grid, state: Dictionary, next: Dictionary, below: Ar
 		tiles.append_array(SausageRules.sausage_tiles(next["sausages"][carried]))
 	for tile: Vector2i in tiles:
 		var hit: int = SausageRules.sausage_at(below, tile)
-		if hit >= 0 and grid.get_elevation(below[hit]["pos"]) == level:
-			return true
+		# A sunk one lies under the water, so the fork may hang over it.
+		if hit >= 0 and not is_sunk(grid, below[hit]):
+			if grid.get_elevation(below[hit]["pos"]) == level:
+				return true
 	return false
 
 
