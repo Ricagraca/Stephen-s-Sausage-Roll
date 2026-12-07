@@ -15,10 +15,7 @@ const TILE_COLORS: Dictionary = {
 	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
 	Grid.Tile.WALL: Color(0.45, 0.45, 0.5),
 }
-## Stephen is drawn as a voxel police car (MagicaVoxel sample), nose along local +x.
-const STEPHEN_MESH: Mesh = preload("res://assets/models/police_car.obj")
-## Low enough to rest on the car's nose and to go through a sausage.
-const FORK_HEIGHT: float = 0.25
+const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 ## How far a wall sticks up above the floor around it.
 const WALL_HEIGHT: float = 0.6
@@ -88,9 +85,7 @@ func _spawn_stephen() -> void:
 	_stephen = Node3D.new()
 	add_child(_stephen)
 	_stephen.position = grid_to_world(grid.stephen_start)
-	var car := MeshInstance3D.new()
-	car.mesh = STEPHEN_MESH
-	_stephen.add_child(car)
+	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _stephen)
 	_spawn_fork()
 
 
@@ -193,10 +188,10 @@ func _sync_sausages(old_sausages: Array) -> void:
 ## Handle, crossbar and three tines, all blocks. Local +x is "forward", so the tines
 ## poke into the tile ahead of him (x = 1), where the rules say the fork is.
 func _spawn_fork() -> void:
-	_add_block(Vector3(0.55, FORK_HEIGHT, 0), Vector3(0.5, 0.1, 0.1), FORK_COLOR, _stephen)
-	_add_block(Vector3(0.85, FORK_HEIGHT, 0), Vector3(0.1, 0.1, 0.6), FORK_COLOR, _stephen)
+	_add_block(Vector3(0.55, 0.4, 0), Vector3(0.5, 0.1, 0.1), FORK_COLOR, _stephen)
+	_add_block(Vector3(0.85, 0.4, 0), Vector3(0.1, 0.1, 0.6), FORK_COLOR, _stephen)
 	for z: float in [-0.25, 0.0, 0.25]:
-		_add_block(Vector3(1.15, FORK_HEIGHT, z), Vector3(0.5, 0.08, 0.08), FORK_COLOR, _stephen)
+		_add_block(Vector3(1.15, 0.4, z), Vector3(0.5, 0.08, 0.08), FORK_COLOR, _stephen)
 
 
 ## Polled every frame so holding W/S keeps walking; _apply ignores calls mid-animation.
