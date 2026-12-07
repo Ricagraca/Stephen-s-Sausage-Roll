@@ -45,17 +45,31 @@ static func _can_stand(grid: Grid, pos: Vector2i, target: Vector2i, facing: Vect
 		or grid.get_tile(target) in [Grid.Tile.WATER, Grid.Tile.GRILL, Grid.Tile.WALL]
 	):
 		return false
-	# No climbing: Stephen can only step between tiles of the same elevation.
-	if grid.get_elevation(target) != grid.get_elevation(pos):
+	if (
+		grid.get_elevation(target) != grid.get_elevation(pos)
+		and not _ladder_joins(grid, pos, target)
+	):
 		return false
 	return _fork_ok(grid, target, facing)
 
 
+## True if the lower of two neighbouring tiles has a ladder up to the other, one level higher.
+static func _ladder_joins(grid: Grid, a: Vector2i, b: Vector2i) -> bool:
+	var rise: int = grid.get_elevation(b) - grid.get_elevation(a)
+	var low: Vector2i = a if rise > 0 else b
+	var high: Vector2i = b if rise > 0 else a
+	return absi(rise) == 1 and grid.get_ladder(low) == high - low
+
+
 ## Water sits one level below the ground, so the fork may hang over it, and everything
-## outside the map counts as water (see Grid.get_tile). Only a wall blocks the fork: it can
-## never be inside one, so Stephen cannot step or turn so that his fork lands in a wall.
+## outside the map counts as water (see Grid.get_tile). Walls and higher ground block the fork:
+## it can never be inside them, so Stephen cannot step or turn so that his fork lands there.
+## This is why he climbs a ladder backwards and comes down it forwards.
 static func _fork_ok(grid: Grid, pos: Vector2i, facing: Vector2i) -> bool:
-	return grid.get_tile(fork_tile(pos, facing)) != Grid.Tile.WALL
+	var fork: Vector2i = fork_tile(pos, facing)
+	if grid.get_elevation(fork) > grid.get_elevation(pos):
+		return false
+	return grid.get_tile(fork) != Grid.Tile.WALL
 
 
 ## True if any sausage is lost: a half reached burned level 2 on any side, or both of its
@@ -89,6 +103,8 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Variant = _move(grid, state, action)
 	if next != null and _climbs(grid, state["sausages"], next["sausages"]):
 		return null
+	if next != null and _wrong_height(grid, state, next):
+		return null
 	# A push never moves a sausage into a wall; only the fork stabs one (see _move).
 	if next != null and _in_wall(grid, next["sausages"]):
 		return null
@@ -117,6 +133,21 @@ static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
 		var level: int = grid.get_elevation(before[i]["pos"])
 		for tile: Vector2i in SausageRules.sausage_tiles(after[i]):
 			if grid.get_elevation(tile) != level:
+				return true
+	return false
+
+
+## True if the action touches a sausage on another height than Stephen's, or touches or
+## carries any sausage while he changes height.
+static func _wrong_height(grid: Grid, state: Dictionary, next: Dictionary) -> bool:
+	var level: int = grid.get_elevation(state["pos"])
+	var climbing: bool = grid.get_elevation(next["pos"]) != level
+	if climbing and SausageRules.stabbed_index(state["sausages"]) >= 0:
+		return true
+	for i: int in state["sausages"].size():
+		var before: Dictionary = state["sausages"][i]
+		if before != next["sausages"][i]:
+			if climbing or grid.get_elevation(before["pos"]) != level:
 				return true
 	return false
 
