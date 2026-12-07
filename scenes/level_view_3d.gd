@@ -7,7 +7,7 @@ extends Node3D
 const TILE_SIZE: float = 1.0
 const GROUND_HEIGHT: float = 0.5
 ## Extra world height per elevation level (Grid.get_elevation).
-const ELEVATION_STEP: float = 0.8
+const ELEVATION_STEP: float = 1.5
 
 const TILE_COLORS: Dictionary = {
 	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
@@ -94,8 +94,9 @@ func _add_ladder(pos: Vector2i) -> void:
 	var rail := Vector3(0.08, ELEVATION_STEP + 0.2, 0.08)
 	for z: float in [-0.25, 0.25]:
 		_add_block(Vector3(0, rail.y / 2.0, z), rail, LADDER_COLOR, ladder)
-	for rung: int in 6:
-		var height: float = 0.1 + rung * 0.16
+	# One rung every 0.2, up to just above the top of the wall.
+	for rung: int in int(rail.y / 0.2):
+		var height: float = 0.1 + rung * 0.2
 		_add_block(Vector3(0, height, 0), Vector3(0.06, 0.05, 0.5), LADDER_COLOR, ladder)
 
 
