@@ -21,6 +21,7 @@ const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 const WALL_HEIGHT: float = 0.6
 const LADDER_COLOR: Color = Color(0.55, 0.35, 0.15)
 
+const ORBIT_CAMERA: PackedScene = preload("res://scenes/orbit_camera.tscn")
 const SAUSAGE_RADIUS: float = 0.3
 ## One tile of voxel sausage, round end at +x. Source: assets/models/sausage.vox.
 const SAUSAGE_HALF_MESH: Mesh = preload("res://assets/models/sausage_half.obj")
@@ -250,16 +251,14 @@ func _tween_to(node: Node3D, target: Vector3) -> void:
 	_tween.tween_property(node, "position", target, STEP_TIME).set_delay(STEP_TIME)
 
 
-## Fixed camera high above the map, tilted about 65 degrees and turned slightly sideways,
-## like the original game. The whole map stays in view instead of following Stephen.
+## Starts high above the map, tilted and turned slightly sideways like the original game,
+## with the whole map in view. The player can then move it with the mouse (OrbitCamera).
 func _place_camera() -> void:
-	var camera := Camera3D.new()
+	var camera: OrbitCamera = ORBIT_CAMERA.instantiate()
 	add_child(camera)
 	var centre := Vector3(grid.width / 2.0, 0.0, grid.height / 2.0)
-	camera.fov = 45.0
 	# Back off in proportion to the map width so bigger levels still fit.
-	camera.position = centre + Vector3(3, 12, 5) * maxf(1.0, grid.width / 7.0)
-	camera.look_at(centre)
+	camera.look_from(centre, Vector3(3, 12, 5) * maxf(1.0, grid.width / 7.0))
 
 
 func _add_block(pos: Vector3, size: Vector3, color: Color, parent: Node3D = self) -> void:
