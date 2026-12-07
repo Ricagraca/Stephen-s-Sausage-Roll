@@ -84,3 +84,12 @@ Stephen cannot climb facing the ladder (the fork is in the way). He climbs with 
 A sausage stuck on the fork can be carried upstairs and freed against a wall there.
 
 ![Stephen carries a sausage upstairs](docs/ladder-carry-3d.gif)
+
+## Voxel models (3D)
+
+![Police car and juicy sausage](docs/voxel-3d.gif)
+
+Credits: the police car is converted from the `cars.vox` sample shipped with
+[MagicaVoxel](https://ephtracy.github.io/), which credits its sample models to
+[Mini Mike's Metro Minis](https://github.com/mikelovesrobots/mmmm) by Mike Judge
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Changed: converted to OBJ and rescaled.
