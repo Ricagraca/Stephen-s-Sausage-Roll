@@ -47,6 +47,10 @@ func _init() -> void:
 	_check(raised.to_text() == LEVEL_E.strip_edges(), "elevation survives to_text")
 	_check(grid.get_elevation(Vector2i(1, 1)) == 0, "no elevation block means all 0")
 	_check(Grid.from_text("~~\n~~\n\n00") == null, "wrong elevation size is rejected")
+	var ladder := Grid.from_text(".R.\n\n001")
+	_check(ladder.get_ladder(Vector2i(1, 0)) == Vector2i.RIGHT, "R is a ladder up to the right")
+	_check(ladder.get_tile(Vector2i(1, 0)) == Grid.Tile.GRASS, "a ladder stands on grass")
+	_check(ladder.to_text() == ".R.\n\n001", "ladder survives to_text")
 	quit(1 if _failed else 0)
 
 

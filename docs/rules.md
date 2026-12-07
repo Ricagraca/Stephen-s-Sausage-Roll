@@ -1,5 +1,18 @@
 # Rules
 
+## Ladders (US-135)
+- `U` `D` `L` `R` in level text is a ladder on grass; the letter points at the higher neighbour.
+- Stephen changes height by one level only between a ladder's tile and that neighbour.
+- The fork can never be inside higher ground, so he climbs up backwards and comes down forwards.
+- With the fork to the side, the turn key aimed at the ladder climbs it (up or down) and he keeps his facing.
+- A loose sausage cannot be pushed or stabbed while he changes height, or from another height.
+- A sausage on the fork climbs with him. It may hang over lower ground, never enter higher ground,
+  and only comes off (backing it into a wall) where both halves have floor under them.
+
+![Ladder demo](ladder-3d.gif)
+
+![Carrying a sausage upstairs](ladder-carry-3d.gif)
+
 ## Stabbing (US-90)
 - `W` in level text is a wall tile. Neither Stephen nor a sausage may enter it.
 - Stepping forward pushes the sausage under the fork. If that push (or a chain of sausages it

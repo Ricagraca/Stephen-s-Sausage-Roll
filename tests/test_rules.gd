@@ -14,6 +14,8 @@ func _init() -> void:
 	_check(f == Vector2i.UP, "four right turns return to start")
 	_test_move()
 	_test_elevation()
+	_test_ladder()
+	_test_carry_upstairs()
 	_test_fork()
 	_test_push()
 	_test_turn_push()
@@ -43,6 +45,48 @@ func _test_move() -> void:
 	_check(not Rules.can_move(g, Vector2i(1, 0), Vector2i.LEFT, -1), "backward onto grill")
 	_check(not Rules.can_move(g, Vector2i(1, 0), Vector2i.RIGHT, -1), "backward into water")
 	_check(Rules.step(Vector2i(2, 2), Vector2i.UP, -1) == Vector2i(2, 3), "backward = opposite")
+
+
+func _test_ladder() -> void:
+	# The ladder on (1,0) leads right, up to (2,0) and (3,0).
+	var g := Grid.from_text(".R..\n....\n\n0011\n0000")
+	var low := Vector2i(1, 0)
+	var high := Vector2i(2, 0)
+	_check(Rules.can_move(g, low, Vector2i.LEFT, -1), "climbs up backwards")
+	_check(Rules.can_move(g, high, Vector2i.LEFT, 1), "climbs down forwards")
+	_check(not Rules.can_move(g, high, Vector2i.RIGHT, -1), "fork blocks backing down")
+	_check(not Rules.can_turn(g, low, Vector2i.UP, 1), "fork cannot enter higher ground")
+	_check(not Rules.can_move(g, Vector2i(2, 1), Vector2i.DOWN, -1), "no ladder, no climb")
+	var side := {"pos": low, "facing": Vector2i.UP, "sausages": []}
+	var g2 := Grid.from_text("....\n.R..\n\n0011\n0011")
+	side["pos"] = Vector2i(1, 1)
+	var up: Variant = Rules.try_move(g2, side, "turn_right")
+	_check(up != null and up["pos"] == Vector2i(2, 1), "climbs up with the fork sideways")
+	_check(up != null and up["facing"] == Vector2i.UP, "sideways climb keeps the facing")
+	var down: Variant = Rules.try_move(g2, up, "turn_left")
+	_check(down != null and down["pos"] == Vector2i(1, 1), "climbs down with the fork sideways")
+	var carry := {"pos": low, "facing": Vector2i.LEFT, "sausages": [_sau(0, 0, false)]}
+	carry["sausages"][0]["stabbed"] = true
+	_check(Rules.try_move(g, carry, "backward") != null, "carries a sausage up a ladder")
+	var above := {"pos": high, "facing": Vector2i.DOWN, "sausages": [_sau(1, 1, true)]}
+	_check(Rules.try_move(g, above, "turn_right") == null, "fork cannot push a lower sausage")
+
+
+## Plays the demo level: stab against the low wall, climb, come off against the high wall.
+func _test_carry_upstairs() -> void:
+	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://levels/level_04_carry.txt"))
+	var state := {"pos": level.grid.stephen_start, "facing": level.facing}
+	state["sausages"] = level.sausages.duplicate(true)
+	var actions: Array = ["forward", "backward", "backward", "backward", "backward", "backward"]
+	for i: int in actions.size():
+		var next: Variant = Rules.try_move(level.grid, state, actions[i])
+		_check(next != null, "carry upstairs step %d" % i)
+		if next == null:
+			return
+		state = next
+		var held: bool = state["sausages"][0].get("stabbed", false)
+		_check(held == (i < actions.size() - 1), "on the fork until the high wall, step %d" % i)
+	_check(state["sausages"][0]["pos"] == Vector2i(4, 3), "sausage is left upstairs")
 
 
 func _test_elevation() -> void:

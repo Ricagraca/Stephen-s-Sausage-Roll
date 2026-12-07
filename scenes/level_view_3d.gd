@@ -7,7 +7,7 @@ extends Node3D
 const TILE_SIZE: float = 1.0
 const GROUND_HEIGHT: float = 0.5
 ## Extra world height per elevation level (Grid.get_elevation).
-const ELEVATION_STEP: float = 0.5
+const ELEVATION_STEP: float = 1.5
 
 const TILE_COLORS: Dictionary = {
 	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
@@ -17,6 +17,9 @@ const TILE_COLORS: Dictionary = {
 }
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
+## How far a wall sticks up above the floor around it.
+const WALL_HEIGHT: float = 0.6
+const LADDER_COLOR: Color = Color(0.55, 0.35, 0.15)
 
 const SAUSAGE_RADIUS: float = 0.3
 ## Top of the water blocks (see _ready); a sunk sausage drops until it is below this.
@@ -29,8 +32,6 @@ const STEP_TIME: float = 0.15
 var grid: Grid
 
 var _stephen: Node3D
-# Stephen's body only; it rises on raised tiles while the fork and sausages stay at ground level.
-var _body: Node3D
 # One Node3D per sausage, same order as _state["sausages"]; each holds two half-blocks.
 var _sausage_nodes: Array[Node3D] = []
 # What the rules work on; the blocks only mirror it.
@@ -51,7 +52,15 @@ func _ready() -> void:
 			var h: float = 0.1 if tile == Grid.Tile.WATER else GROUND_HEIGHT
 			# Raised tiles become taller blocks; the base stays on the floor.
 			h += grid.get_elevation(Vector2i(x, y)) * ELEVATION_STEP
-			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), TILE_COLORS[tile])
+			if tile == Grid.Tile.WALL:
+				h += WALL_HEIGHT
+			# Raised tiles are also lighter: from above, height alone is hard to see.
+			var color: Color = TILE_COLORS[tile].lightened(
+				0.25 * grid.get_elevation(Vector2i(x, y))
+			)
+			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), color)
+			if grid.get_ladder(Vector2i(x, y)) != Vector2i.ZERO:
+				_add_ladder(Vector2i(x, y))
 	_spawn_stephen()
 	_stephen.rotation.y = atan2(-level.facing.y, level.facing.x)
 	_place_camera()
@@ -61,9 +70,10 @@ func _ready() -> void:
 	SausageRules.cook_initial(grid, _state["sausages"])
 
 
-## Centre of a grid cell in world space, at ground level.
+## Centre of the top face of a grid cell in world space.
 func grid_to_world(pos: Vector2i) -> Vector3:
-	return Vector3(pos.x, GROUND_HEIGHT, pos.y) * TILE_SIZE
+	var top: float = GROUND_HEIGHT + grid.get_elevation(pos) * ELEVATION_STEP
+	return Vector3(pos.x, top, pos.y) * TILE_SIZE
 
 
 func _spawn_stephen() -> void:
@@ -73,11 +83,25 @@ func _spawn_stephen() -> void:
 	_stephen = Node3D.new()
 	add_child(_stephen)
 	_stephen.position = grid_to_world(grid.stephen_start)
-	_body = Node3D.new()
-	_stephen.add_child(_body)
-	_body.position.y = grid.get_elevation(grid.stephen_start) * ELEVATION_STEP
-	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _body)
+	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _stephen)
 	_spawn_fork()
+
+
+## Two rails and a few rungs against the side of the higher block next to this tile.
+func _add_ladder(pos: Vector2i) -> void:
+	var dir: Vector2i = grid.get_ladder(pos)
+	var ladder := Node3D.new()
+	add_child(ladder)
+	ladder.position = grid_to_world(pos) + Vector3(dir.x, 0, dir.y) * 0.45
+	# Same yaw rule as Stephen: local +x then points at the wall.
+	ladder.rotation.y = atan2(-dir.y, dir.x)
+	var rail := Vector3(0.08, ELEVATION_STEP + 0.2, 0.08)
+	for z: float in [-0.25, 0.25]:
+		_add_block(Vector3(0, rail.y / 2.0, z), rail, LADDER_COLOR, ladder)
+	# One rung every 0.2, up to just above the top of the wall.
+	for rung: int in int(rail.y / 0.2):
+		var height: float = 0.1 + rung * 0.2
+		_add_block(Vector3(0, height, 0), Vector3(0.06, 0.05, 0.5), LADDER_COLOR, ladder)
 
 
 ## Two half-cylinders so each half can get its own cooking colour. Node tree: node (position,
@@ -133,10 +157,13 @@ func _sync_sausages(old_sausages: Array) -> void:
 		var old: Dictionary = old_sausages[i]
 		var node: Node3D = _sausage_nodes[i]
 		var target: Vector3 = _sausage_world(data["pos"], data["horizontal"])
+		# On the fork it is at Stephen's height, whatever the floor below it is.
+		if data.get("stabbed", false):
+			target.y = grid_to_world(_state["pos"]).y
 		if Rules.is_sunk(grid, data):
 			target.y = WATER_HEIGHT - SAUSAGE_RADIUS * 2.0
 		if target != node.position:
-			_tween.tween_property(node, "position", target, STEP_TIME)
+			_tween_to(node, target)
 		if data.get("up_side", 0) == old.get("up_side", 0):
 			_paint_sausage(node, data)
 			continue
@@ -194,11 +221,23 @@ func _apply(action: String) -> void:
 	var yaw: float = _stephen.rotation.y
 	var target_yaw: float = yaw + angle_difference(yaw, atan2(-facing.y, facing.x))
 	_tween = create_tween().set_parallel()
-	_tween.tween_property(_stephen, "position", grid_to_world(_state["pos"]), STEP_TIME)
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
-	var lift: float = grid.get_elevation(_state["pos"]) * ELEVATION_STEP
-	_tween.tween_property(_body, "position:y", lift, STEP_TIME)
+	_tween_to(_stephen, grid_to_world(_state["pos"]))
 	_sync_sausages(old_sausages)
+
+
+## A flat step is one slide. A ladder is two moves: up then across, or across then down.
+## The second move uses a delay, so Stephen and a carried sausage can climb side by side.
+func _tween_to(node: Node3D, target: Vector3) -> void:
+	var from: Vector3 = node.position
+	if is_equal_approx(from.y, target.y):
+		_tween.tween_property(node, "position", target, STEP_TIME)
+		return
+	var corner := Vector3(from.x, target.y, from.z)
+	if target.y < from.y:
+		corner = Vector3(target.x, from.y, target.z)
+	_tween.tween_property(node, "position", corner, STEP_TIME)
+	_tween.tween_property(node, "position", target, STEP_TIME).set_delay(STEP_TIME)
 
 
 ## Fixed camera high above the map, tilted about 65 degrees and turned slightly sideways,
