@@ -22,6 +22,8 @@ const WALL_HEIGHT: float = 0.6
 const LADDER_COLOR: Color = Color(0.55, 0.35, 0.15)
 
 const SAUSAGE_RADIUS: float = 0.3
+## One tile of voxel sausage, round end at +x. Source: assets/models/sausage.vox.
+const SAUSAGE_HALF_MESH: Mesh = preload("res://assets/models/sausage_half.obj")
 ## Top of the water blocks (see _ready); a sunk sausage drops until it is below this.
 const WATER_HEIGHT: float = 0.1
 ## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
@@ -104,7 +106,7 @@ func _add_ladder(pos: Vector2i) -> void:
 		_add_block(Vector3(0, height, 0), Vector3(0.06, 0.05, 0.5), LADDER_COLOR, ladder)
 
 
-## Two half-cylinders so each half can get its own cooking colour. Node tree: node (position,
+## Two voxel halves so each half can get its own cooking colour. Node tree: node (position,
 ## yaw) -> roller (flips over when the sausage rolls) -> two halves. Local +x is along it.
 func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 	var node := Node3D.new()
@@ -118,18 +120,24 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 	roller.position.y = SAUSAGE_RADIUS
 	node.add_child(roller)
 	for x: float in [-0.5, 0.5]:
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = SAUSAGE_RADIUS
-		mesh.bottom_radius = SAUSAGE_RADIUS
-		mesh.height = 1.0
+		var half := MeshInstance3D.new()
+		half.mesh = SAUSAGE_HALF_MESH
+		half.position.x = x
+		# The mesh is shared; the colour lives on the node so each half cooks on its own.
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Sausage.RAW_COLOR
-		mesh.material = material
-		var half := MeshInstance3D.new()
-		half.mesh = mesh
-		half.position.x = x
-		# A cylinder stands along Y by default; turn it onto its side, along X.
-		half.rotation.z = PI / 2.0
+		# The mesh's own colours (marks, flecks) tint the cooking colour. The glossy clearcoat
+		# on top is what makes it look juicy.
+		material.vertex_color_use_as_albedo = true
+		material.roughness = 0.3
+		material.clearcoat_enabled = true
+		material.clearcoat = 1.0
+		material.clearcoat_roughness = 0.25
+		material.rim_enabled = true
+		material.rim = 0.35
+		half.material_override = material
+		# Turn the first half around so its round end points outwards.
+		half.rotation.y = PI if x < 0.0 else 0.0
 		roller.add_child(half)
 	_sausage_nodes.append(node)
 	_state["sausages"].append({"pos": pos, "horizontal": horizontal})
@@ -146,8 +154,10 @@ func _paint_sausage(node: Node3D, data: Dictionary) -> void:
 	var cooked: Array = data.get("cooked", SausageRules.new_cooked())
 	var up: int = data.get("up_side", 0)
 	for half: int in 2:
-		var mesh: PrimitiveMesh = (node.get_child(0).get_child(half) as MeshInstance3D).mesh
-		(mesh.material as StandardMaterial3D).albedo_color = Sausage.LEVEL_COLORS[cooked[up][half]]
+		var part: MeshInstance3D = node.get_child(0).get_child(half)
+		(part.material_override as StandardMaterial3D).albedo_color = (
+			Sausage.LEVEL_COLORS[cooked[up][half]]
+		)
 
 
 ## Moves the sausages to match _state; a roll flips the roller over (half a turn).

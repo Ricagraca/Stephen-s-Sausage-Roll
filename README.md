@@ -84,3 +84,7 @@ Stephen cannot climb facing the ladder (the fork is in the way). He climbs with 
 A sausage stuck on the fork can be carried upstairs and freed against a wall there.
 
 ![Stephen carries a sausage upstairs](docs/ladder-carry-3d.gif)
+
+## Voxel sausage (3D)
+
+![Juicy voxel sausage](docs/voxel-3d.gif)
