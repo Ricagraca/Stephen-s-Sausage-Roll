@@ -17,6 +17,8 @@ const TILE_COLORS: Dictionary = {
 }
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
+## How far a wall sticks up above the floor around it.
+const WALL_HEIGHT: float = 0.6
 const LADDER_COLOR: Color = Color(0.55, 0.35, 0.15)
 
 const SAUSAGE_RADIUS: float = 0.3
@@ -50,6 +52,8 @@ func _ready() -> void:
 			var h: float = 0.1 if tile == Grid.Tile.WATER else GROUND_HEIGHT
 			# Raised tiles become taller blocks; the base stays on the floor.
 			h += grid.get_elevation(Vector2i(x, y)) * ELEVATION_STEP
+			if tile == Grid.Tile.WALL:
+				h += WALL_HEIGHT
 			# Raised tiles are also lighter: from above, height alone is hard to see.
 			var color: Color = TILE_COLORS[tile].lightened(
 				0.25 * grid.get_elevation(Vector2i(x, y))
@@ -153,10 +157,13 @@ func _sync_sausages(old_sausages: Array) -> void:
 		var old: Dictionary = old_sausages[i]
 		var node: Node3D = _sausage_nodes[i]
 		var target: Vector3 = _sausage_world(data["pos"], data["horizontal"])
+		# On the fork it is at Stephen's height, whatever the floor below it is.
+		if data.get("stabbed", false):
+			target.y = grid_to_world(_state["pos"]).y
 		if Rules.is_sunk(grid, data):
 			target.y = WATER_HEIGHT - SAUSAGE_RADIUS * 2.0
 		if target != node.position:
-			_tween.tween_property(node, "position", target, STEP_TIME)
+			_tween_to(node, target)
 		if data.get("up_side", 0) == old.get("up_side", 0):
 			_paint_sausage(node, data)
 			continue
@@ -215,21 +222,22 @@ func _apply(action: String) -> void:
 	var target_yaw: float = yaw + angle_difference(yaw, atan2(-facing.y, facing.x))
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
-	_tween_stephen(grid_to_world(_state["pos"]))
+	_tween_to(_stephen, grid_to_world(_state["pos"]))
 	_sync_sausages(old_sausages)
 
 
 ## A flat step is one slide. A ladder is two moves: up then across, or across then down.
-func _tween_stephen(target: Vector3) -> void:
-	var from: Vector3 = _stephen.position
+## The second move uses a delay, so Stephen and a carried sausage can climb side by side.
+func _tween_to(node: Node3D, target: Vector3) -> void:
+	var from: Vector3 = node.position
 	if is_equal_approx(from.y, target.y):
-		_tween.tween_property(_stephen, "position", target, STEP_TIME)
+		_tween.tween_property(node, "position", target, STEP_TIME)
 		return
 	var corner := Vector3(from.x, target.y, from.z)
 	if target.y < from.y:
 		corner = Vector3(target.x, from.y, target.z)
-	_tween.tween_property(_stephen, "position", corner, STEP_TIME)
-	_tween.chain().tween_property(_stephen, "position", target, STEP_TIME)
+	_tween.tween_property(node, "position", corner, STEP_TIME)
+	_tween.tween_property(node, "position", target, STEP_TIME).set_delay(STEP_TIME)
 
 
 ## Fixed camera high above the map, tilted about 65 degrees and turned slightly sideways,

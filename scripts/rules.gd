@@ -125,10 +125,12 @@ static func is_won(state: Dictionary) -> bool:
 
 
 ## True if any sausage that moved ends on a different elevation than it started on.
+## The one on the fork is skipped: Stephen holds it up (see _bad_carry).
 ## Blocking the push also blocks Stephen, because the whole action is then rejected.
 static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
+	var carried: int = SausageRules.stabbed_index(before)
 	for i: int in before.size():
-		if before[i]["pos"] == after[i]["pos"]:
+		if i == carried or before[i]["pos"] == after[i]["pos"]:
 			continue
 		var level: int = grid.get_elevation(before[i]["pos"])
 		for tile: Vector2i in SausageRules.sausage_tiles(after[i]):
@@ -137,18 +139,31 @@ static func _climbs(grid: Grid, before: Array, after: Array) -> bool:
 	return false
 
 
-## True if the action touches a sausage on another height than Stephen's, or touches or
-## carries any sausage while he changes height.
+## True if the action touches a loose sausage on another height than Stephen's, or touches
+## one while he changes height, or moves the carried one somewhere it cannot be.
 static func _wrong_height(grid: Grid, state: Dictionary, next: Dictionary) -> bool:
 	var level: int = grid.get_elevation(state["pos"])
 	var climbing: bool = grid.get_elevation(next["pos"]) != level
-	if climbing and SausageRules.stabbed_index(state["sausages"]) >= 0:
-		return true
+	var carried: int = SausageRules.stabbed_index(state["sausages"])
 	for i: int in state["sausages"].size():
 		var before: Dictionary = state["sausages"][i]
-		if before != next["sausages"][i]:
+		if i != carried and before != next["sausages"][i]:
 			if climbing or grid.get_elevation(before["pos"]) != level:
 				return true
+	return carried >= 0 and _bad_carry(grid, state, next, carried)
+
+
+## The carried sausage may hang over lower ground but never enter higher ground. It only
+## comes off the fork where both halves have floor under them, so it is never left floating.
+static func _bad_carry(grid: Grid, state: Dictionary, next: Dictionary, carried: int) -> bool:
+	var sausage: Dictionary = next["sausages"][carried]
+	var released: bool = not sausage.get("stabbed", false)
+	# A released sausage did not move, so it is still at the height Stephen had before.
+	var level: int = grid.get_elevation(state["pos"] if released else next["pos"])
+	for tile: Vector2i in SausageRules.sausage_tiles(sausage):
+		var floor_level: int = grid.get_elevation(tile)
+		if floor_level > level or (released and floor_level < level):
+			return true
 	return false
 
 

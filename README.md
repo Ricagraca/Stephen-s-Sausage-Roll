@@ -80,3 +80,7 @@ Details for Claude are in `CLAUDE.md`.
 Stephen cannot climb facing the ladder (the fork is in the way). He climbs with the fork to the side, or backs up it and walks down forwards.
 
 ![Stephen climbs a ladder in 3D](docs/ladder-3d.gif)
+
+A sausage stuck on the fork can be carried upstairs and freed against a wall there.
+
+![Stephen carries a sausage upstairs](docs/ladder-carry-3d.gif)

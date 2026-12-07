@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_move()
 	_test_elevation()
 	_test_ladder()
+	_test_carry_upstairs()
 	_test_fork()
 	_test_push()
 	_test_turn_push()
@@ -66,9 +67,26 @@ func _test_ladder() -> void:
 	_check(down != null and down["pos"] == Vector2i(1, 1), "climbs down with the fork sideways")
 	var carry := {"pos": low, "facing": Vector2i.LEFT, "sausages": [_sau(0, 0, false)]}
 	carry["sausages"][0]["stabbed"] = true
-	_check(Rules.try_move(g, carry, "backward") == null, "no carrying up a ladder")
+	_check(Rules.try_move(g, carry, "backward") != null, "carries a sausage up a ladder")
 	var above := {"pos": high, "facing": Vector2i.DOWN, "sausages": [_sau(1, 1, true)]}
 	_check(Rules.try_move(g, above, "turn_right") == null, "fork cannot push a lower sausage")
+
+
+## Plays the demo level: stab against the low wall, climb, come off against the high wall.
+func _test_carry_upstairs() -> void:
+	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://levels/level_04_carry.txt"))
+	var state := {"pos": level.grid.stephen_start, "facing": level.facing}
+	state["sausages"] = level.sausages.duplicate(true)
+	var actions: Array = ["forward", "backward", "backward", "backward", "backward", "backward"]
+	for i: int in actions.size():
+		var next: Variant = Rules.try_move(level.grid, state, actions[i])
+		_check(next != null, "carry upstairs step %d" % i)
+		if next == null:
+			return
+		state = next
+		var held: bool = state["sausages"][0].get("stabbed", false)
+		_check(held == (i < actions.size() - 1), "on the fork until the high wall, step %d" % i)
+	_check(state["sausages"][0]["pos"] == Vector2i(4, 3), "sausage is left upstairs")
 
 
 func _test_elevation() -> void:
