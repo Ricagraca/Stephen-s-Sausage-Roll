@@ -77,6 +77,6 @@ Details for Claude are in `CLAUDE.md`.
 
 ## Ladders (3D)
 
-Stephen cannot climb facing the ladder (the fork is in the way): he turns around, backs up it, and walks down forwards.
+Stephen cannot climb facing the ladder (the fork is in the way). He climbs with the fork to the side, or backs up it and walks down forwards.
 
 ![Stephen climbs a ladder in 3D](docs/ladder-3d.gif)

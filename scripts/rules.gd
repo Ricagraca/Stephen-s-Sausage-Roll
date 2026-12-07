@@ -224,6 +224,21 @@ static func _strafe(grid: Grid, next: Dictionary, dir: int, carried: int) -> Var
 	return next
 
 
+## With the fork to the side, a turn key aimed at a ladder climbs it, up or down, keeping the
+## facing. Refused if Stephen or his fork would land on a sausage or in something solid.
+static func _climb_sideways(grid: Grid, next: Dictionary, target: Vector2i) -> Variant:
+	if not _can_stand(grid, next["pos"], target, next["facing"]):
+		return null
+	for tile: Vector2i in [target, fork_tile(target, next["facing"])]:
+		var hit: int = SausageRules.sausage_at(next["sausages"], tile)
+		if hit >= 0:
+			var at: Vector2i = next["sausages"][hit]["pos"]
+			if grid.get_elevation(at) == grid.get_elevation(target):
+				return null
+	next["pos"] = target
+	return next
+
+
 ## Swings the fork (dir -1 left, 1 right) on `next`, a copy of the state, and returns it or null.
 ## The fork pushes a sausage in the tile it swings into, along the swing's direction of travel,
 ## so it never ends up lying over a sausage. It also pushes one on the corner tile it sweeps.
@@ -231,6 +246,9 @@ static func _try_turn(grid: Grid, next: Dictionary, dir: int) -> Variant:
 	var carried: int = SausageRules.stabbed_index(next["sausages"])
 	if carried >= 0:
 		return _strafe(grid, next, dir, carried)
+	var side: Vector2i = next["pos"] + turn(next["facing"], dir)
+	if _ladder_joins(grid, next["pos"], side):
+		return _climb_sideways(grid, next, side)
 	if not can_turn(grid, next["pos"], next["facing"], dir):
 		return null
 	var new_facing: Vector2i = turn(next["facing"], dir)

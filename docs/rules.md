@@ -4,6 +4,7 @@
 - `U` `D` `L` `R` in level text is a ladder on grass; the letter points at the higher neighbour.
 - Stephen changes height by one level only between a ladder's tile and that neighbour.
 - The fork can never be inside higher ground, so he climbs up backwards and comes down forwards.
+- With the fork to the side, the turn key aimed at the ladder climbs it (up or down) and he keeps his facing.
 - No sausage can be pushed, stabbed or carried while he changes height, or from another height.
 
 ![Ladder demo](ladder-3d.gif)
