@@ -6,6 +6,7 @@
 - The fork can never be inside higher ground, so he climbs up backwards and comes down forwards.
 - With the fork to the side, the turn key aimed at the ladder climbs it (up or down) and he keeps his facing.
 - A loose sausage cannot be pushed or stabbed while he changes height, or from another height.
+- A loose sausage lower than Stephen is out of reach: it never blocks him, moves or gets stabbed. He still cannot climb down onto it.
 - A sausage on the fork climbs with him. It may hang over lower ground, never enter higher ground,
   and only comes off (backing it into a wall) where both halves have floor under them.
 

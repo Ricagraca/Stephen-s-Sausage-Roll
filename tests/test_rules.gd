@@ -29,6 +29,7 @@ func _init() -> void:
 	_test_fork_never_in_wall()
 	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
+	_test_sausage_below()
 	quit(1 if _failed else 0)
 
 
@@ -375,6 +376,27 @@ func _test_undo_keeps_old_state() -> void:
 	var after: Variant = Rules.try_move(g, before, "forward")
 	_check(after != null and after["pos"] == Vector2i(2, 1), "move returns the new state")
 	_check(before == snapshot, "old state is unchanged after a move")
+
+
+## Issue #139: Stephen is on high ground (x 0..2), the sausages lie one level down.
+func _test_sausage_below() -> void:
+	var g := Grid.from_text(".....\n.....\n.....\n\n11100\n11100\n11100")
+	for case: Array in [
+		[Vector2i(1, 1), Vector2i.RIGHT, Vector2i(3, 1), "forward"],
+		[Vector2i(2, 1), Vector2i.UP, Vector2i(3, 1), "turn_right"],
+		[Vector2i(2, 1), Vector2i.UP, Vector2i(3, 0), "turn_right"],
+	]:
+		var sau: Dictionary = _sau(case[2].x, case[2].y, false)
+		var st: Dictionary = {"pos": case[0], "facing": case[1], "sausages": [sau]}
+		var next: Variant = Rules.try_move(g, st, case[3])
+		var label: String = "below: %s ignores sausage at %s" % [case[3], case[2]]
+		_check(next != null and next["sausages"] == [sau], label)
+	# Climbing down onto a sausage is still refused.
+	var ladder := Grid.from_text("..L..\n\n11000")
+	var top: Dictionary = {
+		"pos": Vector2i(1, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(3, 0, true)]
+	}
+	_check(Rules.try_move(ladder, top, "forward") == null, "below: no climbing down onto it")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

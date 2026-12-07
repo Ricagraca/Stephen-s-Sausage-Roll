@@ -100,6 +100,29 @@ static func is_sunk(grid: Grid, sausage: Dictionary) -> bool:
 ## action = "forward", "backward", "turn_left" or "turn_right". The input state is never changed,
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
+	# Loose sausages below Stephen are out of his reach: the rules run without them.
+	var level: int = grid.get_elevation(state["pos"])
+	var reach: Array = []
+	var below: Dictionary = {}  # index in state["sausages"] -> sausage
+	for i: int in state["sausages"].size():
+		var s: Dictionary = state["sausages"][i]
+		if not s.get("stabbed", false) and grid.get_elevation(s["pos"]) < level:
+			below[i] = s
+		else:
+			reach.append(s)
+	var seen: Dictionary = state.duplicate()
+	seen["sausages"] = reach
+	var next: Variant = _try_reachable(grid, seen, action)
+	if next == null or _lands_on(grid, state, next, below.values()):
+		return null
+	# Put them back in their old places, untouched, so every sausage keeps its index.
+	for i: int in below:
+		next["sausages"].insert(i, below[i].duplicate(true))
+	return next
+
+
+## try_move for a state that holds only the sausages Stephen can reach.
+static func _try_reachable(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var next: Variant = _move(grid, state, action)
 	if next != null and _climbs(grid, state["sausages"], next["sausages"]):
 		return null
@@ -122,6 +145,23 @@ static func is_won(state: Dictionary) -> bool:
 				if level != 1:
 					return false
 	return true
+
+
+## True if Stephen climbed down and he, his fork or the carried sausage would end up inside
+## one of the `below` sausages: they were out of reach before the climb, but not after it.
+static func _lands_on(grid: Grid, state: Dictionary, next: Dictionary, below: Array) -> bool:
+	var level: int = grid.get_elevation(next["pos"])
+	if level >= grid.get_elevation(state["pos"]):
+		return false
+	var tiles: Array[Vector2i] = [next["pos"], fork_tile(next["pos"], next["facing"])]
+	var carried: int = SausageRules.stabbed_index(next["sausages"])
+	if carried >= 0:
+		tiles.append_array(SausageRules.sausage_tiles(next["sausages"][carried]))
+	for tile: Vector2i in tiles:
+		var hit: int = SausageRules.sausage_at(below, tile)
+		if hit >= 0 and grid.get_elevation(below[hit]["pos"]) == level:
+			return true
+	return false
 
 
 ## True if any sausage that moved ends on a different elevation than it started on.
