@@ -211,3 +211,15 @@ func _draw() -> void:
 		for x in grid.width:
 			var pos := Vector2i(x, y)
 			draw_rect(Rect2(grid_to_world(pos), size), TILE_COLORS[grid.get_tile(pos)])
+			if grid.get_ladder(pos) != Vector2i.ZERO:
+				_draw_ladder(pos)
+
+
+## Three rungs near the edge that leads up.
+func _draw_ladder(pos: Vector2i) -> void:
+	var up := Vector2(grid.get_ladder(pos))
+	var side: Vector2 = up.orthogonal() * TILE_SIZE * 0.25
+	var centre: Vector2 = grid_to_world(pos) + Vector2(TILE_SIZE, TILE_SIZE) / 2.0
+	for i: int in 3:
+		var rung: Vector2 = centre + up * TILE_SIZE * (0.15 + i * 0.12)
+		draw_line(rung - side, rung + side, Color(0.35, 0.2, 0.1), TILE_SIZE * 0.05)

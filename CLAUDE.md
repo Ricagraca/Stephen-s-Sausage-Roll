@@ -17,6 +17,7 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 5. Commit, push, open a PR with `gh pr create` using the PR template. Body has `Closes #<issue>`.
    Commit messages and PR titles are `US-<ID>: description` (e.g. `US-63: Undo and restart`),
    or `NO-STORY: description` when there is no issue (docs, lint, chores).
+- A PR that adds or changes a level must include a GIF of the level being completed.
 6. Never merge. The owner reviews and merges.
 
 ## Token rules (important)

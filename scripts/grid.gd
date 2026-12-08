@@ -11,6 +11,11 @@ const CHAR_TO_TILE: Dictionary = {"~": Tile.WATER, ".": Tile.GRASS, "#": Tile.GR
 ## Marks Stephen's start in level text.
 const START_CHAR: String = "S"
 
+## Ladder characters in level text: the direction from the ladder's tile to the higher ground.
+const CHAR_TO_LADDER: Dictionary = {
+	"U": Vector2i.UP, "D": Vector2i.DOWN, "L": Vector2i.LEFT, "R": Vector2i.RIGHT
+}
+
 var width: int
 var height: int
 ## Where Stephen starts; (-1, -1) means the level has no start marker.
@@ -19,6 +24,8 @@ var stephen_start: Vector2i = Vector2i(-1, -1)
 var _tiles: Array[int] = []
 # Parallel to _tiles (same index); 0 = ground. Named elevation because height means row count.
 var _elevation: Array[int] = []
+# Sparse: only tiles that have a ladder, as position -> direction.
+var _ladders: Dictionary = {}
 
 
 func _init(w: int, h: int, fill: Tile = Tile.WATER) -> void:
@@ -62,6 +69,11 @@ func set_elevation(pos: Vector2i, elevation: int) -> void:
 	_elevation[pos.y * width + pos.x] = elevation
 
 
+## Direction of the ladder on this tile, or Vector2i.ZERO if there is none.
+func get_ladder(pos: Vector2i) -> Vector2i:
+	return _ladders.get(pos, Vector2i.ZERO)
+
+
 ## Builds a grid from text like "~~~\n~.#\n~~~". Returns null if the text is malformed.
 ## An optional digit map (0-9) after a blank line sets each tile's elevation.
 static func from_text(text: String) -> Grid:
@@ -78,6 +90,10 @@ static func from_text(text: String) -> Grid:
 			if ch == START_CHAR:
 				# The start is not a tile type: the tile under Stephen is plain grass.
 				grid.stephen_start = Vector2i(x, y)
+				ch = "."
+			elif CHAR_TO_LADDER.has(ch):
+				# Like the start, a ladder is not a tile type: it stands on grass.
+				grid._ladders[Vector2i(x, y)] = CHAR_TO_LADDER[ch]
 				ch = "."
 			if not CHAR_TO_TILE.has(ch):
 				push_error("Grid.from_text: unknown tile '%s'" % ch)
@@ -121,6 +137,8 @@ func to_text() -> String:
 			var pos := Vector2i(x, y)
 			if pos == stephen_start:
 				line += START_CHAR
+			elif _ladders.has(pos):
+				line += str(CHAR_TO_LADDER.find_key(_ladders[pos]))
 			else:
 				line += str(CHAR_TO_TILE.find_key(get_tile(pos)))
 		lines.append(line)
