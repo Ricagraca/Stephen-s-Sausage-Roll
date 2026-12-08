@@ -237,20 +237,22 @@ func _apply(action: String) -> void:
 	_sync_sausages(old_sausages)
 
 
-## Shows the refused step: onto the grill and back, with the sausage on the fork. Nothing moves
-## if the rules say he cannot even touch it. _state is not changed.
+## Onto the grill and back. Sausages pushed on the way stay where they rolled.
 func _touch_grill(action: String) -> void:
-	var touched: Variant = Rules.grill_touch(grid, _state, action)
-	if touched == null:
+	var after: Variant = Rules.grill_touch(grid, _state, action)
+	if after == null:
 		return
+	var old_sausages: Array = _state["sausages"].duplicate(true)
+	_state = after
+	var dir: int = 1 if action == "forward" else -1
+	var target: Vector2i = Rules.step(_state["pos"], _state["facing"], dir)
 	_tween = create_tween().set_parallel()
-	_bounce(_stephen, grid_to_world(touched["pos"]) - _stephen.position)
+	_bounce(_stephen, grid_to_world(target) - _stephen.position)
 	var carried: int = SausageRules.stabbed_index(_state["sausages"])
 	if carried >= 0:
-		var moved: Vector2i = (
-			touched["sausages"][carried]["pos"] - _state["sausages"][carried]["pos"]
-		)
+		var moved: Vector2i = target - _state["pos"]
 		_bounce(_sausage_nodes[carried], Vector3(moved.x, 0, moved.y) * TILE_SIZE)
+	_sync_sausages(old_sausages)
 
 
 ## Slides a node by offset, holds it there for a moment and slides it back.

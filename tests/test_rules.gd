@@ -343,19 +343,30 @@ func _test_turn_corner() -> void:
 func _test_grill_touch() -> void:
 	var g := Grid.from_text(".....\n..#..\n.....")
 	var st: Dictionary = {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": []}
-	var touched: Variant = Rules.grill_touch(g, st, "forward")
-	_check(touched != null and touched["pos"] == Vector2i(2, 1), "grill: he can touch it")
-	_check(Rules.try_move(g, st, "forward") == null, "grill: but the step is still refused")
+	var after: Variant = Rules.grill_touch(g, st, "forward")
+	_check(after == st, "grill: touching it alone changes nothing")
+	_check(Rules.try_move(g, st, "forward") == null, "grill: the step itself is still refused")
 	_check(g.get_tile(Vector2i(2, 1)) == Grid.Tile.GRILL, "grill: the real grid is unchanged")
 	var walled: Grid = g.with_tile(Vector2i(3, 1), Grid.Tile.WALL)
 	_check(Rules.grill_touch(walled, st, "forward") == null, "grill: fork never enters a wall")
 	var loose: Dictionary = st.duplicate()
 	loose["sausages"] = [_sau(3, 0, false)]
-	_check(Rules.grill_touch(g, loose, "forward") == null, "grill: never moves a loose sausage")
+	var hot: Grid = g.with_tile(Vector2i(4, 1), Grid.Tile.GRILL)
+	var rolled: Variant = Rules.grill_touch(hot, loose, "forward")
+	_check(rolled != null and rolled["pos"] == Vector2i(1, 1), "grill: he jumps back")
+	_check(rolled["sausages"][0]["pos"] == Vector2i(4, 0), "grill: the fork still pushes")
+	_check(rolled["sausages"][0]["up_side"] == 1, "grill: and the sausage rolls")
+	_check(rolled["sausages"][0]["cooked"] != SausageRules.new_cooked(), "grill: it cooks")
+	var pinned: Grid = g.with_tile(Vector2i(4, 1), Grid.Tile.WALL)
+	_check(Rules.grill_touch(pinned, loose, "forward") == null, "grill: no stab")
+	var back: Dictionary = {"pos": Vector2i(3, 1), "facing": Vector2i.RIGHT}
+	back["sausages"] = [_sau(2, 0, false)]
+	var behind: Variant = Rules.grill_touch(g, back, "backward")
+	_check(behind["sausages"][0]["pos"] == Vector2i(1, 0), "grill: his back rolls one too")
 	var held: Dictionary = st.duplicate()
 	held["sausages"] = [{"pos": Vector2i(2, 1), "horizontal": false, "stabbed": true}]
 	var carry: Variant = Rules.grill_touch(g, held, "forward")
-	_check(carry != null and carry["sausages"][0]["pos"] == Vector2i(3, 1), "grill: fork load")
+	_check(carry["sausages"][0]["pos"] == Vector2i(2, 1), "grill: the fork load comes back")
 
 
 func _test_carry_stabbed() -> void:

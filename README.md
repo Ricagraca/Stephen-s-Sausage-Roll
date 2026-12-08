@@ -39,7 +39,7 @@ replayed on the real level view.
 ![Stephen touches a grill](docs/grill-touch.gif)
 
 Walking into a grill is not allowed, but Stephen still steps onto it for a moment, flashes red and
-is thrown back. It is only an animation: the game state, turns and undo history do not change.
+is thrown back. Sausages he pushes on the way stay rolled, and only then does it count as a turn.
 
 ## Stabbing a sausage (wall test level)
 ![Stab against a wall](docs/stab-wall.gif)
