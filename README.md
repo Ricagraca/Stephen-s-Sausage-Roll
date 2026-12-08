@@ -35,6 +35,12 @@ The same solution in the 3D view:
 The shortest solution (29 actions, found with a solver that uses the real rules),
 replayed on the real level view.
 
+## Touching a grill
+![Stephen touches a grill](docs/grill-touch.gif)
+
+Walking into a grill is not allowed, but Stephen still steps onto it for a moment, flashes red and
+is thrown back. Sausages he pushes on the way stay rolled, and only then does it count as a turn.
+
 ## Stabbing a sausage (wall test level)
 ![Stab against a wall](docs/stab-wall.gif)
 

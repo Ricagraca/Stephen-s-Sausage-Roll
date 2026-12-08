@@ -37,6 +37,17 @@ func _init(w: int, h: int, fill: Tile = Tile.WATER) -> void:
 	_elevation.fill(0)
 
 
+## A copy with one tile changed, so rules can ask "what if" without touching the real grid.
+func with_tile(pos: Vector2i, tile: Tile) -> Grid:
+	var copy := Grid.new(width, height)
+	copy.stephen_start = stephen_start
+	copy._tiles = _tiles.duplicate()
+	copy._elevation = _elevation.duplicate()
+	copy._ladders = _ladders.duplicate()
+	copy.set_tile(pos, tile)
+	return copy
+
+
 func in_bounds(pos: Vector2i) -> bool:
 	return pos.x >= 0 and pos.y >= 0 and pos.x < width and pos.y < height
 

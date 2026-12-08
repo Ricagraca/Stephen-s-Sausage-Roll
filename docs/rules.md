@@ -27,3 +27,11 @@
 ![Stab demo](stab-wall.gif)
 
 The GIF is played on `levels/level_02_wall.txt`: free walking and turning, the stab, sidestepping and carrying the sausage while stuck, then the release against the small wall.
+
+## Grill (US-132)
+- Stephen cannot stand on a grill: he touches it, screams and jumps back.
+- Loose sausages pushed on the way, by the fork or by his back, stay where they rolled and cook
+  where they land. That counts as a turn: it can be undone, and can win or lose the level.
+- The sausage on the fork goes with him and comes back unchanged.
+- He does not touch it (only screams) if the step would be blocked for another reason, such as
+  the fork hitting a wall, would change height, or would stab or drop a sausage.

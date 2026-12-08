@@ -35,6 +35,35 @@ static func steps_onto_grill(grid: Grid, pos: Vector2i, facing: Vector2i, dir: i
 	return grid.in_bounds(target) and grid.get_tile(target) == Grid.Tile.GRILL
 
 
+## A step onto a hot grill: Stephen touches it and jumps back, but loose sausages he pushed on
+## the way stay where they rolled. Returns the state after that (same pos and facing), or null if
+## he cannot even touch it: the step would be blocked anyway, climbs, or would stab or drop a
+## sausage. The sausage on the fork comes back with him. action is "forward" or "backward".
+static func grill_touch(grid: Grid, state: Dictionary, action: String) -> Variant:
+	var dir: int = 1 if action == "forward" else -1
+	if not steps_onto_grill(grid, state["pos"], state["facing"], dir):
+		return null
+	var target: Vector2i = step(state["pos"], state["facing"], dir)
+	if grid.get_elevation(target) != grid.get_elevation(state["pos"]):
+		return null
+	var next: Variant = try_move(grid.with_tile(target, Grid.Tile.GRASS), state, action)
+	if next == null:
+		return null
+	var before: Array = state["sausages"]
+	var carried: int = SausageRules.stabbed_index(before)
+	if SausageRules.stabbed_index(next["sausages"]) != carried:
+		return null
+	var after: Dictionary = state.duplicate(true)
+	for i: int in before.size():
+		if i != carried:
+			after["sausages"][i] = next["sausages"][i]
+			# Cook again below: try_move cooked as if the touched tile were grass.
+			var cooked: Array = before[i].get("cooked", SausageRules.new_cooked())
+			after["sausages"][i]["cooked"] = cooked.duplicate(true)
+	SausageRules.cook(grid, before, after["sausages"])
+	return after
+
+
 ## A step is allowed if Stephen stays on the map, off water and off hot grills, and his fork
 ## is not blocked.
 static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
