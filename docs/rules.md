@@ -21,6 +21,7 @@
   sausage, setting `"stabbed": true` on that sausage in the state.
 - Without a wall in the way, pushes behave as before.
 - Walking backward or turning the fork into a wall is simply rejected (no stab).
+- A turn is also rejected if a wall (or higher ground) is on the corner the fork swings across.
 - A stabbed sausage is stuck to the fork: it moves with Stephen forward and backward (never rolls). Walking forward into a wall is blocked; walking backward into one frees the sausage: it stays and comes off the fork. The turn keys sidestep instead of turning while carrying: Stephen keeps facing the sausage, which keeps its direction and slides along (refused if a wall, sausage or water is in the way).
 
 ![Stab demo](stab-wall.gif)

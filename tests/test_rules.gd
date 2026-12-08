@@ -27,6 +27,7 @@ func _init() -> void:
 	_test_is_won()
 	_test_stab_against_wall()
 	_test_fork_never_in_wall()
+	_test_turn_corner()
 	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	_test_sausage_below()
@@ -325,6 +326,17 @@ func _test_fork_never_in_wall() -> void:
 	)
 	var below: Dictionary = {"pos": Vector2i(3, 1), "facing": Vector2i.LEFT, "sausages": []}
 	_check(Rules.try_move(g, below, "turn_right") == null, "fork: cannot turn the fork into a wall")
+
+
+func _test_turn_corner() -> void:
+	# Stephen faces up; a right turn swings the fork across (2, 0) on its way to (2, 1).
+	var g := Grid.from_text("...\n...")
+	g.set_tile(Vector2i(2, 0), Grid.Tile.WALL)
+	var st: Dictionary = {"pos": Vector2i(1, 1), "facing": Vector2i.UP, "sausages": []}
+	_check(Rules.try_move(g, st, "turn_right") == null, "corner: fork cannot swing through a wall")
+	_check(Rules.try_move(g, st, "turn_left") != null, "corner: the open side still turns")
+	var high := Grid.from_text("...\n...\n\n001\n000")
+	_check(Rules.try_move(high, st, "turn_right") == null, "corner: nor through higher ground")
 
 
 func _test_carry_stabbed() -> void:
