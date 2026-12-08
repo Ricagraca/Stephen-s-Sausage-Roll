@@ -35,6 +35,26 @@ static func steps_onto_grill(grid: Grid, pos: Vector2i, facing: Vector2i, dir: i
 	return grid.in_bounds(target) and grid.get_tile(target) == Grid.Tile.GRILL
 
 
+## For the animation of a refused step onto a grill: the state Stephen would be in while on it,
+## or null if he cannot even touch it (the step would be blocked anyway, climbs, or would move a
+## loose sausage). The game never adopts this state. action is "forward" or "backward".
+static func grill_touch(grid: Grid, state: Dictionary, action: String) -> Variant:
+	var dir: int = 1 if action == "forward" else -1
+	if not steps_onto_grill(grid, state["pos"], state["facing"], dir):
+		return null
+	var target: Vector2i = step(state["pos"], state["facing"], dir)
+	if grid.get_elevation(target) != grid.get_elevation(state["pos"]):
+		return null
+	var next: Variant = try_move(grid.with_tile(target, Grid.Tile.GRASS), state, action)
+	if next == null:
+		return null
+	var carried: int = SausageRules.stabbed_index(state["sausages"])
+	for i: int in state["sausages"].size():
+		if i != carried and next["sausages"][i] != state["sausages"][i]:
+			return null
+	return next
+
+
 ## A step is allowed if Stephen stays on the map, off water and off hot grills, and his fork
 ## is not blocked.
 static func can_move(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:

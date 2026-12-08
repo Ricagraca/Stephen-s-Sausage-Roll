@@ -220,11 +220,7 @@ func _apply(action: String) -> void:
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
 	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
 		Events.stephen_screamed.emit()
-		var grill: Vector2i = _state["pos"] + _state["facing"] * dir
-		_tween = create_tween()
-		_tween.tween_property(_stephen, "position", grid_to_world(grill), STEP_TIME / 2.0)
-		_tween.tween_interval(0.2)
-		_tween.tween_property(_stephen, "position", grid_to_world(_state["pos"]), STEP_TIME / 2.0)
+		_touch_grill(action)
 		return
 	var next: Variant = Rules.try_move(grid, _state, action)
 	if next == null:
@@ -239,6 +235,30 @@ func _apply(action: String) -> void:
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
 	_tween_to(_stephen, grid_to_world(_state["pos"]))
 	_sync_sausages(old_sausages)
+
+
+## Shows the refused step: onto the grill and back, with the sausage on the fork. Nothing moves
+## if the rules say he cannot even touch it. _state is not changed.
+func _touch_grill(action: String) -> void:
+	var touched: Variant = Rules.grill_touch(grid, _state, action)
+	if touched == null:
+		return
+	_tween = create_tween().set_parallel()
+	_bounce(_stephen, grid_to_world(touched["pos"]) - _stephen.position)
+	var carried: int = SausageRules.stabbed_index(_state["sausages"])
+	if carried >= 0:
+		var moved: Vector2i = (
+			touched["sausages"][carried]["pos"] - _state["sausages"][carried]["pos"]
+		)
+		_bounce(_sausage_nodes[carried], Vector3(moved.x, 0, moved.y) * TILE_SIZE)
+
+
+## Slides a node by offset, holds it there for a moment and slides it back.
+func _bounce(node: Node3D, offset: Vector3) -> void:
+	var home: Vector3 = node.position
+	var half: float = STEP_TIME / 2.0
+	_tween.tween_property(node, "position", home + offset, half)
+	_tween.tween_property(node, "position", home, half).from(home + offset).set_delay(half + 0.2)
 
 
 ## A flat step is one slide. A ladder is two moves: up then across, or across then down.

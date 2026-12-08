@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_stab_against_wall()
 	_test_fork_never_in_wall()
 	_test_turn_corner()
+	_test_grill_touch()
 	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	_test_sausage_below()
@@ -337,6 +338,24 @@ func _test_turn_corner() -> void:
 	_check(Rules.try_move(g, st, "turn_left") != null, "corner: the open side still turns")
 	var high := Grid.from_text("...\n...\n\n001\n000")
 	_check(Rules.try_move(high, st, "turn_right") == null, "corner: nor through higher ground")
+
+
+func _test_grill_touch() -> void:
+	var g := Grid.from_text(".....\n..#..\n.....")
+	var st: Dictionary = {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "sausages": []}
+	var touched: Variant = Rules.grill_touch(g, st, "forward")
+	_check(touched != null and touched["pos"] == Vector2i(2, 1), "grill: he can touch it")
+	_check(Rules.try_move(g, st, "forward") == null, "grill: but the step is still refused")
+	_check(g.get_tile(Vector2i(2, 1)) == Grid.Tile.GRILL, "grill: the real grid is unchanged")
+	var walled: Grid = g.with_tile(Vector2i(3, 1), Grid.Tile.WALL)
+	_check(Rules.grill_touch(walled, st, "forward") == null, "grill: fork never enters a wall")
+	var loose: Dictionary = st.duplicate()
+	loose["sausages"] = [_sau(3, 0, false)]
+	_check(Rules.grill_touch(g, loose, "forward") == null, "grill: never moves a loose sausage")
+	var held: Dictionary = st.duplicate()
+	held["sausages"] = [{"pos": Vector2i(2, 1), "horizontal": false, "stabbed": true}]
+	var carry: Variant = Rules.grill_touch(g, held, "forward")
+	_check(carry != null and carry["sausages"][0]["pos"] == Vector2i(3, 1), "grill: fork load")
 
 
 func _test_carry_stabbed() -> void:

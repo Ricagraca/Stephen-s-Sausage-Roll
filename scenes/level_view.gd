@@ -112,8 +112,7 @@ func _apply(action: String) -> void:
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
 	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
 		Events.stephen_screamed.emit()
-		var grill: Vector2i = _state["pos"] + _state["facing"] * dir
-		_stephen.touch(grill)
+		_touch_grill(action)
 		return
 	var next: Variant = Rules.try_move(grid, _state, action)
 	if next == null:
@@ -125,6 +124,25 @@ func _apply(action: String) -> void:
 		_end_game()
 	elif Rules.is_won(_state):
 		_win()
+
+
+## Shows the refused step: onto the grill and back, with the sausage on the fork. If the rules
+## say he cannot even touch it, he only screams. _state is not changed.
+func _touch_grill(action: String) -> void:
+	var touched: Variant = Rules.grill_touch(grid, _state, action)
+	if touched == null:
+		_stephen.scream()
+		return
+	_stephen.touch(touched["pos"])
+	var carried: int = SausageRules.stabbed_index(_state["sausages"])
+	if carried < 0:
+		return
+	var node: Sausage = _sausage_nodes[carried]
+	var there: Vector2 = grid_to_world(touched["sausages"][carried]["pos"])
+	var bounce: Tween = node.create_tween()
+	bounce.tween_property(node, "position", there, 0.08)
+	bounce.tween_interval(0.2)
+	bounce.tween_property(node, "position", node.position, 0.08)
 
 
 func _undo() -> void:
