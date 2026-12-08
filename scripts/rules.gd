@@ -16,9 +16,12 @@ static func fork_tile(pos: Vector2i, facing: Vector2i) -> Vector2i:
 	return pos + facing
 
 
-## A turn is allowed if the fork, swung to the new facing, is not blocked.
+## A turn is allowed if the fork is blocked neither on the corner it swings across nor on the
+## tile it ends on.
 static func can_turn(grid: Grid, pos: Vector2i, facing: Vector2i, dir: int) -> bool:
-	return _fork_ok(grid, pos, turn(facing, dir))
+	var new_facing: Vector2i = turn(facing, dir)
+	var swept: Vector2i = pos + facing + new_facing
+	return not _is_solid(grid, pos, swept) and _fork_ok(grid, pos, new_facing)
 
 
 ## Tile reached by stepping from pos. dir is 1 (forward) or -1 (backward).
@@ -66,10 +69,14 @@ static func _ladder_joins(grid: Grid, a: Vector2i, b: Vector2i) -> bool:
 ## it can never be inside them, so Stephen cannot step or turn so that his fork lands there.
 ## This is why he climbs a ladder backwards and comes down it forwards.
 static func _fork_ok(grid: Grid, pos: Vector2i, facing: Vector2i) -> bool:
-	var fork: Vector2i = fork_tile(pos, facing)
-	if grid.get_elevation(fork) > grid.get_elevation(pos):
-		return false
-	return grid.get_tile(fork) != Grid.Tile.WALL
+	return not _is_solid(grid, pos, fork_tile(pos, facing))
+
+
+## True if the fork of a Stephen standing on `pos` cannot be over `tile`.
+static func _is_solid(grid: Grid, pos: Vector2i, tile: Vector2i) -> bool:
+	if grid.get_elevation(tile) > grid.get_elevation(pos):
+		return true
+	return grid.get_tile(tile) == Grid.Tile.WALL
 
 
 ## True if any sausage is lost: a half reached burned level 2 on any side, or both of its
