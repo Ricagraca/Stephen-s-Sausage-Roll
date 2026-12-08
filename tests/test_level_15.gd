@@ -4,7 +4,7 @@ extends SceneTree
 
 ## One letter per action, the same keys the game uses.
 const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
-const SOLUTION: String = "weweqwwewweqqsqqeseeewweqsewewwqwwessqqwqessqqwqsseeqseweqsqwqqwse"
+const SOLUTION: String = "weweqwwewweqssqsqqsqwwqsswewewweqsewewwessqssqqqqwwqsseseweqsqwqqwse"
 
 
 func _init() -> void:
