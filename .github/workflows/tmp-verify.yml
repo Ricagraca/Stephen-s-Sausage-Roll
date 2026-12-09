@@ -1,0 +1,28 @@
+name: tmp verify
+on:
+  push:
+    branches: [tmp-verify-257]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "gdtoolkit==4.*"
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.7.2"
+          use-dotnet: false
+      - name: Check
+        run: bash .github/scripts/check.sh 2>&1 | tail -30
+      - name: Tests
+        run: |
+          godot --headless --path . --import > /tmp/import.log 2>&1 || true
+          fail=0
+          for t in tests/test_*.gd; do
+            godot --headless --path . -s "$t" > /tmp/t.log 2>&1 || { echo "FAILED $t"; grep -E "FAIL|ERROR" /tmp/t.log | head -8; fail=1; }
+          done
+          echo "ALL_DONE fail=$fail"
