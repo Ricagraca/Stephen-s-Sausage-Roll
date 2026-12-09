@@ -402,6 +402,7 @@ func _test_ride() -> void:
 	var sunk: Variant = Rules.try_move(water, on, "backward")
 	_check(sunk != null and Rules.is_game_over(water, sunk), "ride: rolling into water sinks it")
 	_test_ride_more()
+	_test_ride_demo()
 
 
 func _test_ride_more() -> void:
@@ -421,6 +422,18 @@ func _test_ride_more() -> void:
 	mixed["sausages"] = [_sau(0, 3, true), _sau(2, 1, true)]
 	var up: Variant = Rules.try_move(below, mixed, "forward")
 	_check(up != null and up["on"] == 1, "ride: index of the sausage kept")
+
+
+## The recorded demo: mount, roll away, then roll back over two grill rows to cook both sides.
+func _test_ride_demo() -> void:
+	var g := Grid.from_text("~~~~~~\n~.##.~\n~.##.~\n~....~\n~....~\n~~~~~~")
+	var start: Dictionary = {"pos": Vector2i(2, 4), "facing": Vector2i.UP, "ride": true}
+	start["sausages"] = [_sau(2, 3, true)]
+	SausageRules.cook_initial(g, start["sausages"])
+	var st: Variant = start
+	for action: String in ["forward", "forward", "backward", "backward", "backward"]:
+		st = Rules.try_move(g, st, action)
+	_check(st != null and Rules.is_won(st), "ride: demo cooks both sides")
 
 
 func _test_two_players() -> void:
