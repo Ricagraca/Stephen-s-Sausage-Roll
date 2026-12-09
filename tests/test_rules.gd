@@ -30,6 +30,7 @@ func _init() -> void:
 	_test_turn_corner()
 	_test_grill_touch()
 	_test_two_players()
+	_test_ride()
 	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	_test_sausage_below()
@@ -368,6 +369,58 @@ func _test_grill_touch() -> void:
 	held["sausages"] = [{"pos": Vector2i(2, 1), "horizontal": false, "stabbed": true}]
 	var carry: Variant = Rules.grill_touch(g, held, "forward")
 	_check(carry["sausages"][0]["pos"] == Vector2i(2, 1), "grill: the fork load comes back")
+
+
+func _test_ride() -> void:
+	var g := Grid.from_text("......\n......\n......\n......")
+	var st: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN}
+	st["sausages"] = [_sau(2, 1, true)]
+	_check(Rules.try_move(g, st, "forward") == null, "ride: off by default, no mounting")
+	st["ride"] = true
+	var on: Variant = Rules.try_move(g, st, "forward")
+	_check(on != null and on["pos"] == Vector2i(2, 1) and on["on"] == 0, "ride: mounts from side")
+	_check(Rules.try_move(g, on, "turn_left") == null, "ride: no turning on it")
+	var fwd: Variant = Rules.try_move(g, on, "forward")
+	_check(fwd["sausages"][0]["pos"] == Vector2i(2, 0), "ride: forward rolls it back")
+	_check(fwd["pos"] == Vector2i(2, 0) and fwd["on"] == 0, "ride: and carries him with it")
+	_check(fwd["sausages"][0]["up_side"] == 1, "ride: rolling flips it")
+	var back: Variant = Rules.try_move(g, on, "backward")
+	_check(back["sausages"][0]["pos"] == Vector2i(2, 2), "ride: backward rolls it forward")
+	_check(on["sausages"][0]["pos"] == Vector2i(2, 1), "ride: input state not changed")
+	var along: Dictionary = on.duplicate(true)
+	along["facing"] = Vector2i.RIGHT
+	var half: Variant = Rules.try_move(g, along, "forward")
+	_check(half["pos"] == Vector2i(3, 1) and half["on"] == 0, "ride: walks to the other half")
+	var off: Variant = Rules.try_move(g, half, "forward")
+	_check(off["pos"] == Vector2i(4, 1) and not off.has("on"), "ride: steps off the end")
+	_check(Rules.try_move(g, along, "backward")["pos"] == Vector2i(1, 1), "ride: or off the start")
+	var walled := Grid.from_text("..W...\n......\n......\n......")
+	_check(Rules.try_move(walled, on, "forward") == null, "ride: no rolling into a wall (up)")
+	walled = Grid.from_text("......\n......\n..W...\n......")
+	_check(Rules.try_move(walled, on, "backward") == null, "ride: no rolling into a wall (down)")
+	var water := Grid.from_text("......\n......\n.~~...\n......")
+	var sunk: Variant = Rules.try_move(water, on, "backward")
+	_check(sunk != null and Rules.is_game_over(water, sunk), "ride: rolling into water sinks it")
+	_test_ride_more()
+
+
+func _test_ride_more() -> void:
+	var grill := Grid.from_text("..##..\n......\n......\n......")
+	var s: Dictionary = {"pos": Vector2i(2, 1), "facing": Vector2i.DOWN, "ride": true, "on": 0}
+	s["sausages"] = [_sau(2, 1, true)]
+	var rolled: Variant = Rules.try_move(grill, s, "forward")
+	var flat: Array = rolled["sausages"][0]["cooked"][0] + rolled["sausages"][0]["cooked"][1]
+	_check(rolled != null and 1 in flat, "ride: roll cooks on grill")
+	var two: Dictionary = s.duplicate(true)
+	two["sausages"] = [_sau(2, 1, true), _sau(2, 2, true)]
+	var shoved: Variant = Rules.try_move(grill, two, "backward")
+	_check(shoved != null and shoved["sausages"][1]["pos"] == Vector2i(2, 3), "ride: shoves other")
+	_check(Rules.grill_touch(grill, s, "forward") == null, "ride: no grill touch on it")
+	var below := Grid.from_text("......\n......\n......\n......\n\n111111\n111111\n111111\n000000")
+	var mixed: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN, "ride": true}
+	mixed["sausages"] = [_sau(0, 3, true), _sau(2, 1, true)]
+	var up: Variant = Rules.try_move(below, mixed, "forward")
+	_check(up != null and up["on"] == 1, "ride: index of the sausage kept")
 
 
 func _test_two_players() -> void:

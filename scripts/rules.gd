@@ -45,6 +45,8 @@ static func steps_onto_grill(grid: Grid, pos: Vector2i, facing: Vector2i, dir: i
 ## he cannot even touch it: the step would be blocked anyway, climbs, or would stab or drop a
 ## sausage. The sausage on the fork comes back with him. action is "forward" or "backward".
 static func grill_touch(grid: Grid, state: Dictionary, action: String) -> Variant:
+	if state.has("on"):
+		return null
 	var dir: int = 1 if action == "forward" else -1
 	if not steps_onto_grill(grid, state["pos"], state["facing"], dir):
 		return null
@@ -175,8 +177,11 @@ static func try_move_player(grid: Grid, state: Dictionary, player: int, action: 
 ## which is what makes undo (keep old states) and networking (replay actions) easy.
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	# Loose sausages below Stephen, or sunk, are out of his reach: the rules run without them.
+	if state.has("on"):
+		return _try_reachable(grid, state, action)
 	var level: int = grid.get_elevation(state["pos"])
 	var reach: Array = []
+	var reach_index: Array[int] = []  # reach[k] was state["sausages"][reach_index[k]]
 	var below: Dictionary = {}  # index in state["sausages"] -> sausage
 	for i: int in state["sausages"].size():
 		var s: Dictionary = state["sausages"][i]
@@ -185,11 +190,14 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 			below[i] = s
 		else:
 			reach.append(s)
+			reach_index.append(i)
 	var seen: Dictionary = state.duplicate()
 	seen["sausages"] = reach
 	var next: Variant = _try_reachable(grid, seen, action)
 	if next == null or _lands_on(grid, state, next, below.values()):
 		return null
+	if next.has("on"):
+		next["on"] = reach_index[next["on"]]
 	# Put them back in their old places, untouched, so every sausage keeps its index.
 	for i: int in below:
 		next["sausages"].insert(i, below[i].duplicate(true))
@@ -295,6 +303,8 @@ static func _in_wall(grid: Grid, sausages: Array) -> bool:
 
 ## The movement part of try_move, before cooking.
 static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
+	if state.has("on"):
+		return _ride(grid, state, action)
 	var next: Dictionary = state.duplicate(true)
 	if action == "turn_left" or action == "turn_right":
 		return _try_turn(grid, next, -1 if action == "turn_left" else 1)
@@ -325,7 +335,7 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	var carried: int = SausageRules.stabbed_index(state["sausages"])
 	var under: int = SausageRules.sausage_at(state["sausages"], ahead)
 	if under >= 0 and under != carried:
-		return null
+		return _mount(grid, state, under) if state.get("ride", false) and carried < 0 else null
 	if carried >= 0:
 		SausageRules.drag(next["sausages"], carried, state["facing"])
 		next["pos"] = ahead
@@ -338,6 +348,65 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	elif hit >= 0:
 		SausageRules.push(next["sausages"], hit, state["facing"])
 	next["pos"] = step(state["pos"], state["facing"], 1)
+	return next
+
+
+## Forward step onto the loose sausage `under` (see docs/rules.md, "Standing on a sausage").
+## Sets next["on"] to its index, which try_move maps back to the full list.
+static func _mount(grid: Grid, state: Dictionary, under: int) -> Variant:
+	var s: Dictionary = state["sausages"][under]
+	var ahead: Vector2i = step(state["pos"], state["facing"], 1)
+	if s.get("stabbed", false) or grid.get_elevation(ahead) != grid.get_elevation(state["pos"]):
+		return null
+	if SausageRules.sausage_at(state["sausages"], fork_tile(ahead, state["facing"])) >= 0:
+		return null
+	var next: Dictionary = state.duplicate(true)
+	next["pos"] = ahead
+	next["on"] = under
+	return next
+
+
+## One step while standing on a sausage: roll it (across) or walk on it / off it (along).
+static func _ride(grid: Grid, state: Dictionary, action: String) -> Variant:
+	if action != "forward" and action != "backward":
+		return null
+	var press: Vector2i = state["facing"] * (1 if action == "forward" else -1)
+	var next: Dictionary = state.duplicate(true)
+	var on: int = state["on"]
+	var axis: Vector2i = Vector2i.RIGHT if state["sausages"][on]["horizontal"] else Vector2i.DOWN
+	if press == axis or press == -axis:
+		return _walk_on(grid, next, press)
+	# Rolling: sausage and Stephen both move against the key; the fork must stay clear.
+	if SausageRules.push_hits_wall(grid, state["sausages"], on, -press):
+		return null
+	SausageRules.push(next["sausages"], on, -press)
+	next["pos"] = state["pos"] - press
+	if not _fork_ok(grid, next["pos"], next["facing"]):
+		return null
+	if SausageRules.sausage_at(next["sausages"], fork_tile(next["pos"], next["facing"])) >= 0:
+		return null
+	return next
+
+
+## Walking along the sausage Stephen stands on: to its other half, or down onto the grass.
+static func _walk_on(grid: Grid, next: Dictionary, press: Vector2i) -> Variant:
+	var target: Vector2i = next["pos"] + press
+	var fork: Vector2i = fork_tile(target, next["facing"])
+	var on_it: bool = target in SausageRules.sausage_tiles(next["sausages"][next["on"]])
+	if on_it:
+		if not _fork_ok(grid, target, next["facing"]):
+			return null
+	else:
+		if grid.get_elevation(target) != grid.get_elevation(next["pos"]):
+			return null
+		if not _can_stand(grid, next["pos"], target, next["facing"]):
+			return null
+		if SausageRules.sausage_at(next["sausages"], target) >= 0:
+			return null
+		next.erase("on")
+	if SausageRules.sausage_at(next["sausages"], fork) >= 0:
+		return null
+	next["pos"] = target
 	return next
 
 
