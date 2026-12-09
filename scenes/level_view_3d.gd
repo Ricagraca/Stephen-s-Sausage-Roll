@@ -218,7 +218,9 @@ func _apply(action: String) -> void:
 	if _tween != null and _tween.is_running():
 		return
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
-	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
+	var heading: Vector2i = _state["facing"]
+	var riding: bool = _state.has("on")
+	if dir != 0 and not riding and Rules.steps_onto_grill(grid, _state["pos"], heading, dir):
 		Events.stephen_screamed.emit()
 		_touch_grill(action)
 		return
@@ -233,7 +235,9 @@ func _apply(action: String) -> void:
 	var target_yaw: float = yaw + angle_difference(yaw, atan2(-facing.y, facing.x))
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
-	_tween_to(_stephen, grid_to_world(_state["pos"]))
+	# On a sausage he stands on top of it, a whole sausage diameter higher.
+	var lift := Vector3(0, SAUSAGE_RADIUS * 2.0 if _state.has("on") else 0.0, 0)
+	_tween_to(_stephen, grid_to_world(_state["pos"]) + lift)
 	_sync_sausages(old_sausages)
 
 
