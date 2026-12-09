@@ -29,6 +29,7 @@ func _init() -> void:
 	_test_fork_never_in_wall()
 	_test_turn_corner()
 	_test_grill_touch()
+	_test_two_players()
 	_test_carry_stabbed()
 	_test_undo_keeps_old_state()
 	_test_sausage_below()
@@ -367,6 +368,47 @@ func _test_grill_touch() -> void:
 	held["sausages"] = [{"pos": Vector2i(2, 1), "horizontal": false, "stabbed": true}]
 	var carry: Variant = Rules.grill_touch(g, held, "forward")
 	_check(carry["sausages"][0]["pos"] == Vector2i(2, 1), "grill: the fork load comes back")
+
+
+func _test_two_players() -> void:
+	var g := Grid.from_text("....~\n..#..")
+	var solo: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": []}
+	var duo: Dictionary = solo.duplicate(true)
+	duo["partner"] = Vector2i(1, 1)
+	for action: String in ["forward", "backward", "turn_left", "turn_right"]:
+		var a: Variant = Rules.try_move(g, solo, action)
+		_check(Rules.try_move_player(g, solo, 0, action) == a, "duo: no partner = solo")
+	var ahead: Dictionary = duo.duplicate(true)
+	ahead["partner"] = Vector2i(1, 0)
+	_check(Rules.try_move_player(g, ahead, 0, "forward") == null, "duo: no walking onto him")
+	_check(Rules.try_move_player(g, duo, 0, "turn_right") == null, "duo: no swinging into him")
+	_check(Rules.try_move_player(g, duo, 0, "turn_left") != null, "duo: other side turns")
+	_check(Rules.try_move_player(g, duo, 1, "forward") == null, "duo: partner has no fork")
+	_check(Rules.try_move_player(g, duo, 2, "left") == null, "duo: only two players")
+	var moved: Variant = Rules.try_move_player(g, duo, 1, "left")
+	_check(moved != null and moved["partner"] == Vector2i(0, 1), "duo: partner walks a tile")
+	_check(duo["partner"] == Vector2i(1, 1), "duo: input state not changed")
+	_check(Rules.try_move_player(g, duo, 1, "down") == null, "duo: partner stays on map")
+	_check(Rules.try_move_player(g, duo, 1, "right") == null, "duo: partner avoids grills")
+	_check(Rules.try_move_player(g, duo, 1, "up") == null, "duo: not onto the fork")
+	var beside: Dictionary = solo.duplicate(true)
+	beside["partner"] = Vector2i(0, 1)
+	_check(Rules.try_move_player(g, beside, 1, "up") == null, "duo: nor onto the owner")
+	_test_partner_stab()
+
+
+func _test_partner_stab() -> void:
+	var g := Grid.from_text(".....\n.....")
+	var st: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT}
+	st["sausages"] = [_sau(2, 0, false)]
+	var free: Variant = Rules.try_move_player(g, st, 0, "forward")
+	_check(free["sausages"][0]["pos"] == Vector2i(3, 0), "stab: alone the sausage slides")
+	st["partner"] = Vector2i(3, 0)
+	var held: Variant = Rules.try_move_player(g, st, 0, "forward")
+	_check(held != null and held["sausages"][0].get("stabbed", false), "stab: he holds it")
+	_check(held["sausages"][0]["pos"] == Vector2i(2, 0), "stab: it stays where it was")
+	st["partner"] = Vector2i(1, 1)
+	_check(Rules.try_move_player(g, st, 1, "right") == null, "stab: not onto a sausage")
 
 
 func _test_carry_stabbed() -> void:
