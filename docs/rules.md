@@ -35,3 +35,9 @@ The GIF is played on `levels/level_02_wall.txt`: free walking and turning, the s
 - The sausage on the fork goes with him and comes back unchanged.
 - He does not touch it (only screams) if the step would be blocked for another reason, such as
   the fork hitting a wall, would change height, or would stab or drop a sausage.
+
+## Two players (US-123)
+- A state may hold `"partner"`: the tile (`Vector2i`) of a second Stephen without a fork. Without it, everything works as before.
+- Player 0 is the fork owner (the host) and plays with `Rules.try_move_player(grid, state, 0, action)`, using the usual four actions. The partner's tile is a wall to him: he cannot step onto it, swing the fork over it, and a sausage pushed into him is held and stabbed instead of rolling.
+- Player 1 only walks one tile (`"right"`, `"down"`, `"left"`, `"up"`) on free grass at the same height. He cannot enter water, grills, walls, the map edge, the owner, the owner's fork tile or a sausage, and he never pushes or stabs.
+- `Rules.grid_for_owner` gives the grid with the partner as a wall; use it with `grill_touch` too.

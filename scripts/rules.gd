@@ -130,6 +130,45 @@ static func is_sunk(grid: Grid, sausage: Dictionary) -> bool:
 	return true
 
 
+## Moves for the partner (the player without a fork), one step along a direction.
+const PARTNER_MOVES: Dictionary = {
+	"right": Vector2i.RIGHT, "down": Vector2i.DOWN, "left": Vector2i.LEFT, "up": Vector2i.UP
+}
+
+
+## The grid as the fork owner sees it: the partner's tile is a wall. So the owner cannot walk
+## onto him, and a sausage pushed into him is held in place and stabbed (see try_move).
+## Without state["partner"] it is the grid itself. Use it for grill_touch too.
+static func grid_for_owner(grid: Grid, state: Dictionary) -> Grid:
+	if not state.has("partner"):
+		return grid
+	return grid.with_tile(state["partner"], Grid.Tile.WALL)
+
+
+## try_move for two players. player 0 is the fork owner (the host) and plays as in try_move,
+## with the partner as a wall. player 1 is the partner: he has no fork, so he only walks one
+## tile (action "right", "down", "left" or "up") and never pushes or stabs. Returns the new
+## state or null. state["partner"] is the partner's tile (Vector2i); the input is not changed.
+static func try_move_player(grid: Grid, state: Dictionary, player: int, action: String) -> Variant:
+	if player == 0:
+		return try_move(grid_for_owner(grid, state), state, action)
+	if player != 1 or not state.has("partner") or not PARTNER_MOVES.has(action):
+		return null
+	var target: Vector2i = state["partner"] + PARTNER_MOVES[action]
+	if (
+		not grid.in_bounds(target)
+		or grid.get_tile(target) != Grid.Tile.GRASS
+		or grid.get_elevation(target) != grid.get_elevation(state["partner"])
+		or target == state["pos"]
+		or target == fork_tile(state["pos"], state["facing"])
+		or SausageRules.sausage_at(state["sausages"], target) >= 0
+	):
+		return null
+	var next: Dictionary = state.duplicate(true)
+	next["partner"] = target
+	return next
+
+
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.
 ## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
 ## A sausage dict may also hold "stabbed": true once the fork has pinned it against a wall.
