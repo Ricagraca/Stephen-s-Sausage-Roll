@@ -57,3 +57,5 @@ Recorded in the real 3D view (Godot 4.7.2, Actions): keys `wwsss` on a small tes
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
 - A line at the very top starting with `@` switches a rule on. Only `@ride` exists (see "Standing on a sausage").
 - `LevelLoader.initial_state()` builds the state the rules start from, with `"partner"` and `"ride"` only when the level has them. One-player levels are unchanged.
+
+`docs/ride_demo.txt` is a small level using `P` and `@ride`; the 3D view reads `@ride` from the level file.
