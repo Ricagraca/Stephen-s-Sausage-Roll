@@ -2,6 +2,11 @@ class_name Rules
 extends RefCounted
 ## Pure game rules: data in, data out. No nodes, input or rendering.
 
+## Moves for the partner (the player without a fork), one step along a direction.
+const PARTNER_MOVES: Dictionary = {
+	"right": Vector2i.RIGHT, "down": Vector2i.DOWN, "left": Vector2i.LEFT, "up": Vector2i.UP
+}
+
 
 ## Facing after turning 90 degrees. dir is -1 (left, counter-clockwise on screen) or 1 (right).
 static func turn(facing: Vector2i, dir: int) -> Vector2i:
@@ -128,12 +133,6 @@ static func is_sunk(grid: Grid, sausage: Dictionary) -> bool:
 		if grid.get_tile(tile) != Grid.Tile.WATER:
 			return false
 	return true
-
-
-## Moves for the partner (the player without a fork), one step along a direction.
-const PARTNER_MOVES: Dictionary = {
-	"right": Vector2i.RIGHT, "down": Vector2i.DOWN, "left": Vector2i.LEFT, "up": Vector2i.UP
-}
 
 
 ## The grid as the fork owner sees it: the partner's tile is a wall. So the owner cannot walk
