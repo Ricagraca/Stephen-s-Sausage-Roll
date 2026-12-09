@@ -44,11 +44,12 @@ The GIF is played on `levels/level_02_wall.txt`: free walking and turning, the s
 
 ## Standing on a sausage (US-257)
 Off by default: a level (or test) switches it on with `"ride": true` in the state, so existing levels and their solutions are unchanged.
-- **Getting on:** a forward step onto a loose sausage at Stephen's height puts him on it (`"on"` = index of that sausage in `"sausages"`). Refused if the fork would land on any sausage, so he mounts from the side. A stabbed sausage cannot be mounted, and nothing can be mounted while carrying one.
-- **Rolling:** while on, only `forward` and `backward` work (turns are refused). Pressing a direction across the sausage rolls it one tile the OPPOSITE way and carries Stephen with it, so the press means "move relative to the sausage" (as in the original: press opposite to where you want to go). It flips (cooks the other side) and shoves other sausages like a normal push. Refused if the sausage or his fork would hit a wall, or the fork would land on a sausage.
-- **Walking along it:** pressing along the sausage's own axis moves him one tile. Onto its other half he stays on; past the end he steps down onto free grass at the same height (like a normal step: no water, grill, wall or sausage) and `"on"` is removed.
-- Not in this first version: stacked sausages, a sausage on his head, ladders while on a sausage.
+- **Getting on:** only from a level above. Stephen on higher ground steps forward down onto a loose sausage lying one level below that ground (`"on"` = index of that sausage in `"sausages"`). A sausage at his own level can never be stood on. Refused while carrying a stabbed sausage, or if the fork would land in a sausage or in ground higher than he is.
+- **His height:** on the sausage he keeps the height of the ground he came from (the sausage top is level with it), so the fork may lie on that ground.
+- **Rolling:** while on, only `forward` and `backward` work (turns are refused). Pressing a direction across the sausage rolls it one tile the OPPOSITE way and carries Stephen with it, so the press means "move relative to the sausage" (as in the original: press opposite to where you want to go). It flips (cooks the other side) and shoves other sausages like a normal push. A sausage never changes level, so it cannot be rolled up the ledge. Refused if the sausage would hit a wall, or the fork would land in a sausage or higher ground.
+- **Walking along it:** pressing along the sausage's own axis moves him one tile. Onto its other half he stays on; past the end he steps up onto free grass level with him (never down to the floor) and `"on"` is removed.
+- Not in this version: stacked sausages, a sausage on his head, ladders while on a sausage.
 
-![Stephen mounts a sausage, rolls it away, then back over two grill rows](ride-3d.gif)
+![Stephen steps down onto a sausage and rolls it back over two grill rows](ride-3d.gif)
 
-Recorded in the real 3D view (Godot 4.7.2, Actions): keys `wwsss` on a small test map. `_test_ride_demo` in `tests/test_rules.gd` replays the same keys.
+Recorded in the real 3D view (Godot 4.7.2, Actions): keys `wss` on a small test map with a ledge. `_test_ride_demo` in `tests/test_rules.gd` replays the same keys.

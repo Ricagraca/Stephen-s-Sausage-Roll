@@ -235,7 +235,7 @@ func _apply(action: String) -> void:
 	var target_yaw: float = yaw + angle_difference(yaw, atan2(-facing.y, facing.x))
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
-	# On a sausage he stands on top of it, a whole sausage diameter higher.
+	# On a sausage his feet are on top of it: he drops from the ledge onto it.
 	var lift := Vector3(0, SAUSAGE_RADIUS * 2.0 if _state.has("on") else 0.0, 0)
 	_tween_to(_stephen, grid_to_world(_state["pos"]) + lift)
 	_sync_sausages(old_sausages)
