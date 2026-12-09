@@ -387,6 +387,12 @@ func _test_ride() -> void:
 	var level_with: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN, "ride": true}
 	level_with["sausages"] = [_sau(2, 1, true)]
 	_check(Rules.try_move(flat, level_with, "forward") == null, "ride: not on the same level")
+	var lower := Grid.from_text("......\n......\n......\n......\n\n000000\n111111\n000000\n000000")
+	var below_it: Dictionary = {"pos": Vector2i(2, 2), "facing": Vector2i.UP, "ride": true}
+	below_it["sausages"] = [_sau(2, 1, true)]
+	_check(Rules.try_move(lower, below_it, "forward") == null, "ride: not from below it")
+	var high := Grid.from_text("......\n......\n......\n......\n\n222222\n000000\n000000\n000000")
+	_check(Rules.try_move(high, st, "forward") == null, "ride: not from two levels above")
 	var on: Variant = Rules.try_move(g, st, "forward")
 	_check(on != null and on["pos"] == Vector2i(2, 1) and on["on"] == 0, "ride: steps down onto it")
 	_check(Rules.try_move(g, on, "turn_left") == null, "ride: no turning on it")
