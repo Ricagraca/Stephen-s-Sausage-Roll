@@ -410,7 +410,7 @@ func _test_ride() -> void:
 func _test_ride_more(g: Grid, on: Dictionary) -> void:
 	var walled := Grid.from_text("......\n......\n..W...\n......\n\n111111\n000010\n000000\n000000")
 	_check(Rules.try_move(walled, on, "backward") == null, "ride: no rolling into a wall")
-	var water := Grid.from_text("......\n......\n.~~...\n......\n\n111111\n000010\n000000\n000000")
+	var water := Grid.from_text("......\n......\n..~~..\n......\n\n111111\n000010\n000000\n000000")
 	var sunk: Variant = Rules.try_move(water, on, "backward")
 	_check(sunk != null and Rules.is_game_over(water, sunk), "ride: rolling into water sinks it")
 	var two: Dictionary = on.duplicate(true)
