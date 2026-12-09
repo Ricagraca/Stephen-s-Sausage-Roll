@@ -1,0 +1,21 @@
+name: tmp fmt
+on:
+  push:
+    branches: [tmp-fmt]
+permissions:
+  contents: write
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "gdtoolkit==4.*"
+      - run: |
+          gdformat tests/test_level_1[7-9].gd tests/test_level_2[0-6].gd
+          gdlint tests/test_level_1[7-9].gd tests/test_level_2[0-6].gd
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "NO-STORY: formatted" && git push || echo nochange
