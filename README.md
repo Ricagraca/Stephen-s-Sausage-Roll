@@ -55,6 +55,9 @@ there and comes off the fork. The fork can never enter a wall.
 |-----|--------|
 | Q / E | Turn left / right |
 | W / S | Walk forward / backward |
+| Right-drag | Rotate and tilt the camera (3D) |
+| Mouse wheel | Zoom in / out (3D) |
+| Middle-click | Reset the camera (3D) |
 
 ## Project layout
 - `scripts/`: pure game rules (`rules.gd`, `grid.gd`). Data in, data out; no nodes, input or rendering,

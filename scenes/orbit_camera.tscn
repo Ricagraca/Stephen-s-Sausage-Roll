@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/orbit_camera.gd" id="1"]
+
+[node name="OrbitCamera" type="Camera3D"]
+fov = 45.0
+script = ExtResource("1")
