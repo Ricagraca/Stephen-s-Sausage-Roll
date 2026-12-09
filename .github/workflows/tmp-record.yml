@@ -21,6 +21,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg
       - name: Check, test, record
         run: |
+          set +e
           mkdir -p out
           bash .github/scripts/check.sh > out/check.txt 2>&1 || echo "CHECK_FAILED" >> out/check.txt
           godot --headless --path . --import > out/import.log 2>&1 || true
