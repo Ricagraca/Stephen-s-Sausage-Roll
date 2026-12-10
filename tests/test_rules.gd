@@ -454,6 +454,15 @@ func _test_ride_hop() -> void:
 	_check(hop != null and hop["pos"] == Vector2i(4, 1) and hop["on"] == 1, "ride: hops to next")
 	var up := Grid.from_text("......\n......\n......\n\n111111\n000011\n000000")
 	_check(Rules.try_move(up, st, "forward") == null, "ride: not onto a higher sausage")
+	# The recorded GIF: drop two levels onto a sausage, roll two together, hop, walk off.
+	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://docs/ride_hop_demo.txt"))
+	var demo: Variant = level.initial_state()
+	demo["facing"] = Vector2i.DOWN  # The level text cannot put the fork (F) on a sausage.
+	var keys: Array[String] = ["forward", "backward", "backward", "turn_left"]
+	keys.append_array(["forward", "forward", "forward", "forward"])
+	for action: String in keys:
+		demo = Rules.try_move(level.grid, demo, action) if demo != null else null
+	_check(demo != null and demo["pos"] == Vector2i(7, 4), "ride: hop demo walks off")
 
 
 ## The recorded demo: step down onto the sausage, roll it over two grill rows, turn, walk off.
