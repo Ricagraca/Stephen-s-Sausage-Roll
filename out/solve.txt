@@ -1,0 +1,660 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g000.txt EXHAUSTED states=117
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g001.txt EXHAUSTED states=240
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g002.txt EXHAUSTED states=150
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g003.txt EXHAUSTED states=186
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g004.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g005.txt EXHAUSTED states=7806
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g006.txt EXHAUSTED states=118
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g007.txt EXHAUSTED states=244
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g008.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g009.txt EXHAUSTED states=7166
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g010.txt EXHAUSTED states=1186
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g011.txt EXHAUSTED states=43401
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g012.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g013.txt EXHAUSTED states=126
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g014.txt EXHAUSTED states=456
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g015.txt EXHAUSTED states=233
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g016.txt LIMIT states=50003
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g017.txt EXHAUSTED states=4248
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g018.txt EXHAUSTED states=147
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g019.txt EXHAUSTED states=80
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g020.txt EXHAUSTED states=278
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g021.txt EXHAUSTED states=1728
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g022.txt EXHAUSTED states=166
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g023.txt EXHAUSTED states=40871
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g024.txt EXHAUSTED states=6480
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g025.txt EXHAUSTED states=6871
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g026.txt EXHAUSTED states=418
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g027.txt EXHAUSTED states=80
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g028.txt EXHAUSTED states=10146
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g029.txt EXHAUSTED states=200
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g030.txt EXHAUSTED states=94
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g031.txt EXHAUSTED states=4949
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g032.txt EXHAUSTED states=6719
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g033.txt EXHAUSTED states=248
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g034.txt EXHAUSTED states=134
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g035.txt EXHAUSTED states=564
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g036.txt EXHAUSTED states=158
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g037.txt EXHAUSTED states=7294
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g038.txt EXHAUSTED states=5770
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g039.txt EXHAUSTED states=6738
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g040.txt EXHAUSTED states=190
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g041.txt EXHAUSTED states=78
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g042.txt EXHAUSTED states=2432
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g043.txt EXHAUSTED states=78
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g044.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g045.txt EXHAUSTED states=238
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g046.txt EXHAUSTED states=19814
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g047.txt EXHAUSTED states=396
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g048.txt EXHAUSTED states=158
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g049.txt EXHAUSTED states=4824
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g050.txt EXHAUSTED states=184
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g051.txt EXHAUSTED states=228
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g052.txt EXHAUSTED states=94
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g053.txt EXHAUSTED states=17966
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g054.txt EXHAUSTED states=94
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g055.txt EXHAUSTED states=78
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g056.txt LIMIT states=50001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g057.txt EXHAUSTED states=6048
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g058.txt EXHAUSTED states=2345
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g059.txt EXHAUSTED states=78
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g060.txt EXHAUSTED states=152
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g061.txt EXHAUSTED states=230
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g062.txt EXHAUSTED states=118
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g063.txt EXHAUSTED states=252
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g064.txt EXHAUSTED states=184
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g065.txt EXHAUSTED states=208
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g066.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g067.txt EXHAUSTED states=6971
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g068.txt EXHAUSTED states=21136
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g069.txt EXHAUSTED states=192
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g070.txt EXHAUSTED states=10640
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g071.txt EXHAUSTED states=136
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g072.txt EXHAUSTED states=224
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g073.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g074.txt EXHAUSTED states=150
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g075.txt EXHAUSTED states=238
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g076.txt EXHAUSTED states=118
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g077.txt EXHAUSTED states=167
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g078.txt EXHAUSTED states=387
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g079.txt EXHAUSTED states=200
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g080.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g081.txt EXHAUSTED states=320
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g082.txt LIMIT states=50001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g083.txt EXHAUSTED states=10021
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g084.txt EXHAUSTED states=96
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g085.txt EXHAUSTED states=7391
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g086.txt EXHAUSTED states=252
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g087.txt EXHAUSTED states=190
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g088.txt EXHAUSTED states=1438
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g089.txt EXHAUSTED states=112
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g090.txt EXHAUSTED states=78
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g091.txt LIMIT states=50001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g092.txt EXHAUSTED states=6810
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g093.txt EXHAUSTED states=135
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOLVED ride=true res://tmp_solve/g094.txt len=41 stack=true rides=11 top=1 keys=ewwwqweseewwewewqssssqwqwwwwwqwwwwwwqwsss
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g095.txt EXHAUSTED states=136
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g096.txt EXHAUSTED states=190
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g097.txt EXHAUSTED states=192
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g098.txt EXHAUSTED states=679
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOLVED ride=true res://tmp_solve/g099.txt len=14 stack=false rides=9 top=1 keys=wqwwewsssqwsss
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g100.txt EXHAUSTED states=4699
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g101.txt EXHAUSTED states=14853
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g102.txt LIMIT states=50002
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g103.txt EXHAUSTED states=296
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g104.txt EXHAUSTED states=190
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g105.txt EXHAUSTED states=3521
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g106.txt EXHAUSTED states=134
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g107.txt EXHAUSTED states=240
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g108.txt EXHAUSTED states=144
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g109.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g110.txt EXHAUSTED states=210
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g111.txt EXHAUSTED states=150
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g112.txt EXHAUSTED states=168
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g113.txt EXHAUSTED states=176
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g114.txt EXHAUSTED states=150
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g115.txt EXHAUSTED states=118
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g116.txt EXHAUSTED states=498
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g117.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g118.txt EXHAUSTED states=208
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g119.txt EXHAUSTED states=679
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g120.txt EXHAUSTED states=132
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g121.txt EXHAUSTED states=10638
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOLVED ride=true res://tmp_solve/g122.txt len=45 stack=true rides=12 top=1 keys=wqwwwwwwqwqqwewwqwsssssqwqwwwwwwqwwwwwwqwssss
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g123.txt EXHAUSTED states=248
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g124.txt EXHAUSTED states=248
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g125.txt EXHAUSTED states=3115
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g126.txt EXHAUSTED states=190
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g127.txt EXHAUSTED states=118
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g128.txt EXHAUSTED states=178
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g129.txt EXHAUSTED states=217
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g130.txt EXHAUSTED states=3151
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g131.txt EXHAUSTED states=77
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g132.txt EXHAUSTED states=4032
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g133.txt EXHAUSTED states=5674
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g134.txt EXHAUSTED states=126
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g135.txt EXHAUSTED states=3428
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g136.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g137.txt EXHAUSTED states=96
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g138.txt EXHAUSTED states=3816
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g139.txt EXHAUSTED states=200
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g140.txt EXHAUSTED states=14653
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g141.txt EXHAUSTED states=150
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g142.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g143.txt EXHAUSTED states=4011
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g144.txt EXHAUSTED states=4886
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g145.txt EXHAUSTED states=4202
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g146.txt EXHAUSTED states=134
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g147.txt EXHAUSTED states=208
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g148.txt EXHAUSTED states=168
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g149.txt LIMIT states=50001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g150.txt EXHAUSTED states=214
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOLVED ride=true res://tmp_solve/g151.txt len=30 stack=true rides=13 top=2 keys=qssqqwqwesssssqwsssssesqqewsss
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g152.txt EXHAUSTED states=925
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g153.txt EXHAUSTED states=118
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g154.txt EXHAUSTED states=168
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g155.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g156.txt EXHAUSTED states=8896
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g157.txt EXHAUSTED states=126
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g158.txt EXHAUSTED states=30560
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g159.txt EXHAUSTED states=126
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g160.txt EXHAUSTED states=190
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g161.txt EXHAUSTED states=136
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g162.txt EXHAUSTED states=8985
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g163.txt EXHAUSTED states=7319
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g164.txt EXHAUSTED states=855
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g165.txt LIMIT states=50002
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g166.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g167.txt EXHAUSTED states=13500
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g168.txt EXHAUSTED states=200
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g169.txt EXHAUSTED states=175
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g170.txt EXHAUSTED states=224
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g171.txt EXHAUSTED states=1029
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g172.txt EXHAUSTED states=136
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g173.txt EXHAUSTED states=120
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g174.txt EXHAUSTED states=240
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g175.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g176.txt EXHAUSTED states=192
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g177.txt EXHAUSTED states=158
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g178.txt EXHAUSTED states=303
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g179.txt EXHAUSTED states=9079
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g180.txt EXHAUSTED states=280
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g181.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g182.txt EXHAUSTED states=80
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g183.txt EXHAUSTED states=185
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g184.txt EXHAUSTED states=4067
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g185.txt EXHAUSTED states=223
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g186.txt EXHAUSTED states=78
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g187.txt EXHAUSTED states=204
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g188.txt EXHAUSTED states=198
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g189.txt EXHAUSTED states=420
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g190.txt EXHAUSTED states=118
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g191.txt EXHAUSTED states=152
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g192.txt LIMIT states=50001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g193.txt EXHAUSTED states=3741
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g194.txt EXHAUSTED states=273
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g195.txt LIMIT states=50001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g196.txt EXHAUSTED states=22166
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g197.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g198.txt EXHAUSTED states=500
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g199.txt EXHAUSTED states=13566
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g200.txt EXHAUSTED states=240
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g201.txt EXHAUSTED states=240
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g202.txt EXHAUSTED states=136
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g203.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g204.txt EXHAUSTED states=192
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g205.txt EXHAUSTED states=8129
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g206.txt LIMIT states=50001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g207.txt EXHAUSTED states=4433
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g208.txt EXHAUSTED states=30512
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g209.txt EXHAUSTED states=295
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g210.txt EXHAUSTED states=150
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g211.txt EXHAUSTED states=152
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g212.txt EXHAUSTED states=240
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g213.txt LIMIT states=50000
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g214.txt EXHAUSTED states=223
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g215.txt EXHAUSTED states=191
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g216.txt EXHAUSTED states=150
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g217.txt EXHAUSTED states=197
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g218.txt LIMIT states=50002
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UNSOLVED ride=true res://tmp_solve/g219.txt EXHAUSTED states=689
