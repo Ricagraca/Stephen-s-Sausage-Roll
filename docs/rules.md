@@ -49,12 +49,22 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - **Turning (US-263):** he can turn on top of the sausage, with the same room rules as on the ground at his real height: the corner the fork sweeps and its new tile must be free of walls, higher ground and sausages at the fork's height. The fork may hang over the sausage he stands on, and over any sausage lying lower than his feet (US-269). This is how he faces along it to walk off.
 - **Rolling:** `forward` and `backward` across the sausage roll it one tile the OPPOSITE way and carry Stephen with it, so the press means "move relative to the sausage" (as in the original: press opposite to where you want to go). It flips (cooks the other side) and shoves other sausages like a normal push, so with two sausages side by side he rolls both together (US-269). A sausage never changes level, so it cannot be rolled up a ledge. Refused if the sausage would hit a wall, or the fork would land in another sausage at its height or in higher ground.
 - **Walking along it:** pressing along the sausage's own axis moves him one tile. Onto its other half he stays on; past the end he steps off onto free grass level with him (never down to the floor the sausage lies on), or onto the next sausage if its top is at or below his feet (US-269). So: roll it, turn to face along it, walk off.
-- Not in this version: stacked sausages, a sausage on his head, ladders while on a sausage.
+- Not in this version: a sausage on his head, ladders while on a sausage.
 
 ![Stephen drops two levels onto a sausage, rolls two together, hops onto a third and walks off](ride-hop-3d.gif)
 
 `docs/ride_hop_demo.txt`, keys `wssqwwww` (US-269), recorded in the real 3D view (Godot 4.7.2, Actions) with the one-level-per-sausage height of US-265 (#266). The last test in `_test_ride_hop` replays the same keys.
 
+
+## Stacked sausages (US-270)
+- A sausage may lie on top of other sausages. It then has `"z"`: how many levels it lies above the ground of its tile (`SausageRules.base` = ground + `z`). Without a stack there is no `"z"`, so other states are unchanged.
+- **Landing on top:** a sausage pushed off a ledge over a sausage lying one level lower stays at its height, on top of it. Pushed off a ledge onto bare ground is still refused: only a sausage lying on others can fall.
+- **Pushing:** a push only shoves sausages at the same height. With a stack, Stephen's fork pushes the bottom one (the one at his height).
+- **Carried along:** when a sausage moves, the ones lying on it slide along with it (their up side stays). If a wall, higher ground or a sausage at their height is in the way, they stay where they are.
+- **Falling:** after every move each sausage rests on the highest thing under either half (one half is enough). A sausage that was lying on others and has nothing left under it falls down to it.
+- A sausage on top never cooks and never sinks: it does not touch the grill or the water.
+- Standing on a stack: he can step onto its top when its top is at or below his feet (US-269), and his fork hits a sausage at its height.
+- Not yet: drawing a stack in the 3D view, and Stephen moving along when the sausage he stands on is carried or falls.
 
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
