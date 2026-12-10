@@ -53,7 +53,7 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 
 ![Stephen drops two levels onto a sausage, rolls two together, hops onto a third and walks off](ride-hop-3d.gif)
 
-`docs/ride_hop_demo.txt`, keys `wssqwwww` (US-269), recorded in the real 3D view (Godot 4.7.2, Actions). The last test in `_test_ride_hop` replays the same keys.
+`docs/ride_hop_demo.txt`, keys `wssqwwww` (US-269), recorded in the real 3D view (Godot 4.7.2, Actions) with the one-level-per-sausage height of US-265 (#266). The last test in `_test_ride_hop` replays the same keys.
 
 
 ## Level file extras (US-124)
