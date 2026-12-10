@@ -463,7 +463,7 @@ static func _mount(grid: Grid, state: Dictionary) -> Variant:
 	var i: int = _top_at(grid, state["sausages"], ahead)
 	if SausageRules.stabbed_index(state["sausages"]) >= 0:
 		return null
-	if not _can_ride(grid, state["sausages"], i, ahead, grid.get_elevation(state["pos"])):
+	if not _can_ride(grid, state["sausages"], i, grid.get_elevation(state["pos"])):
 		return null
 	var next: Dictionary = state.duplicate(true)
 	next["pos"] = ahead
@@ -471,9 +471,9 @@ static func _mount(grid: Grid, state: Dictionary) -> Variant:
 	return next if _stands_clear(grid, next) else null
 
 
-## True if Stephen, feet at height `feet`, may step onto sausage `i` lying on `tile`: it is loose,
+## True if Stephen, feet at height `feet`, may step onto sausage `i`: it is loose,
 ## not sunk, and its top (one level above the floor it lies on) is not above his feet (US-269).
-static func _can_ride(grid: Grid, sausages: Array, i: int, tile: Vector2i, feet: int) -> bool:
+static func _can_ride(grid: Grid, sausages: Array, i: int, feet: int) -> bool:
 	if i < 0 or sausages[i].get("stabbed", false) or is_sunk(grid, sausages[i]):
 		return false
 	return SausageRules.base(grid, sausages[i]) < feet
@@ -582,7 +582,7 @@ static func _step_off(grid: Grid, next: Dictionary, press: Vector2i) -> Variant:
 	var level: int = _feet(grid, next)
 	var other: int = _top_at(grid, next["sausages"], target)
 	if other >= 0:
-		if not _can_ride(grid, next["sausages"], other, target, level):
+		if not _can_ride(grid, next["sausages"], other, level):
 			return null
 		next["on"] = other
 		next["pos"] = target
