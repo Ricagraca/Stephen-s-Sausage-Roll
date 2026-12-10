@@ -59,3 +59,7 @@ Recorded in the real 3D view (Godot 4.7.2, Actions): keys `wwsss` on a small tes
 - `LevelLoader.initial_state()` builds the state the rules start from, with `"partner"` and `"ride"` only when the level has them. One-player levels are unchanged.
 
 `docs/ride_demo.txt` is a small level using `P` and `@ride`; the 3D view reads `@ride` from the level file.
+
+![The demo level played in the 3D view](ride_demo-3d.gif)
+
+Keys `ewss`: turn the fork towards the sausage on the lower ground, step down onto it, roll it over both grill rows. `@ride` comes from the level file. The partner (`P`) is not drawn yet (#125).
