@@ -30,9 +30,8 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 - One US per session. After the PR is open, stop and tell the owner to `/clear`.
 - Ask one short question when blocked; do not guess and build large things on the guess.
 
-## Size limits
-- Max ~5 files and ~100 lines of GDScript per PR. If bigger, propose a split first.
-- PR review guide: max 40 lines. Explain WHAT each file/function does and WHY, in plain words,
+## PR review guide
+- Max 40 lines. Explain WHAT each file/function does and WHY, in plain words,
   and name the Godot concept used (signal, autoload, tween, ...). Link to the Godot docs page.
 
 ## Architecture rules
