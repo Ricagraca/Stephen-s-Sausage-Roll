@@ -43,6 +43,7 @@ func _init() -> void:
 	_test_sunk_untouchable()
 	_test_stack()
 	_test_stack_more()
+	_test_stack_demo()
 	quit(1 if _failed else 0)
 
 
@@ -656,6 +657,18 @@ func _test_stack_more() -> void:
 	ride["sausages"] = [_sau(2, 1, true), upper]
 	var on: Variant = Rules.try_move(high, ride, "forward")
 	_check(on != null and on["on"] == 1, "stack: steps onto the top of a stack")
+
+
+## The recorded GIF: push a sausage off the ledge onto another, climb down, push the stack.
+func _test_stack_demo() -> void:
+	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://docs/stack_demo.txt"))
+	var st: Variant = level.initial_state()
+	for key: String in "wewwqwwqww":
+		var action: String = {"w": "forward", "e": "turn_right", "q": "turn_left"}[key]
+		st = Rules.try_move(level.grid, st, action) if st != null else null
+	_check(st != null and st["sausages"][1]["pos"] == Vector2i(5, 4), "stack: demo pushes T")
+	_check(st["sausages"][0]["pos"] == Vector2i(5, 4), "stack: demo carries the top one")
+	_check(st["sausages"][0].get("z", 0) == 1, "stack: demo top stays on top")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
