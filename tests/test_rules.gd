@@ -395,7 +395,9 @@ func _test_ride() -> void:
 	_check(Rules.try_move(high, st, "forward") == null, "ride: not from two levels above")
 	var on: Variant = Rules.try_move(g, st, "forward")
 	_check(on != null and on["pos"] == Vector2i(2, 1) and on["on"] == 0, "ride: steps down onto it")
-	_check(Rules.try_move(g, on, "turn_left") == null, "ride: no turning on it")
+	var turned: Variant = Rules.try_move(g, on, "turn_left")
+	_check(turned != null and turned["facing"] == Vector2i.RIGHT and turned["on"] == 0, "ride: turns on it")
+	_check(Rules.try_move(g, turned, "turn_right")["facing"] == Vector2i.DOWN, "ride: and back")
 	_check(Rules.try_move(g, on, "forward") == null, "ride: cannot roll it up the ledge")
 	var back: Variant = Rules.try_move(g, on, "backward")
 	_check(back["sausages"][0]["pos"] == Vector2i(2, 2), "ride: backward rolls it away")
@@ -416,6 +418,11 @@ func _test_ride() -> void:
 func _test_ride_more(g: Grid, on: Dictionary) -> void:
 	var walled := Grid.from_text("......\n......\n..W...\n......\n\n111111\n000010\n000000\n000000")
 	_check(Rules.try_move(walled, on, "backward") == null, "ride: no rolling into a wall")
+	var corner := Grid.from_text("......\n......\n...W..\n......\n\n111111\n000010\n000000\n000000")
+	_check(Rules.try_move(corner, on, "turn_left") == null, "ride: no turning into a wall")
+	var other: Dictionary = on.duplicate(true)
+	other["sausages"] = [_sau(2, 1, true), _sau(3, 2, false)]
+	_check(Rules.try_move(g, other, "turn_left") == null, "ride: no turning into a sausage")
 	var water := Grid.from_text("......\n......\n..~~..\n......\n\n111111\n000010\n000000\n000000")
 	var sunk: Variant = Rules.try_move(water, on, "backward")
 	_check(sunk != null and Rules.is_game_over(water, sunk), "ride: rolling into water sinks it")
