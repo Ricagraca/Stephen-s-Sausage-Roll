@@ -70,6 +70,8 @@ func _ready() -> void:
 	for sausage: Dictionary in level.sausages:
 		_spawn_sausage(sausage["pos"], sausage["horizontal"])
 	SausageRules.cook_initial(grid, _state["sausages"])
+	if level.ride:
+		_state["ride"] = true
 
 
 ## Centre of the top face of a grid cell in world space.
