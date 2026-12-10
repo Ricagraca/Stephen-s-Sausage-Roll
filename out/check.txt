@@ -1,0 +1,3 @@
+would reformat ./tests/test_level_27.gd
+1 file would be reformatted, 48 files would be left unchanged.
+CHECK_FAILED
