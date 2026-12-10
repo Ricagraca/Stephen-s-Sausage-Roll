@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 24 FPS...
+RECORD pos=(3, 7)
+--------------------------------------------------------------------------------
+Done recording movie at path: /tmp/frames/f.png
+494 frames at 24 FPS (movie length: 00:00:20:14), recorded in 00:00:43 (46% of real-time speed).
+CPU render time: 12.88 seconds (average: 26.07 ms/frame)
+GPU render time: 16.73 seconds (average: 33.87 ms/frame)
+Encoding time: 20.68 seconds (average: 41.87 ms/frame)
+--------------------------------------------------------------------------------

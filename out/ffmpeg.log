@@ -1,0 +1,27 @@
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+  built with gcc 15 (Ubuntu 15.2.0-13ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu2 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-pocketsphinx --disable-libcaca --disable-libmfx --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libdvdnav --enable-libdvdread --enable-libjack --enable-libjxl --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-librsvg --enable-shared
+  libavutil      60.  8.100 / 60.  8.100
+  libavcodec     62. 11.100 / 62. 11.100
+  libavformat    62.  3.100 / 62.  3.100
+  libavdevice    62.  1.100 / 62.  1.100
+  libavfilter    11.  4.100 / 11.  4.100
+  libswscale      9.  1.100 /  9.  1.100
+  libswresample   6.  1.100 /  6.  1.100
+Input #0, image2, from '/tmp/frames/f%08d.png':
+  Duration: 00:00:20.58, start: 0.000000, bitrate: N/A
+  Stream #0:0: Video: png, rgba(pc, gbr/bt709/iec61966-2-1), 1280x720, 24 fps, 24 tbr, 24 tbn
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> gif (native))
+[Parsed_palettegen_3 @ 0x7fe77800ff40] 255(+1) colors generated out of 28761 colors; ratio=0.008866
+[Parsed_palettegen_3 @ 0x7fe77800ff40] Duped color: FF494949
+[Parsed_palettegen_3 @ 0x7fe77800ff40] Duped color: FF656570
+[Parsed_palettegen_3 @ 0x7fe77800ff40] Duped color: FF702421
+Output #0, gif, to 'out/level-27-3d.gif':
+  Metadata:
+    encoder         : Lavf62.3.100
+  Stream #0:0: Video: gif, pal8(pc, gbr/bt709/iec61966-2-1, progressive), 640x360, q=2-31, 200 kb/s, 12 fps, 100 tbn
+    Metadata:
+      encoder         : Lavc62.11.100 gif
+frame=   65 fps= 22 q=-0.0 size=      31KiB time=00:00:05.41 bitrate=  46.8kbits/s speed= 1.8x elapsed=0:00:03.00    frame=  165 fps= 47 q=-0.0 size=      99KiB time=00:00:13.75 bitrate=  58.9kbits/s speed=3.93x elapsed=0:00:03.50    [out#0/gif @ 0x569149721d80] video:133KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.014719%
+frame=  247 fps= 63 q=-0.0 Lsize=     133KiB time=00:00:20.58 bitrate=  52.8kbits/s speed=5.22x elapsed=0:00:03.93    
