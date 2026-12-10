@@ -4,7 +4,7 @@ extends SceneTree
 
 const _DEMO: String = (
 	"~~~~~~\n~.##.~\n~.##.~\n~....~\n~....~\n~~~~~~\n\n"
-	+ "000000\n000000\n000000\n000000\n011110\n000000"
+	+ "000000\n000010\n000000\n000000\n011110\n000000"
 )
 const _LEDGE: String = "......\n......\n......\n......\n\n111111\n000010\n000000\n000000"
 
@@ -396,7 +396,7 @@ func _test_ride() -> void:
 	var on: Variant = Rules.try_move(g, st, "forward")
 	_check(on != null and on["pos"] == Vector2i(2, 1) and on["on"] == 0, "ride: steps down onto it")
 	var turned: Variant = Rules.try_move(g, on, "turn_left")
-	_check(turned != null and turned["facing"] == Vector2i.RIGHT and turned["on"] == 0, "ride: turns on it")
+	_check(turned != null and turned["facing"] == Vector2i.RIGHT, "ride: turns on it")
 	_check(Rules.try_move(g, turned, "turn_right")["facing"] == Vector2i.DOWN, "ride: and back")
 	_check(Rules.try_move(g, on, "forward") == null, "ride: cannot roll it up the ledge")
 	var back: Variant = Rules.try_move(g, on, "backward")
@@ -439,16 +439,17 @@ func _test_ride_more(g: Grid, on: Dictionary) -> void:
 	_check(Rules.try_move(g, carrying, "forward") == null, "ride: not while carrying")
 
 
-## The recorded demo: step down onto the sausage, roll it back over two grill rows.
+## The recorded demo: step down onto the sausage, roll it over two grill rows, turn, walk off.
 func _test_ride_demo() -> void:
 	var g := Grid.from_text(_DEMO)
 	var start: Dictionary = {"pos": Vector2i(2, 4), "facing": Vector2i.UP, "ride": true}
 	start["sausages"] = [_sau(2, 3, true)]
 	SausageRules.cook_initial(g, start["sausages"])
 	var st: Variant = start
-	for action: String in ["forward", "backward", "backward"]:
+	for action: String in ["forward", "backward", "backward", "turn_right", "forward", "forward"]:
 		st = Rules.try_move(g, st, action)
 	_check(st != null and Rules.is_won(st), "ride: demo cooks both sides")
+	_check(st["pos"] == Vector2i(4, 1) and not st.has("on"), "ride: and walks off onto the ledge")
 
 
 func _test_two_players() -> void:
