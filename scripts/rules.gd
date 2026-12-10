@@ -1,5 +1,8 @@
 class_name Rules
 extends RefCounted
+
+## Temporary prototype switch for #271: 0 = option A, 1 = option B.
+static var ladder_rise: int = 0
 ## Pure game rules: data in, data out. No nodes, input or rendering.
 
 ## Moves for the partner (the player without a fork), one step along a direction.
@@ -525,7 +528,16 @@ static func _fork_hits(grid: Grid, sausages: Array, tile: Vector2i, level: int, 
 ## One step while standing on a sausage: turn, roll it (across), or walk on it / off it (along).
 static func _ride(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if action == "turn_left" or action == "turn_right":
-		return _turn_on(grid, state, -1 if action == "turn_left" else 1)
+		var dir: int = -1 if action == "turn_left" else 1
+		var side: Vector2i = state["pos"] + turn(state["facing"], dir)
+		var rise: int = _feet(grid, state) + ladder_rise
+		if grid.get_ladder(state["pos"]) == side - state["pos"]:
+			if grid.get_elevation(side) == rise:
+				var off: Dictionary = state.duplicate(true)
+				off.erase("on")
+				off["pos"] = side
+				return off if _stands_clear(grid, off) else null
+		return _turn_on(grid, state, dir)
 	if action != "forward" and action != "backward":
 		return null
 	var press: Vector2i = state["facing"] * (1 if action == "forward" else -1)
