@@ -14,7 +14,7 @@ Closes #
 <!-- Steps to run the game or tests and what you should see -->
 
 ## Checklist
-- [ ] One US only, small PR (about 5 files / 100 lines of GDScript)
+- [ ] One US only
 - [ ] `bash .github/scripts/check.sh` passes
 - [ ] Game rules stay in pure scripts (no Nodes in `rules.gd` / `grid.gd`)
 - [ ] I (the owner) understood the code before merging
