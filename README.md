@@ -95,8 +95,9 @@ on the corner the fork swings across.
 ### Ladders and height
 <table>
 <tr>
-<td align="center"><img src="docs/ladder-3d.gif" width="380" alt="Stephen climbs a ladder in 3D"><br>Climbing</td>
-<td align="center"><img src="docs/ladder-carry-3d.gif" width="380" alt="Stephen carries a sausage upstairs"><br>Carrying a sausage upstairs</td>
+<td align="center"><img src="docs/ladder-3d.gif" width="260" alt="Stephen climbs a ladder in 3D"><br>Climbing</td>
+<td align="center"><img src="docs/ladder-carry-3d.gif" width="260" alt="Stephen carries a sausage upstairs"><br>Carrying a sausage upstairs</td>
+<td align="center"><img src="docs/ladders-climb-3d.gif" width="260" alt="Ladder walkthrough with captions"><br>Walkthrough: blocked, back up, down, sideways, carry</td>
 </tr>
 </table>
 
@@ -108,21 +109,31 @@ Try it with `level_03_ladder` and `level_04_carry`.
 ### Standing on a sausage (`@ride`)
 <table>
 <tr>
-<td align="center"><img src="docs/ride-3d.gif" width="380" alt="Stephen mounts a sausage and rolls it over two grill rows"><br>Rules demo (keys <code>wwsss</code>)</td>
-<td align="center"><img src="docs/ride_demo-3d.gif" width="380" alt="The ride demo level played in 3D"><br>From a level file (keys <code>ewss</code>)</td>
+<td align="center"><img src="docs/ride-3d.gif" width="260" alt="Stephen mounts a sausage and rolls it over two grill rows"><br>Rules demo (keys <code>wwsss</code>)</td>
+<td align="center"><img src="docs/ride_demo-3d.gif" width="260" alt="The ride demo level played in 3D"><br>From a level file (keys <code>ewss</code>)</td>
+<td align="center"><img src="docs/ride-ledge-3d.gif" width="260" alt="Step down from a ledge, roll over the grills, turn and walk off"><br>From a ledge, roll, turn, walk off (keys <code>ewsseww</code>)</td>
 </tr>
 </table>
 
-Off by default; a level switches it on with an `@ride` line at the top. A forward step onto a loose
-sausage at his height puts Stephen on it (from the side: the fork may not land on a sausage).
-While on it only W/S work: pressing across the sausage rolls it one tile the opposite way and
-carries him along; pressing along it walks him to the other half or steps him off the end.
-The right GIF is [`docs/ride_demo.txt`](docs/ride_demo.txt), which also uses a partner start `P`.
+Off by default; a level switches it on with an `@ride` line at the top. Stephen gets on by stepping
+forward from a ledge down onto a sausage lying one level below (never at his own level). On it,
+W/S across the sausage roll it one tile the opposite way and carry him along; it flips and cooks
+like a pushed sausage but never rolls up a ledge. He can turn on top of it, then walk along it to
+the other half or step off the end onto ground level with him. The newest GIF plays
+[`docs/ride_demo.txt`](docs/ride_demo.txt), which also has a partner start `P` (blue).
+
+The ledge mount and turning on top come from #264 (not merged yet); the first two GIFs show the
+earlier version.
 
 ### Two players
 A level may place a second Stephen with `P`. He has no fork and only walks one tile on free grass at
 the same height; he never pushes or stabs. To the fork owner he is a wall: a sausage pushed into him
-is held and stabbed instead of rolling. The partner is not drawn yet (#125), so there is no GIF.
+is held and stabbed instead of rolling.
+
+![The partner holds a sausage so the fork can stab it](docs/two-players-3d.gif)
+
+The game view does not draw the partner yet (#125): in this GIF he is drawn by the recording
+script, and every move goes through `Rules.try_move_player`.
 
 ## Levels
 
