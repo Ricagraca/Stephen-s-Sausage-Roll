@@ -64,7 +64,12 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - **Falling:** after every move each sausage rests on the highest thing under either half (one half is enough). A sausage that was lying on others and has nothing left under it falls down to it.
 - A sausage on top never cooks and never sinks: it does not touch the grill or the water.
 - Standing on a stack: he can step onto its top when its top is at or below his feet (US-269), and his fork hits a sausage at its height.
-- Not yet: drawing a stack in the 3D view, and Stephen moving along when the sausage he stands on is carried or falls.
+- The 3D view draws a sausage with `"z"` that many levels up.
+- Not yet: Stephen moving along when the sausage he stands on is carried or falls.
+
+![A sausage is pushed off the ledge onto another; Stephen climbs down and pushes the stack](stack-3d.gif)
+
+`docs/stack_demo.txt`, keys `wewwqwwqww`, recorded in the real 3D view (Godot 4.7.2, Actions) with the one-level-per-sausage height of US-265 (#266). `_test_stack_demo` in `tests/test_rules.gd` replays the same keys.
 
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
