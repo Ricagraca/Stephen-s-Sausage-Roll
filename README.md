@@ -31,10 +31,17 @@ The precise rules are in [`docs/rules.md`](docs/rules.md).
 ## Mechanics
 
 ### Pushing, rolling and cooking
-![Test scenarios demo](docs/tests-demo.gif)
+<table>
+<tr>
+<td align="center"><img src="docs/tests-demo.gif" width="380" alt="Push, roll, chain and fall rules in 2D"><br>2D (also as <a href="docs/tests-demo.mp4">mp4</a>)</td>
+<td align="center"><img src="docs/push-roll-3d.gif" width="380" alt="Push, roll, chain and fall rules in 3D"><br>3D</td>
+</tr>
+</table>
 
-7 short clips (also as [mp4](docs/tests-demo.mp4)) of the push, roll, chain and fall rules that
-`tests/` checks, replayed on the real level view.
+Short clips of the push, roll, chain and fall rules that `tests/` checks, replayed on the real
+level views.
+
+![Cooking on grills: both sides cooked wins, a side cooked twice burns](docs/cooking-3d.gif)
 
 - The fork, not Stephen, pushes. A sausage pushed along its length slides; pushed sideways it rolls
   and flips over, so the other side touches the ground.
@@ -71,7 +78,12 @@ land, and only then does it count as a turn (it can be undone, won or lost). A s
 comes back with him unchanged. If the step is blocked for another reason he only screams.
 
 ### Stabbing and carrying (wall test level)
-![Stab against a wall](docs/stab-wall.gif)
+<table>
+<tr>
+<td align="center"><img src="docs/stab-wall.gif" width="380" alt="Stab against a wall in 2D"><br>2D</td>
+<td align="center"><img src="docs/stab-wall-3d.gif" width="380" alt="Stab against a wall in 3D"><br>3D</td>
+</tr>
+</table>
 
 Play it with `level_02_wall` in the level picker. Pushing a sausage against a wall makes the fork
 stab it. While stabbed, the sausage is stuck to the fork: Stephen can walk forward and back, and
