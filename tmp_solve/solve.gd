@@ -10,7 +10,6 @@ func _init() -> void:
 	var limit: int = int(args[0])
 	for i: int in range(1, args.size()):
 		_solve(args[i], limit, true)
-		_solve(args[i], limit, false)
 	quit(0)
 
 
@@ -39,8 +38,26 @@ func _solve(path: String, limit: int, ride: bool) -> void:
 			seen[k] = true
 			var keys: String = item[1] + KEY[a]
 			if Rules.is_won(n):
-				print("SOLVED ride=%s %s len=%d keys=%s" % [ride, path, keys.length(), keys])
+				print("SOLVED ride=%s %s len=%d %s keys=%s" % [ride, path, keys.length(), _flags(level, start, keys), keys])
 				return
 			queue.append([n, keys])
 	var why: String = "LIMIT" if seen.size() >= limit else "EXHAUSTED"
 	print("UNSOLVED ride=%s %s %s states=%d" % [ride, path, why, seen.size()])
+
+
+## Replays the keys and names the mechanics the solution used.
+func _flags(level: LevelLoader, start: Dictionary, keys: String) -> String:
+	var rev: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
+	var st: Dictionary = start
+	var stack: bool = false
+	var rides: int = 0
+	var top: int = 0
+	for k: String in keys:
+		st = Rules.try_move(level.grid, st, rev[k])
+		if st.has("on"):
+			rides += 1
+		for s: Dictionary in st["sausages"]:
+			stack = stack or s.has("z")
+		if not st.has("on"):
+			top = maxi(top, level.grid.get_elevation(st["pos"]))
+	return "stack=%s rides=%d top=%d" % [stack, rides, top]
