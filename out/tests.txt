@@ -1,0 +1,39 @@
+tests/test_grid.gd exit=0
+ERROR: Grid.from_text: row 1 has a different width
+ERROR: Grid.from_text: elevation map must have 2 rows
+tests/test_level_02.gd exit=0
+tests/test_level_03.gd exit=0
+tests/test_level_04.gd exit=0
+tests/test_level_05.gd exit=0
+tests/test_level_06.gd exit=0
+tests/test_level_07.gd exit=0
+tests/test_level_08.gd exit=0
+tests/test_level_09.gd exit=0
+tests/test_level_10.gd exit=0
+tests/test_level_11.gd exit=0
+tests/test_level_12.gd exit=0
+tests/test_level_13.gd exit=0
+tests/test_level_14.gd exit=0
+tests/test_level_15.gd exit=0
+tests/test_level_16.gd exit=0
+tests/test_level_17.gd exit=0
+tests/test_level_18.gd exit=0
+tests/test_level_19.gd exit=0
+tests/test_level_20.gd exit=0
+tests/test_level_21.gd exit=0
+tests/test_level_22.gd exit=0
+tests/test_level_23.gd exit=0
+tests/test_level_24.gd exit=0
+tests/test_level_25.gd exit=0
+tests/test_level_26.gd exit=0
+tests/test_level_loader.gd exit=0
+ERROR: LevelLoader: bad grid or more than one P
+ERROR: LevelLoader: unknown directive '@fly'
+ERROR: LevelLoader: F must be right next to S
+ERROR: Grid.from_text: row 1 has a different width
+ERROR: LevelLoader: bad grid or more than one P
+tests/test_main_level_path.gd exit=0
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+tests/test_rules.gd exit=0
+tests/test_sausage_view.gd exit=0
+tests/test_stephen_rest.gd exit=0
