@@ -41,6 +41,8 @@ func _init() -> void:
 	_test_undo_keeps_old_state()
 	_test_sausage_below()
 	_test_sunk_untouchable()
+	_test_stack()
+	_test_stack_more()
 	quit(1 if _failed else 0)
 
 
@@ -600,6 +602,60 @@ func _test_sunk_untouchable() -> void:
 	var next: Variant = Rules.try_move(g, st, "forward")
 	_check(next != null and next["pos"] == Vector2i(4, 0), "sunk: Stephen still steps")
 	_check(next != null and next["sausages"] == [sau], "sunk: the fork does not touch it")
+
+
+## US-270: a sausage pushed off a ledge lands on a lower sausage; a stack moves together.
+func _test_stack() -> void:
+	var ledge := Grid.from_text("......\n......\n\n111000\n111000")
+	var st: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT}
+	st["sausages"] = [_sau(2, 0, false), _sau(3, 0, false)]
+	var landed: Variant = Rules.try_move(ledge, st, "forward")
+	_check(landed != null and landed["sausages"][0]["pos"] == Vector2i(3, 0), "stack: lands on top")
+	_check(landed["sausages"][0].get("z", 0) == 1, "stack: one level above its ground")
+	_check(landed["sausages"][1]["pos"] == Vector2i(3, 0), "stack: the one below stays")
+	var bare: Dictionary = st.duplicate(true)
+	bare["sausages"] = [_sau(2, 0, false)]
+	_check(Rules.try_move(ledge, bare, "forward") == null, "stack: never drops onto bare ground")
+	var flat := Grid.from_text("......\n......\n......")
+	var pile: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT}
+	var top: Dictionary = _sau(2, 0, false)
+	top["z"] = 1
+	pile["sausages"] = [_sau(2, 0, false), top]
+	var moved: Variant = Rules.try_move(flat, pile, "forward")
+	_check(moved != null and moved["sausages"][0]["pos"] == Vector2i(3, 0), "stack: bottom pushed")
+	_check(moved["sausages"][1]["pos"] == Vector2i(3, 0), "stack: the top goes along")
+	_check(moved["sausages"][1].get("z", 0) == 1, "stack: and stays on top")
+
+
+## US-270: higher ground keeps the top one in place; with nothing under it, it falls.
+func _test_stack_more() -> void:
+	var g := Grid.from_text("......\n......\n......\n\n000020\n000000\n000000")
+	var st: Dictionary = {"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT}
+	var top: Dictionary = _sau(2, 0, true)
+	top["z"] = 1
+	st["sausages"] = [_sau(2, 0, false), top]
+	var kept: Variant = Rules.try_move(g, st, "forward")
+	_check(kept != null and kept["sausages"][0]["pos"] == Vector2i(3, 0), "stack: bottom rolls")
+	_check(kept["sausages"][1]["pos"] == Vector2i(2, 0), "stack: top held by the pillar")
+	_check(kept["sausages"][1].get("z", 0) == 1, "stack: still on the bottom one")
+	var rows := "......\n......\n......\n......\n......\n\n"
+	var fall := Grid.from_text(rows + "000000\n000000\n000000\n000200\n000000")
+	var drop: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN}
+	var over: Dictionary = _sau(2, 2, true)
+	over["z"] = 1
+	drop["sausages"] = [_sau(2, 2, false), over]
+	var fell: Variant = Rules.try_move(fall, drop, "forward")
+	var out: bool = fell != null and fell["sausages"][0]["pos"] == Vector2i(2, 3)
+	_check(out, "stack: bottom slides out")
+	_check(fell["sausages"][1]["pos"] == Vector2i(2, 2), "stack: top held by the pillar")
+	_check(not fell["sausages"][1].has("z"), "stack: and falls to the ground")
+	var high := Grid.from_text("......\n......\n......\n\n222222\n000000\n000000")
+	var ride: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN, "ride": true}
+	var upper: Dictionary = _sau(2, 1, true)
+	upper["z"] = 1
+	ride["sausages"] = [_sau(2, 1, true), upper]
+	var on: Variant = Rules.try_move(high, ride, "forward")
+	_check(on != null and on["on"] == 1, "stack: steps onto the top of a stack")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
