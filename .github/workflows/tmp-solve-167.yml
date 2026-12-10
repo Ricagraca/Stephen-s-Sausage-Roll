@@ -1,0 +1,26 @@
+name: tmp solve 167
+on:
+  push:
+    branches: [tmp-solve-167]
+permissions:
+  contents: write
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.7.2"
+          use-dotnet: false
+      - name: Solve and push the result
+        run: |
+          mkdir -p out
+          godot --headless --path . --import > out/import.log 2>&1 || true
+          for f in tmp_solve/*.txt; do
+            timeout 600 godot --headless --path . -s tmp_solve/solve.gd -- 300000 "res://$f" >> out/solve.txt 2>&1 || echo "TIMEOUT $f" >> out/solve.txt
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out && git commit -m "NO-STORY: solver output" && git push
