@@ -1,0 +1,32 @@
+name: tmp verify 270
+on:
+  push:
+    branches: [tmp-verify-270]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.7.2"
+          use-dotnet: false
+      - name: Run every test and push the result
+        run: |
+          mkdir -p out
+          godot --headless --path . --import > out/import.log 2>&1 || true
+          godot --headless --path . --quit > out/parse.log 2>&1 || true
+          for f in tests/test_*.gd; do
+            scene="${f%.gd}.tscn"
+            if [ -f "$scene" ]; then args="res://$scene"; else args="-s $f"; fi
+            timeout 90 godot --headless --path . $args > /tmp/t.log 2>&1
+            code=$?
+            echo "$f exit=$code" >> out/tests.txt
+            grep -E "FAIL|SCRIPT ERROR|Parse Error|ERROR" /tmp/t.log | head -20 >> out/tests.txt || true
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out && git commit -m "NO-STORY: verify output" && git push
