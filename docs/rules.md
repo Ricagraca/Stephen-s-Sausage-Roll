@@ -52,3 +52,14 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 ![Stephen mounts a sausage, rolls it away, then back over two grill rows](ride-3d.gif)
 
 Recorded in the real 3D view (Godot 4.7.2, Actions): keys `wwsss` on a small test map. `_test_ride_demo` in `tests/test_rules.gd` replays the same keys.
+
+## Level file extras (US-124)
+- `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
+- A line at the very top starting with `@` switches a rule on. Only `@ride` exists (see "Standing on a sausage").
+- `LevelLoader.initial_state()` builds the state the rules start from, with `"partner"` and `"ride"` only when the level has them. One-player levels are unchanged.
+
+`docs/ride_demo.txt` is a small level using `P` and `@ride`; the 3D view reads `@ride` from the level file.
+
+![The demo level played in the 3D view](ride_demo-3d.gif)
+
+Keys `ewss`: turn the fork towards the sausage on the lower ground, step down onto it, roll it over both grill rows. `@ride` comes from the level file. The partner (`P`) is not drawn yet (#125).
