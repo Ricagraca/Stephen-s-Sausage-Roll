@@ -7,7 +7,7 @@ extends Node3D
 const TILE_SIZE: float = 1.0
 const GROUND_HEIGHT: float = 0.5
 ## Extra world height per elevation level (Grid.get_elevation).
-const ELEVATION_STEP: float = 1.5
+const ELEVATION_STEP: float = 0.6
 
 const TILE_COLORS: Dictionary = {
 	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
