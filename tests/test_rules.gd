@@ -392,7 +392,8 @@ func _test_ride() -> void:
 	below_it["sausages"] = [_sau(2, 1, true)]
 	_check(Rules.try_move(lower, below_it, "forward") == null, "ride: not from below it")
 	var high := Grid.from_text("......\n......\n......\n......\n\n222222\n000000\n000000\n000000")
-	_check(Rules.try_move(high, st, "forward") == null, "ride: not from two levels above")
+	var drop: Variant = Rules.try_move(high, st, "forward")
+	_check(drop != null and drop["on"] == 0, "ride: drops onto it from two levels above")
 	var on: Variant = Rules.try_move(g, st, "forward")
 	_check(on != null and on["pos"] == Vector2i(2, 1) and on["on"] == 0, "ride: steps down onto it")
 	var turned: Variant = Rules.try_move(g, on, "turn_left")
@@ -422,13 +423,18 @@ func _test_ride_more(g: Grid, on: Dictionary) -> void:
 	_check(Rules.try_move(corner, on, "turn_left") == null, "ride: no turning into a wall")
 	var other: Dictionary = on.duplicate(true)
 	other["sausages"] = [_sau(2, 1, true), _sau(3, 2, false)]
-	_check(Rules.try_move(g, other, "turn_left") == null, "ride: no turning into a sausage")
+	_check(Rules.try_move(g, other, "turn_left") != null, "ride: fork turns over a lower sausage")
+	var raised := Grid.from_text("......\n......\n......\n......\n\n111111\n000010\n000100\n000100")
+	_check(Rules.try_move(raised, other, "turn_left") == null, "ride: no turning into a sausage")
 	var water := Grid.from_text("......\n......\n..~~..\n......\n\n111111\n000010\n000000\n000000")
 	var sunk: Variant = Rules.try_move(water, on, "backward")
 	_check(sunk != null and Rules.is_game_over(water, sunk), "ride: rolling into water sinks it")
 	var two: Dictionary = on.duplicate(true)
 	two["sausages"] = [_sau(2, 1, true), _sau(2, 2, true)]
-	_check(Rules.try_move(g, two, "backward") == null, "ride: fork cannot land on a sausage")
+	var both: Variant = Rules.try_move(g, two, "backward")
+	_check(both != null and both["sausages"][1]["pos"] == Vector2i(2, 3), "ride: rolls both")
+	_check(both["pos"] == Vector2i(2, 2) and both["on"] == 0, "ride: and stays on his own")
+	_test_ride_hop()
 	_check(Rules.grill_touch(g, on, "forward") == null, "ride: no grill touch on it")
 	var mixed: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN, "ride": true}
 	mixed["sausages"] = [_sau(0, 3, true), _sau(2, 1, true)]
@@ -437,6 +443,17 @@ func _test_ride_more(g: Grid, on: Dictionary) -> void:
 	var carrying: Dictionary = mixed.duplicate(true)
 	carrying["sausages"][1]["stabbed"] = true
 	_check(Rules.try_move(g, carrying, "forward") == null, "ride: not while carrying")
+
+
+## US-269: walking off the end of one sausage onto the next one, at the same floor or lower.
+func _test_ride_hop() -> void:
+	var g := Grid.from_text("......\n......\n......\n\n111111\n000000\n000000")
+	var st: Dictionary = {"pos": Vector2i(3, 1), "facing": Vector2i.RIGHT, "ride": true, "on": 0}
+	st["sausages"] = [_sau(2, 1, true), _sau(4, 1, true)]
+	var hop: Variant = Rules.try_move(g, st, "forward")
+	_check(hop != null and hop["pos"] == Vector2i(4, 1) and hop["on"] == 1, "ride: hops to next")
+	var up := Grid.from_text("......\n......\n......\n\n111111\n000011\n000000")
+	_check(Rules.try_move(up, st, "forward") == null, "ride: not onto a higher sausage")
 
 
 ## The recorded demo: step down onto the sausage, roll it over two grill rows, turn, walk off.

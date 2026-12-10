@@ -354,16 +354,14 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	return next
 
 
-## Forward step down onto a loose sausage lying one level below him (docs/rules.md, "Standing on
-## a sausage"). Its top is level with his own ground, so he stays at his height. Sets "on".
+## Forward step down onto a loose sausage whose top is at or below his feet (docs/rules.md,
+## "Standing on a sausage"). He drops onto it if it is lower. Sets "on".
 static func _mount(grid: Grid, state: Dictionary) -> Variant:
 	var ahead: Vector2i = step(state["pos"], state["facing"], 1)
 	var i: int = SausageRules.sausage_at(state["sausages"], ahead)
-	if i < 0 or SausageRules.stabbed_index(state["sausages"]) >= 0:
+	if SausageRules.stabbed_index(state["sausages"]) >= 0:
 		return null
-	if grid.get_elevation(ahead) != grid.get_elevation(state["pos"]) - 1:
-		return null
-	if is_sunk(grid, state["sausages"][i]):
+	if not _can_ride(grid, state["sausages"], i, ahead, grid.get_elevation(state["pos"])):
 		return null
 	var next: Dictionary = state.duplicate(true)
 	next["pos"] = ahead
@@ -371,14 +369,28 @@ static func _mount(grid: Grid, state: Dictionary) -> Variant:
 	return next if _stands_clear(grid, next) else null
 
 
+## True if Stephen, feet at height `feet`, may step onto sausage `i` lying on `tile`: it is loose,
+## not sunk, and its top (one level above the floor it lies on) is not above his feet (US-269).
+static func _can_ride(grid: Grid, sausages: Array, i: int, tile: Vector2i, feet: int) -> bool:
+	if i < 0 or sausages[i].get("stabbed", false) or is_sunk(grid, sausages[i]):
+		return false
+	return grid.get_elevation(tile) < feet
+
+
 ## True if the fork of `state` has room: not in solid ground at Stephen's real height (one level
-## above his tile while he is on a sausage) and not inside another sausage.
+## above his tile while he is on a sausage) and not inside another sausage at that height.
 static func _stands_clear(grid: Grid, state: Dictionary) -> bool:
 	var level: int = grid.get_elevation(state["pos"]) + (1 if state.has("on") else 0)
 	var fork: Vector2i = fork_tile(state["pos"], state["facing"])
-	var hit: int = SausageRules.sausage_at(state["sausages"], fork)
-	var in_other: bool = hit >= 0 and hit != state.get("on", -1)
+	var in_other: bool = _fork_hits(grid, state["sausages"], fork, level, state.get("on", -1))
 	return not _blocks_fork(grid, level, fork) and not in_other
+
+
+## True if a fork held at height `level` hits a sausage on `tile` (other than `on`, the one he
+## stands on). A sausage lying lower is under the fork, like one below his feet (US-269).
+static func _fork_hits(grid: Grid, sausages: Array, tile: Vector2i, level: int, on: int) -> bool:
+	var hit: int = SausageRules.sausage_at(sausages, tile)
+	return hit >= 0 and hit != on and grid.get_elevation(tile) >= level
 
 
 ## One step while standing on a sausage: turn, roll it (across), or walk on it / off it (along).
@@ -398,13 +410,14 @@ static func _ride(grid: Grid, state: Dictionary, action: String) -> Variant:
 
 ## Turns the fork on top of the sausage (that is how he faces along it to walk off). Like on
 ## the ground it needs room: the corner it sweeps and its new tile, at his real height, must
-## be free of walls, higher ground and other sausages. It may hang over the one he stands on.
+## be free of walls, higher ground and sausages at his height. It may hang over lower ones.
 static func _turn_on(grid: Grid, state: Dictionary, dir: int) -> Variant:
 	var facing: Vector2i = turn(state["facing"], dir)
 	var level: int = grid.get_elevation(state["pos"]) + 1
 	for tile: Vector2i in [state["pos"] + state["facing"] + facing, state["pos"] + facing]:
-		var hit: int = SausageRules.sausage_at(state["sausages"], tile)
-		if _blocks_fork(grid, level, tile) or (hit >= 0 and hit != state["on"]):
+		if _blocks_fork(grid, level, tile):
+			return null
+		if _fork_hits(grid, state["sausages"], tile, level, state["on"]):
 			return null
 	var next: Dictionary = state.duplicate(true)
 	next["facing"] = facing
@@ -433,13 +446,19 @@ static func _walk_on(grid: Grid, next: Dictionary, press: Vector2i) -> Variant:
 	return next if _stands_clear(grid, next) else null
 
 
-## Off the sausage onto free grass level with him (never down to the floor it lies on).
+## Off the sausage onto free grass level with him (never down to the floor it lies on), or onto
+## the next sausage if its top is at or below his feet (US-269).
 static func _step_off(grid: Grid, next: Dictionary, press: Vector2i) -> Variant:
 	var target: Vector2i = next["pos"] + press
 	var level: int = grid.get_elevation(next["pos"]) + 1
+	var other: int = SausageRules.sausage_at(next["sausages"], target)
+	if other >= 0:
+		if not _can_ride(grid, next["sausages"], other, target, level):
+			return null
+		next["on"] = other
+		next["pos"] = target
+		return next if _stands_clear(grid, next) else null
 	if grid.get_elevation(target) != level or grid.get_tile(target) != Grid.Tile.GRASS:
-		return null
-	if SausageRules.sausage_at(next["sausages"], target) >= 0:
 		return null
 	next.erase("on")
 	next["pos"] = target
