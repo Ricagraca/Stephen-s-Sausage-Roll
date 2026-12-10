@@ -1,0 +1,200 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS right turn: RIGHT -> DOWN
+PASS left turn: RIGHT -> UP
+PASS four right turns return to start
+PASS blocked by grill
+PASS grill step detected
+PASS grass is no grill
+PASS forward on grass
+PASS blocked by water
+PASS blocked by map edge
+PASS blocked by bottom edge
+PASS backward onto grill
+PASS backward into water
+PASS backward = opposite
+PASS Stephen cannot climb
+PASS flat step still works
+PASS sausage pushed on flat ground
+PASS sausage cannot be pushed up
+PASS climbs up backwards
+PASS climbs down forwards
+PASS fork blocks backing down
+PASS fork cannot enter higher ground
+PASS no ladder, no climb
+PASS climbs up with the fork sideways
+PASS sideways climb keeps the facing
+PASS climbs down with the fork sideways
+PASS carries a sausage up a ladder
+PASS fork cannot push a lower sausage
+PASS carry upstairs step 0
+PASS on the fork until the high wall, step 0
+PASS carry upstairs step 1
+PASS on the fork until the high wall, step 1
+PASS carry upstairs step 2
+PASS on the fork until the high wall, step 2
+PASS carry upstairs step 3
+PASS on the fork until the high wall, step 3
+PASS carry upstairs step 4
+PASS on the fork until the high wall, step 4
+PASS carry upstairs step 5
+PASS on the fork until the high wall, step 5
+PASS sausage is left upstairs
+PASS fork is in front
+PASS fork may hang over water
+PASS fork may hang over the map edge
+PASS turn swings fork over water
+PASS fork may swing over the map edge
+PASS fork slides sausage 1
+PASS Stephen follows
+PASS input state unchanged
+PASS sausage under fork blocks forward
+PASS push into water allowed
+PASS push off map allowed (sausage falls)
+PASS slide pushes next sausage
+PASS roll moves 1 tile
+PASS roll flips up_side
+PASS roll keeps orientation
+PASS second roll flips back
+PASS end-on push keeps up_side
+PASS roll pushes next sausage
+PASS pushed sausage rolls too
+PASS chain may push last sausage off map
+PASS backward steps back
+PASS backward off map blocked
+PASS backward onto a sausage: Stephen steps back
+PASS backward slides sausage behind him
+PASS backward rolls sausage 1
+PASS backward roll flips up_side
+PASS turn via try_move
+PASS turn onto sausage still turns
+PASS turn pushes sausage along the swing
+PASS end-on swing push does not roll
+PASS sideways swing push rolls
+PASS free tile
+PASS swing with diagonal sausage turns
+PASS diagonal sausage pushed down
+PASS diagonal sausage rolls
+PASS corner sausage pushed down
+PASS final-tile sausage pushed left
+PASS only the half on the grill cooks
+PASS grass cooks nothing
+PASS second pass burns the same half, cooks the new one
+PASS burned stays burned (max level)
+PASS unmoved sausage does not cook
+PASS sausage rolled onto the grill
+PASS roll brings the other side up
+PASS the side that landed on the grill cooks
+PASS the side now facing up stays raw
+PASS rolling onto grass cooks nothing
+PASS sausage starting on a grill cooks its down side
+PASS sausage on grass starts raw
+PASS both tiles water (horizontal) is game over
+PASS one tile on land is safe
+PASS both tiles water (vertical) is game over
+PASS vertical with one tile on land is safe
+PASS is_sunk: both water
+PASS is_sunk: half over water stays up
+PASS a burned half is game over
+PASS a merely cooked half is fine
+PASS all sausages cooked wins
+PASS a raw side does not win
+PASS a burnt segment does not win
+PASS raw sausage does not win
+PASS stab: Stephen still steps
+PASS stab: sausage does not move
+PASS stab: sausage is flagged stabbed
+PASS no wall: plain push, not stabbed
+PASS no wall: sausage slides
+PASS Stephen cannot enter a wall
+PASS fork: step is fine while the fork stays off the wall
+PASS fork: cannot step so the fork enters a wall
+PASS fork: cannot turn the fork into a wall
+PASS corner: fork cannot swing through a wall
+PASS corner: the open side still turns
+PASS corner: nor through higher ground
+PASS grill: touching it alone changes nothing
+PASS grill: the step itself is still refused
+PASS grill: the real grid is unchanged
+PASS grill: fork never enters a wall
+PASS grill: he jumps back
+PASS grill: the fork still pushes
+PASS grill: and the sausage rolls
+PASS grill: it cooks
+PASS grill: no stab
+PASS grill: his back rolls one too
+PASS grill: the fork load comes back
+PASS duo: no partner = solo
+PASS duo: no partner = solo
+PASS duo: no partner = solo
+PASS duo: no partner = solo
+PASS duo: no walking onto him
+PASS duo: no swinging into him
+PASS duo: other side turns
+PASS duo: partner has no fork
+PASS duo: only two players
+PASS duo: partner walks a tile
+PASS duo: input state not changed
+PASS duo: partner stays on map
+PASS duo: partner avoids grills
+PASS duo: not onto the fork
+PASS duo: nor onto the owner
+PASS stab: alone the sausage slides
+PASS stab: he holds it
+PASS stab: it stays where it was
+PASS stab: not onto a sausage
+PASS ride: off by default
+PASS ride: not on the same level
+PASS ride: not from below it
+PASS ride: drops onto it from two levels above
+PASS ride: steps down onto it
+PASS ride: turns on it
+PASS ride: and back
+PASS ride: cannot roll it up the ledge
+PASS ride: backward rolls it away
+PASS ride: and carries him with it
+PASS ride: rolling flips it
+PASS ride: input state not changed
+PASS ride: walks to the other half
+PASS ride: steps up onto the ledge
+PASS ride: never down to the floor
+PASS ride: no rolling into a wall
+PASS ride: no turning into a wall
+PASS ride: fork turns over a lower sausage
+PASS ride: no turning into a sausage
+PASS ride: rolling into water sinks it
+PASS ride: rolls both
+PASS ride: and stays on his own
+PASS ride: hops to next
+PASS ride: not onto a higher sausage
+PASS ride: hop demo walks off
+PASS ride: no grill touch on it
+PASS ride: steps onto the sausage that is ahead
+PASS ride: not while carrying
+PASS ride: demo cooks both sides
+PASS ride: and walks off onto the ledge
+PASS carry: Stephen steps back
+PASS carry: sausage follows the fork back
+PASS release: Stephen still steps back
+PASS release: sausage stays at the wall
+PASS release: sausage comes off the fork
+PASS carry: sausage follows the fork forward
+PASS carry: stays stabbed
+PASS carry: never rolls
+PASS carry: wall blocks the carried sausage
+PASS strafe: Stephen steps sideways
+PASS strafe: he still faces the sausage
+PASS strafe: sausage slides with the fork
+PASS strafe: sausage keeps its direction
+PASS strafe: still stabbed
+PASS strafe: wall stops the sausage
+PASS strafe: other side
+PASS move returns the new state
+PASS old state is unchanged after a move
+PASS below: forward ignores sausage at (3, 1)
+PASS below: turn_right ignores sausage at (3, 1)
+PASS below: turn_right ignores sausage at (3, 0)
+PASS below: no climbing down onto it
+PASS sunk: Stephen still steps
+PASS sunk: the fork does not touch it
+exit=0
