@@ -51,6 +51,10 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - **Walking along it:** pressing along the sausage's own axis moves him one tile. Onto its other half he stays on; past the end he steps off onto free grass level with him (never down to the floor the sausage lies on), or onto the next sausage if its top is at or below his feet (US-269). So: roll it, turn to face along it, walk off.
 - Not in this version: stacked sausages, a sausage on his head, ladders while on a sausage.
 
+![Stephen drops two levels onto a sausage, rolls two together, hops onto a third and walks off](ride-hop-3d.gif)
+
+`docs/ride_hop_demo.txt`, keys `wssqwwww` (US-269), recorded in the real 3D view (Godot 4.7.2, Actions). The last test in `_test_ride_hop` replays the same keys.
+
 
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
