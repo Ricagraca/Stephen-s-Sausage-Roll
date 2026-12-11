@@ -17,6 +17,8 @@ func _ready() -> void:
 	_view.set("level_path", "res://levels/" + args[0])
 	add_child(_view)
 	await _wait(30)
+	var cam: Camera3D = _view.find_children("*", "Camera3D", true, false)[0]
+	cam.fov = 24.0
 	var base: Grid = _view.get("grid")
 	_view.get("_state")["partner"] = level.partner
 	_blob = MeshInstance3D.new()

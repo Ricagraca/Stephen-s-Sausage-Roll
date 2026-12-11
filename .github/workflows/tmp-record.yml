@@ -38,7 +38,7 @@ jobs:
           echo "l29 exit=$? $(grep RECORD /tmp/r.log)" >> out/record.txt
           ls /tmp/frames | wc -l >> out/record.txt
           ffmpeg -nostdin -y -framerate 24 -i /tmp/frames/f%08d.png -vf \
-            "fps=10,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+            "fps=10,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
             out/l29-3d.gif > /dev/null 2>&1 || true
           ls -la out >> out/record.txt
           git config user.name "github-actions[bot]"
