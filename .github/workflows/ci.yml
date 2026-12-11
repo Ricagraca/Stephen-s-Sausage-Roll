@@ -11,7 +11,7 @@ concurrency:
 
 env:
   # Keep this equal to the Godot version you use in the editor.
-  GODOT_VERSION: "4.4.1"
+  GODOT_VERSION: "4.8"
 
 jobs:
   gdscript-style:
