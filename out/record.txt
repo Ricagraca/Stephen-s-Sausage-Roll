@@ -20,3 +20,14 @@ drwxr-xr-x 15 runner runner   4096 Dec 11 18:16 ..
 -rw-r--r--  1 runner runner 620770 Dec 11 18:19 l29-3d.gif
 -rw-r--r--  1 runner runner    544 Dec 11 18:19 record.txt
 -rw-r--r--  1 runner runner   2200 Dec 11 18:16 tests.txt
+l29 exit=0 RECORD won=true keys=397
+2085
+total 652
+drwxr-xr-x  2 runner runner   4096 Dec 11 18:20 .
+drwxr-xr-x 15 runner runner   4096 Dec 11 18:21 ..
+-rw-r--r--  1 runner runner    118 Dec 11 18:21 check.txt
+-rw-r--r--  1 runner runner      0 Dec 11 18:20 fails.txt
+-rw-r--r--  1 runner runner   4878 Dec 11 18:21 import.log
+-rw-r--r--  1 runner runner 635745 Dec 11 18:23 l29-3d.gif
+-rw-r--r--  1 runner runner   1047 Dec 11 18:23 record.txt
+-rw-r--r--  1 runner runner   3300 Dec 11 18:21 tests.txt
