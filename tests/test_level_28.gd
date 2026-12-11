@@ -8,7 +8,9 @@ const SOLUTION: String = "wesqqwwqwwewesqqesessqqesqwqweeewessqwwwwwqsssqweqsqss
 
 
 func _init() -> void:
-	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://levels/level_28_cold_trail.txt"))
+	var level := LevelLoader.parse(
+		FileAccess.get_file_as_string("res://levels/level_28_cold_trail.txt")
+	)
 	var state: Dictionary = {
 		"pos": level.grid.stephen_start, "facing": level.facing, "sausages": level.sausages
 	}
