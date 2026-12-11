@@ -1,0 +1,2 @@
+ride exit=0 RECORD won=true
+hop exit=1 RECORD won=false
