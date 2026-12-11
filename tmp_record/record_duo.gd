@@ -16,16 +16,16 @@ func _ready() -> void:
 	_view = load("res://scenes/level_view_3d.tscn").instantiate()
 	_view.set("level_path", "res://levels/" + args[0])
 	add_child(_view)
-	await _wait(30)
 	var cam: Camera3D = _view.find_children("*", "Camera3D", true, false)[0]
 	cam.fov = 24.0
+	await _wait(30)
 	var base: Grid = _view.get("grid")
 	_view.get("_state")["partner"] = level.partner
 	_blob = MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(0.6, 0.8, 0.6)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.2, 0.55, 0.95)
+	material.albedo_color = Color(0.95, 0.3, 0.75)
 	mesh.material = material
 	_blob.mesh = mesh
 	_view.add_child(_blob)
