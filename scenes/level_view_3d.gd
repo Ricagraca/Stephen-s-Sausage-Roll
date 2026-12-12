@@ -174,6 +174,8 @@ func _sync_sausages(old_sausages: Array) -> void:
 		# On the fork it is at Stephen's height, whatever the floor below it is.
 		if data.get("stabbed", false):
 			target.y = grid_to_world(_state["pos"]).y
+		# Lying on other sausages (US-270): one level up per sausage under it.
+		target.y += data.get("z", 0) * ELEVATION_STEP
 		if Rules.is_sunk(grid, data):
 			target.y = WATER_HEIGHT - SAUSAGE_RADIUS * 2.0
 		if target != node.position:
@@ -240,7 +242,10 @@ func _apply(action: String) -> void:
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_stephen, "rotation:y", target_yaw, STEP_TIME)
 	# On a sausage his feet are on top of it: he drops from the ledge onto it.
-	var lift := Vector3(0, SAUSAGE_RADIUS * 2.0 if _state.has("on") else 0.0, 0)
+	var lift := Vector3.ZERO
+	if _state.has("on"):
+		var z: int = _state["sausages"][_state["on"]].get("z", 0)
+		lift.y = SAUSAGE_RADIUS * 2.0 + z * ELEVATION_STEP
 	_tween_to(_stephen, grid_to_world(_state["pos"]) + lift)
 	_sync_sausages(old_sausages)
 

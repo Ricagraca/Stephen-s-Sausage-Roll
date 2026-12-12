@@ -15,9 +15,29 @@ static func sausage_tiles(s: Dictionary) -> Array[Vector2i]:
 
 
 ## Index of the sausage covering tile, or -1. `skip` lets a sausage ignore itself.
+## On a stack it is the lowest one (US-270), the one standing on the ground.
 static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
+	var found: int = -1
 	for i in sausages.size():
 		if i != skip and tile in sausage_tiles(sausages[i]):
+			if found < 0 or sausages[i].get("z", 0) < sausages[found].get("z", 0):
+				found = i
+	return found
+
+
+## Height of the floor a sausage lies on (US-270): the ground of its tile plus "z", how many
+## levels it lies above that ground, on top of other sausages. "z" is only stored when not 0,
+## so states without stacks look exactly as before.
+static func base(grid: Grid, s: Dictionary) -> int:
+	return grid.get_elevation(s["pos"]) + s.get("z", 0)
+
+
+## Index of the sausage covering tile whose floor is at height `level`, or -1.
+static func sausage_at_level(
+	grid: Grid, sausages: Array, tile: Vector2i, level: int, skip: int = -1
+) -> int:
+	for i in sausages.size():
+		if i != skip and tile in sausage_tiles(sausages[i]) and base(grid, sausages[i]) == level:
 			return i
 	return -1
 
@@ -46,7 +66,8 @@ static func cook(grid: Grid, before: Array, after: Array) -> void:
 		var cooked: Array = s.get("cooked", new_cooked())
 		var old: Dictionary = before[i]
 		var moved: bool = s["pos"] != old["pos"] or s.get("up_side", 0) != old.get("up_side", 0)
-		if moved:
+		# One lying on other sausages (US-270) does not touch the grill.
+		if moved and s.get("z", 0) == 0:
 			var down: int = down_side(s.get("up_side", 0))
 			var tiles: Array[Vector2i] = sausage_tiles(s)
 			for seg in tiles.size():
@@ -63,20 +84,22 @@ static func cook_initial(grid: Grid, sausages: Array) -> void:
 		var down: int = down_side(s.get("up_side", 0))
 		var tiles: Array[Vector2i] = sausage_tiles(s)
 		for seg in tiles.size():
-			if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL:
+			if grid.get_tile(tiles[seg]) == Grid.Tile.GRILL and s.get("z", 0) == 0:
 				cooked[down][seg] = 1
 		s["cooked"] = cooked
 
 
 ## True if pushing sausage `index` one tile along `dir` would put it, or a sausage it shoves
 ## along, on a wall tile. Read-only: the sausages are not changed.
+## Only sausages at the same height are shoved; a lower one is passed over (US-270).
 static func push_hits_wall(grid: Grid, sausages: Array, index: int, dir: Vector2i) -> bool:
+	var level: int = base(grid, sausages[index])
 	var moved: Dictionary = sausages[index].duplicate()
 	moved["pos"] = moved["pos"] + dir
 	for tile in sausage_tiles(moved):
 		if grid.get_tile(tile) == Grid.Tile.WALL:
 			return true
-		var other: int = sausage_at(sausages, tile, index)
+		var other: int = sausage_at_level(grid, sausages, tile, level, index)
 		if other >= 0 and push_hits_wall(grid, sausages, other, dir):
 			return true
 	return false
@@ -92,17 +115,19 @@ static func stabbed_index(sausages: Array) -> int:
 
 ## Carries the stabbed sausage one tile along `dir` with the fork. Like push, but it never
 ## rolls: the fork holds it, so the side facing up stays the same.
-static func drag(sausages: Array, index: int, dir: Vector2i) -> void:
+static func drag(grid: Grid, sausages: Array, index: int, dir: Vector2i) -> void:
 	var up: int = sausages[index].get("up_side", 0)
-	push(sausages, index, dir)
+	push(grid, sausages, index, dir)
 	sausages[index]["up_side"] = up
 
 
 ## Moves sausage `index` one tile along `dir`. End-on = slide; sideways = roll, which also
 ## flips the side facing up. Nothing blocks a sausage: water and the map edge are allowed
 ## (it falls and the level is lost, decided elsewhere, #85), so this cannot fail.
-static func push(sausages: Array, index: int, dir: Vector2i) -> void:
+## Only sausages at the same height are shoved along (US-270).
+static func push(grid: Grid, sausages: Array, index: int, dir: Vector2i) -> void:
 	var s: Dictionary = sausages[index]
+	var level: int = base(grid, s)
 	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
 	var rolls: bool = dir != axis and dir != -axis
 	var up: int = s.get("up_side", 0)
@@ -113,7 +138,7 @@ static func push(sausages: Array, index: int, dir: Vector2i) -> void:
 	for tile in sausage_tiles(moved):
 		# A sausage in the way gets pushed the same way (it rolls if the push is sideways to it).
 		# Recomputed per tile: pushing it away may also have freed the second tile.
-		var other: int = sausage_at(sausages, tile, index)
+		var other: int = sausage_at_level(grid, sausages, tile, level, index)
 		if other >= 0:
-			push(sausages, other, dir)
+			push(grid, sausages, other, dir)
 	sausages[index] = moved

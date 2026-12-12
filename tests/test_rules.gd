@@ -41,6 +41,11 @@ func _init() -> void:
 	_test_undo_keeps_old_state()
 	_test_sausage_below()
 	_test_sunk_untouchable()
+	_test_stack()
+	_test_stack_more()
+	_test_stack_demo()
+	_test_no_climb_onto_stack()
+	_test_ladder_ride()
 	quit(1 if _failed else 0)
 
 
@@ -603,6 +608,72 @@ func _test_sunk_untouchable() -> void:
 	_check(next != null and next["sausages"] == [sau], "sunk: the fork does not touch it")
 
 
+## US-270: a sausage pushed off a ledge lands on a lower sausage; a stack moves together.
+func _test_stack() -> void:
+	var ledge := Grid.from_text("......\n......\n\n111000\n111000")
+	var st: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT}
+	st["sausages"] = [_sau(2, 0, false), _sau(3, 0, false)]
+	var landed: Variant = Rules.try_move(ledge, st, "forward")
+	_check(landed != null and landed["sausages"][0]["pos"] == Vector2i(3, 0), "stack: lands on top")
+	_check(landed["sausages"][0].get("z", 0) == 1, "stack: one level above its ground")
+	_check(landed["sausages"][1]["pos"] == Vector2i(3, 0), "stack: the one below stays")
+	var bare: Dictionary = st.duplicate(true)
+	bare["sausages"] = [_sau(2, 0, false)]
+	_check(Rules.try_move(ledge, bare, "forward") == null, "stack: never drops onto bare ground")
+	var flat := Grid.from_text("......\n......\n......")
+	var pile: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT}
+	var top: Dictionary = _sau(2, 0, false)
+	top["z"] = 1
+	pile["sausages"] = [_sau(2, 0, false), top]
+	var moved: Variant = Rules.try_move(flat, pile, "forward")
+	_check(moved != null and moved["sausages"][0]["pos"] == Vector2i(3, 0), "stack: bottom pushed")
+	_check(moved["sausages"][1]["pos"] == Vector2i(3, 0), "stack: the top goes along")
+	_check(moved["sausages"][1].get("z", 0) == 1, "stack: and stays on top")
+
+
+## US-270: higher ground keeps the top one in place; with nothing under it, it falls.
+func _test_stack_more() -> void:
+	var g := Grid.from_text("......\n......\n......\n\n000020\n000000\n000000")
+	var st: Dictionary = {"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT}
+	var top: Dictionary = _sau(2, 0, true)
+	top["z"] = 1
+	st["sausages"] = [_sau(2, 0, false), top]
+	var kept: Variant = Rules.try_move(g, st, "forward")
+	_check(kept != null and kept["sausages"][0]["pos"] == Vector2i(3, 0), "stack: bottom rolls")
+	_check(kept["sausages"][1]["pos"] == Vector2i(2, 0), "stack: top held by the pillar")
+	_check(kept["sausages"][1].get("z", 0) == 1, "stack: still on the bottom one")
+	var rows := "......\n......\n......\n......\n......\n\n"
+	var fall := Grid.from_text(rows + "000000\n000000\n000000\n000200\n000000")
+	var drop: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN}
+	var over: Dictionary = _sau(2, 2, true)
+	over["z"] = 1
+	drop["sausages"] = [_sau(2, 2, false), over]
+	var fell: Variant = Rules.try_move(fall, drop, "forward")
+	var out: bool = fell != null and fell["sausages"][0]["pos"] == Vector2i(2, 3)
+	_check(out, "stack: bottom slides out")
+	_check(fell["sausages"][1]["pos"] == Vector2i(2, 2), "stack: top held by the pillar")
+	_check(not fell["sausages"][1].has("z"), "stack: and falls to the ground")
+	var high := Grid.from_text("......\n......\n......\n\n222222\n000000\n000000")
+	var ride: Dictionary = {"pos": Vector2i(2, 0), "facing": Vector2i.DOWN, "ride": true}
+	var upper: Dictionary = _sau(2, 1, true)
+	upper["z"] = 1
+	ride["sausages"] = [_sau(2, 1, true), upper]
+	var on: Variant = Rules.try_move(high, ride, "forward")
+	_check(on != null and on["on"] == 1, "stack: steps onto the top of a stack")
+
+
+## The recorded GIF: push a sausage off the ledge onto another, climb down, push the stack.
+func _test_stack_demo() -> void:
+	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://docs/stack_demo.txt"))
+	var st: Variant = level.initial_state()
+	for key: String in "wewwqwwqww":
+		var action: String = {"w": "forward", "e": "turn_right", "q": "turn_left"}[key]
+		st = Rules.try_move(level.grid, st, action) if st != null else null
+	_check(st != null and st["sausages"][1]["pos"] == Vector2i(5, 4), "stack: demo pushes T")
+	_check(st["sausages"][0]["pos"] == Vector2i(5, 4), "stack: demo carries the top one")
+	_check(st["sausages"][0].get("z", 0) == 1, "stack: demo top stays on top")
+
+
 ## US-260: play() is try_move_player, except that the owner's step onto a grill is a grill touch.
 func _test_play() -> void:
 	var g := Grid.from_text("....\n.#..")
@@ -614,6 +685,45 @@ func _test_play() -> void:
 	var moved: Variant = Rules.play(g, st, 1, "left")
 	_check(moved != null and moved["partner"] == Vector2i(2, 0), "play: the partner walks")
 	_check(Rules.play(g, st, 1, "forward") == null, "play: the partner has no fork actions")
+
+
+## US-271 and the recorded GIF: drop onto the sausage, roll it onto the ladder's tile, climb
+## the two-level wall, walk, come back down onto the sausage and roll it away.
+func _test_ladder_ride() -> void:
+	var text := FileAccess.get_file_as_string("res://docs/ladder_ride_demo.txt")
+	var level := LevelLoader.parse(text)
+	var st: Variant = level.initial_state()
+	st["facing"] = Vector2i.DOWN  # The level text cannot put the fork (F) on a sausage.
+	var keys: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
+	var states: Array = []
+	for key: String in "wssqwsew":
+		st = Rules.try_move(level.grid, st, keys[key]) if st != null else null
+		states.append(st)
+	var up: Variant = states[3]
+	_check(up != null and up["pos"] == Vector2i(4, 3), "ladder ride: climbs to two levels up")
+	_check(up != null and not up.has("on") and up["facing"] == Vector2i.DOWN, "ladder ride: off it")
+	var down: Variant = states[6]
+	_check(down != null and down["pos"] == Vector2i(3, 3), "ladder ride: climbs back down")
+	_check(down != null and down.get("on", -1) == 0, "ladder ride: onto the sausage")
+	_check(st != null and st["pos"] == Vector2i(3, 2), "ladder ride: and rolls it away")
+	var low := LevelLoader.parse(text.replace("222", "111"))
+	var low_st: Variant = states[2].duplicate(true)
+	var turned: Variant = Rules.try_move(low.grid, low_st, "turn_left")
+	_check(turned != null and turned.has("on"), "ladder ride: not onto a one-level wall")
+
+
+## Stephen cannot walk along a sausage onto a half that another sausage lies on: that would be
+## climbing it. Only a ladder changes his floor.
+func _test_no_climb_onto_stack() -> void:
+	var g := Grid.from_text(".....\n.....\n.....")
+	var under: Dictionary = {"pos": Vector2i(1, 1), "horizontal": true}
+	var over: Dictionary = {"pos": Vector2i(2, 1), "horizontal": true, "z": 1}
+	var st: Dictionary = {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "on": 0, "ride": true}
+	st["sausages"] = [under, over]
+	_check(Rules.try_move(g, st, "forward") == null, "stack: no walking onto a covered half")
+	st["sausages"] = [under]
+	var free: Variant = Rules.try_move(g, st, "forward")
+	_check(free != null and free["pos"] == Vector2i(2, 1), "stack: walks along a free sausage")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
