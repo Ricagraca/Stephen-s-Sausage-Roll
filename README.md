@@ -154,8 +154,8 @@ The shortest solution (29 actions, found with a solver that uses the real rules)
 real level view.
 
 ### Levels 2 to 26
-Each level has a replay test in `tests/test_level_NN.gd` that solves it with the real rules,
-and a GIF of that solution in the 3D view.
+Each level has a solution in `tests/level_solutions.txt`, replayed with the real rules by
+`tests/test_level_solutions.gd`, and a GIF of that solution in the 3D view.
 
 <table>
 <tr><td align="center"><img src="docs/level-02-3d.gif" width="200" alt="Level 2 Southjaunt"><br><b>2. Southjaunt</b></td><td align="center"><img src="docs/level-03-3d.gif" width="200" alt="Level 3 Lachrymose Head"><br><b>3. Lachrymose Head</b></td><td align="center"><img src="docs/level-04-3d.gif" width="200" alt="Level 4 Fiery Jut"><br><b>4. Fiery Jut</b></td><td align="center"><img src="docs/level-05-3d.gif" width="200" alt="Level 5 Maiden's Walk"><br><b>5. Maiden's Walk</b></td></tr>
@@ -173,10 +173,11 @@ and a GIF of that solution in the 3D view.
 The 3D view draws the same state as the 2D view, with a voxel sausage that shows how each half is cooked.
 
 ## Project layout
-- `scripts/`: pure game rules (`rules.gd`, `sausage_rules.gd`, `grid.gd`, `level_loader.gd`).
+- `scripts/`: pure game rules (`rules.gd`, `ride_rules.gd`, `stack_rules.gd`, `sausage_rules.gd`,
+  `grid.gd`, `level_loader.gd`) and the shared colours (`palette.gd`).
   Data in, data out; no nodes, input or rendering, which keeps undo, tests and networking simple.
-- `scenes/`: scenes that only draw state and forward input (`level_view`, `level_view_3d`,
-  `level_select`, `lobby`, `main`).
+- `scenes/`: scenes that only draw state and forward input, each `.tscn` next to its `.gd`
+  (`level_view`, `level_view_3d`, `stephen`, `sausage`, `level_select`, `lobby`, `main`).
 - `autoload/`: global singletons (`Events` signals, `Audio`, `Network`).
 - `levels/`: level data files. `tests/`: headless test scripts. `docs/`: rules and GIFs.
 
@@ -195,7 +196,8 @@ An optional block of digits (0-9) after a blank line gives each tile's height. S
 1. Install Godot 4.x (same version as `GODOT_VERSION` in `.github/workflows/ci.yml`).
 2. Install the GDScript tools: `pip install "gdtoolkit==4.*"`
 3. Check code: `bash .github/scripts/check.sh` (add `--fix` to auto-format)
-4. Run the tests: `godot --headless --path . -s tests/test_rules.gd` (same for the other files in `tests/`)
+4. Run every test: `bash .github/scripts/run_tests.sh` (set `GODOT=/path/to/godot` if it is not on PATH).
+   One file: `godot --headless --path . -s tests/test_rules.gd`
 5. Play: open the project in the Godot editor and press F5, then pick a level.
 
 ## CI

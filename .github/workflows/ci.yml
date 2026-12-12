@@ -59,11 +59,7 @@ jobs:
             echo "Godot reported errors."; exit 1
           fi
 
-      - name: Run GUT tests (only if GUT and tests exist)
+      # The tests are plain scripts and scenes (no GUT); this runs every one of them.
+      - name: Run tests
         if: steps.has_project.outputs.yes == 'true'
-        run: |
-          if [ -f addons/gut/gut_cmdln.gd ] && [ -d tests ]; then
-            godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit
-          else
-            echo "No GUT tests yet, skipping."
-          fi
+        run: bash .github/scripts/run_tests.sh
