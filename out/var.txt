@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+VAR AE5 ->  best=0 states=1752 keys=
+VAR AE6 ->  best=0 states=1752 keys=
+VAR AE7 ->  best=0 states=1752 keys=
+VAR AW5 ->  best=0 states=1752 keys=
+VAR AW6 ->  best=0 states=1752 keys=
+VAR AW7 ->  best=0 states=1752 keys=
+VAR AN5 ->  best=6 states=134888 keys=seseswqqweewqwwqswewesewweqsssewwqwqwqqqwwqqwwewwwwww
+VAR AN6 ->  best=6 states=134888 keys=sseseswqqweewqwwqswewesewweqsssewwqwqwqqqwwqqwwewwwwww
+VAR AN7 ->  best=6 states=134888 keys=ssseseswqqweewqwwqswewesewweqsssewwqwqwqqqwwqqwwewwwwww
+VAR BE5 ->  best=0 states=1779 keys=
+VAR BE6 ->  best=0 states=1779 keys=
+VAR BE7 ->  best=0 states=1779 keys=
+VAR BW5 ->  best=0 states=1779 keys=
+VAR BW6 ->  best=0 states=1779 keys=
+VAR BW7 ->  best=0 states=1779 keys=
+VAR BN5 ->  best=8 states=123340 keys=seseswqqweewqwwqsssesqweewewwqswewesewwwqqwwwqwqwesssssqwqessqww
+VAR BN6 ->  best=8 states=123340 keys=sseseswqqweewqwwqsssesqweewewwqswewesewwwqqwwwqwqwesssssqwqessqww
+VAR BN7 ->  best=8 states=123340 keys=ssseseswqqweewqwwqsssesqweewewwqswewesewwwqqwwwqwqwesssssqwqessqww
+DONE
