@@ -1,3 +1,4 @@
 30 exit=0 RECORD won=true
 30 exit=1 RECORD won=false
 30 exit=1 RECORD won=false
+30 exit=1 RECORD won=false
