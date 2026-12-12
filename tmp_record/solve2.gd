@@ -1,7 +1,7 @@
 extends SceneTree
 
 const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
-const CAP: int = 1100000
+const CAP: int = 400000
 const W: int = 5
 
 
@@ -26,6 +26,14 @@ func _init() -> void:
 	buckets[W * 12].append([start, "", 0])
 	var cur: int = 0
 	var best: int = 0
+	var on_plat: int = 0
+	var ti: int = 0
+	for q: int in start["sausages"].size():
+		if start["sausages"][q]["pos"].y == 1:
+			ti = q
+	var third_moved: int = 0
+	var third_pos: Dictionary = {}
+	var ex: String = ""
 	var best_keys: String = ""
 	var n: int = 1
 	while n < CAP:
@@ -48,6 +56,12 @@ func _init() -> void:
 			seen[h] = true
 			n += 1
 			var d: int = _done(s)
+			if level.grid.get_elevation(s["pos"]) == 1 and not s.has("on"):
+				on_plat += 1
+			if s["sausages"][ti]["pos"] != start["sausages"][ti]["pos"]:
+				third_moved += 1
+				if ex == "":
+					ex = item[1] + k
 			if d > best:
 				best = d
 				best_keys = item[1] + k
@@ -55,6 +69,7 @@ func _init() -> void:
 			if sc < cur:
 				sc = cur
 			buckets[mini(sc, 1999)].append([s, item[1] + k, item[2] + 1])
+	print("DIAG on_h1=", on_plat, " third_moved=", third_moved, " ex=", ex)
 	print("BASE best=", best, " states=", n)
 	print("BEST_KEYS ", best_keys)
 	quit(0)
