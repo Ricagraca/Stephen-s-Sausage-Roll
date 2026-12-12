@@ -49,12 +49,7 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - **Turning (US-263):** he can turn on top of the sausage, with the same room rules as on the ground at his real height: the corner the fork sweeps and its new tile must be free of walls, higher ground and sausages at the fork's height. The fork may hang over the sausage he stands on, and over any sausage lying lower than his feet (US-269). This is how he faces along it to walk off.
 - **Rolling:** `forward` and `backward` across the sausage roll it one tile the OPPOSITE way and carry Stephen with it, so the press means "move relative to the sausage" (as in the original: press opposite to where you want to go). It flips (cooks the other side) and shoves other sausages like a normal push, so with two sausages side by side he rolls both together (US-269). A sausage never changes level, so it cannot be rolled up a ledge. Refused if the sausage would hit a wall, or the fork would land in another sausage at its height or in higher ground.
 - **Walking along it:** pressing along the sausage's own axis moves him one tile. Onto its other half he stays on; past the end he steps off onto free grass level with him (never down to the floor the sausage lies on), or onto the next sausage if its top is at or below his feet (US-269). So: roll it, turn to face along it, walk off.
-- **Ladders (US-271):** standing on a sausage that lies on a ladder's tile, the turn key aimed at the ladder climbs it, onto ground one level above his feet (two above the floor): only from a sausage can such a wall be climbed. He keeps his facing and the sausage stays. The way back: on that ground, with the fork to the side, the turn key aimed at the ladder climbs down onto the sausage on its tile.
-
-![Stephen rolls a sausage onto a ladder's tile, climbs the two-level wall, and comes back down onto it](ladder-ride-3d.gif)
-
-`docs/ladder_ride_demo.txt`, keys `wssqwsew` (Stephen starts facing down), recorded in the real 3D view (Godot 4.7.2, Actions) with the level height of #266. `_test_ladder_ride` in `tests/test_rules.gd` replays the same keys.
-- Not in this version: a sausage on his head.
+- Not in this version: a sausage on his head, ladders while on a sausage.
 
 ![Stephen drops two levels onto a sausage, rolls two together, hops onto a third and walks off](ride-hop-3d.gif)
 
