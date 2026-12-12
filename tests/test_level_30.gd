@@ -1,18 +1,20 @@
 extends SceneTree
 ## Run: godot --headless --path . -s tests/test_level_30.gd
-## Level 30 is an approximation of Cold Jag, not the real map, and it is not solved yet.
-## This test only replays the best line found so far: it must stay legal and cook 6 of 12 sides.
+## Level 30 is Cold Jag read from a screenshot of a video, and it is not solved yet.
+## This test only replays the best line found so far: it must stay legal and cook 8 of 12 sides.
 
 ## One letter per action, the same keys the game uses.
 const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
-## Best line found by a breadth-first search (468k states, no win).
-const BEST: String = "qqssqqwwqwswqsqwwq"
-const EXPECTED_COOKED: int = 6
+## Best line from a full breadth-first search (207k states, no win exists).
+const BEST: String = (
+	"wweesewwwqweesqsswwewqqsesssqwwweqsssewwwqweesqssqssqwewwww"
+)
+const EXPECTED_COOKED: int = 8
 
 
 func _init() -> void:
 	var level := LevelLoader.parse(
-		FileAccess.get_file_as_string("res://levels/level_30_cold_jag_approx.txt")
+		FileAccess.get_file_as_string("res://levels/level_30_cold_jag.txt")
 	)
 	var state: Dictionary = level.initial_state()
 	var ok := true
