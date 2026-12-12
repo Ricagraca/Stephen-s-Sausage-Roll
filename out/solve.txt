@@ -1,4 +1,4 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-BASE solved= best=6/12 states=468024
-BEST_KEYS qqssqqwwqwswqsqwwq
+BASE best=8/12 states=207342
+BEST_KEYS wweesewwwqweesqsswwewqqsesssqwwweqsssewwwqweesqssqssqwewwww
