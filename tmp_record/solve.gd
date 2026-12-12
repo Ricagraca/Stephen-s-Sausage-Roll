@@ -52,22 +52,8 @@ func _init() -> void:
 	var lvl := LevelLoader.parse(text)
 	var total: int = lvl.initial_state()["sausages"].size() * 4
 	var sol: String = _solve(text)
-	print("BASE solved=", sol, " best=", best, "/", total, " states=", states)
+	if sol != "":
+		print("SOLVED ", sol)
+	print("BASE best=", best, "/", total, " states=", states)
 	print("BEST_KEYS ", best_keys)
-	var parts: PackedStringArray = text.split("\n\n", false, 1)
-	var head: PackedStringArray = parts[0].split("\n")
-	for y in range(1, head.size()):
-		for x in head[y].length():
-			var c: String = head[y][x]
-			if c in ".#W":
-				for n: String in [".", "#", "W"]:
-					if n != c:
-						var rows: PackedStringArray = head.duplicate()
-						rows[y] = rows[y].substr(0, x) + n + rows[y].substr(x + 1)
-						var t: String = "\n".join(rows) + "\n\n" + parts[1]
-						best = 0
-						var r: String = _solve(t)
-						if r != "":
-							print("MUT ", x, ",", y - 1, " ", c, "->", n, " len=", r.length(), " ", r)
-	print("DONE")
 	quit(0)

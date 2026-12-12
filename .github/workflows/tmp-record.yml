@@ -30,6 +30,10 @@ jobs:
             echo "$f exit=$? $(grep -c FAIL /tmp/t.log)" >> out/tests.txt
             grep FAIL /tmp/t.log >> out/fails.txt || true
           done
+          timeout 900 godot --headless --path . -s tmp_record/solve.gd > out/solve.txt 2>&1 || true
+          K=$(grep -m1 "^SOLVED" out/solve.txt | cut -d" " -f2)
+          [ -z "$K" ] && K=$(grep -m1 "^BEST_KEYS" out/solve.txt | cut -d" " -f2)
+          echo "cj level_90_cold_jag_approx.txt $K" > tmp_record/levels.txt
           while read -r nn file sol; do
             rm -rf /tmp/frames && mkdir -p /tmp/frames
             timeout 400 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . \
