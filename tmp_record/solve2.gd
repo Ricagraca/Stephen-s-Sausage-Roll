@@ -65,7 +65,7 @@ func _init() -> void:
 			n += 1
 			var d: int = _done(s)
 			spots[s["pos"]] = true
-			if (s["pos"] == Vector2i(12, 4) or s["pos"] == Vector2i(11, 4)) and not s.has("on"):
+			if s["pos"].x >= 11 and s["pos"].y <= 4 and not s.has("on"):
 				if not first.has(s["pos"]):
 					first[s["pos"]] = item[1] + k
 			if s.has("on"):
