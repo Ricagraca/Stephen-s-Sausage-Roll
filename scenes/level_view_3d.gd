@@ -1,7 +1,7 @@
 class_name LevelView3D
 extends Node3D
 ## Draws a Grid as 3D blocks: one box per tile, plus Stephen and his fork.
-## Only renders; never changes the grid. Movement and sausages come in later PRs.
+## Only renders and forwards input; the rules decide every move.
 
 ## Grid x -> world x, grid y -> world z (Godot 3D uses Y as "up").
 const TILE_SIZE: float = 1.0
@@ -11,12 +11,6 @@ const GROUND_HEIGHT: float = 0.5
 ## looks exactly one level up.
 const ELEVATION_STEP: float = 0.6
 
-const TILE_COLORS: Dictionary = {
-	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
-	Grid.Tile.GRASS: Color(0.3, 0.7, 0.3),
-	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
-	Grid.Tile.WALL: Color(0.45, 0.45, 0.5),
-}
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 ## How far a wall sticks up above the floor around it.
@@ -59,7 +53,7 @@ func _ready() -> void:
 			if tile == Grid.Tile.WALL:
 				h += WALL_HEIGHT
 			# Raised tiles are also lighter: from above, height alone is hard to see.
-			var color: Color = TILE_COLORS[tile].lightened(
+			var color: Color = Palette.TILE_COLORS[tile].lightened(
 				0.25 * grid.get_elevation(Vector2i(x, y))
 			)
 			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), color)
@@ -129,7 +123,7 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 		half.position.x = x
 		# The mesh is shared; the colour lives on the node so each half cooks on its own.
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Sausage.RAW_COLOR
+		material.albedo_color = Palette.RAW_COLOR
 		# The mesh's own colours (marks, flecks) tint the cooking colour. The glossy clearcoat
 		# on top is what makes it look juicy.
 		material.vertex_color_use_as_albedo = true
@@ -160,7 +154,7 @@ func _paint_sausage(node: Node3D, data: Dictionary) -> void:
 	for half: int in 2:
 		var part: MeshInstance3D = node.get_child(0).get_child(half)
 		(part.material_override as StandardMaterial3D).albedo_color = (
-			Sausage.LEVEL_COLORS[cooked[up][half]]
+			Palette.COOK_COLORS[cooked[up][half]]
 		)
 
 

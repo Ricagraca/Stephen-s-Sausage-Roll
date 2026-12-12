@@ -5,13 +5,6 @@ extends Node2D
 ## Pixels per grid tile. World position = grid position * TILE_SIZE.
 const TILE_SIZE: int = 64
 
-const TILE_COLORS: Dictionary = {
-	Grid.Tile.WATER: Color(0.2, 0.4, 0.8),
-	Grid.Tile.GRASS: Color(0.3, 0.7, 0.3),
-	Grid.Tile.GRILL: Color(0.5, 0.12, 0.1),
-	Grid.Tile.WALL: Color(0.45, 0.45, 0.5),
-}
-
 const STEPHEN_SCENE: PackedScene = preload("res://scenes/stephen.tscn")
 const SAUSAGE_SCENE: PackedScene = preload("res://scenes/sausage.tscn")
 
@@ -42,7 +35,7 @@ func _ready() -> void:
 		return
 	grid = _level.grid
 	# Anything outside the grid looks like open water, since the camera follows Stephen.
-	RenderingServer.set_default_clear_color(TILE_COLORS[Grid.Tile.WATER])
+	RenderingServer.set_default_clear_color(Palette.TILE_COLORS[Grid.Tile.WATER])
 	_spawn_stephen()
 	for s: Dictionary in _level.sausages:
 		_spawn_sausage(s["pos"], s["horizontal"])
@@ -200,27 +193,25 @@ func _mirror_sausages() -> void:
 func _end_game() -> void:
 	_is_over = true
 	Events.game_over.emit()
-	_show_message("Game over", 64, true)
+	_show_message("Game over")
 
 
-## Same as _end_game, but for a solved level; the message is centred and larger.
+## Same as _end_game, but for a solved level.
 func _win() -> void:
 	_is_over = true
 	Events.level_completed.emit()
-	_show_message("Level complete!", 64, true)
+	_show_message("Level complete!")
 
 
-func _show_message(text: String, font_size: int, centred: bool) -> void:
+## A large label centred on the screen until the next undo or restart (see _restore).
+func _show_message(text: String) -> void:
 	var layer := CanvasLayer.new()
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", font_size)
-	if centred:
-		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	else:
-		label.position = Vector2(40, 30)
+	label.add_theme_font_size_override("font_size", 64)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	layer.add_child(label)
 	add_child(layer)
 	_message_layer = layer
@@ -246,7 +237,7 @@ func _draw() -> void:
 	for y in grid.height:
 		for x in grid.width:
 			var pos := Vector2i(x, y)
-			draw_rect(Rect2(grid_to_world(pos), size), TILE_COLORS[grid.get_tile(pos)])
+			draw_rect(Rect2(grid_to_world(pos), size), Palette.TILE_COLORS[grid.get_tile(pos)])
 			if grid.get_ladder(pos) != Vector2i.ZERO:
 				_draw_ladder(pos)
 
