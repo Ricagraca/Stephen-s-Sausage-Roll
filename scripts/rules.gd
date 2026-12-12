@@ -296,10 +296,14 @@ static func _wrong_height(grid: Grid, state: Dictionary, next: Dictionary) -> bo
 	var level: int = _level(grid, state)
 	var climbing: bool = _level(grid, next) != level
 	var carried: int = SausageRules.stabbed_index(state["sausages"])
+	# US-290: from the top of a sausage that stays put, his fork reaches one level higher.
+	var on: int = state.get("on", -1)
+	var from_top: bool = on >= 0 and state["sausages"][on] == next["sausages"][on]
 	for i: int in state["sausages"].size():
 		var before: Dictionary = state["sausages"][i]
 		if i != carried and before != next["sausages"][i]:
-			if climbing or SausageRules.base(grid, before) != level:
+			var base: int = SausageRules.base(grid, before)
+			if climbing or (base != level and not (from_top and base == level + 1)):
 				return true
 	return carried >= 0 and _bad_carry(grid, state, next, carried)
 
@@ -643,6 +647,9 @@ static func _walk_on(grid: Grid, next: Dictionary, press: Vector2i) -> Variant:
 static func _step_off(grid: Grid, next: Dictionary, press: Vector2i) -> Variant:
 	var target: Vector2i = next["pos"] + press
 	var level: int = _feet(grid, next)
+	var hit: int = SausageRules.sausage_at(next["sausages"], target)
+	if hit >= 0 and hit != next["on"] and SausageRules.base(grid, next["sausages"][hit]) == level:
+		return _push_from_top(grid, next, hit, press)
 	var other: int = _top_at(grid, next["sausages"], target)
 	if other >= 0:
 		if not _can_ride(grid, next["sausages"], other, level):
@@ -654,6 +661,15 @@ static func _step_off(grid: Grid, next: Dictionary, press: Vector2i) -> Variant:
 		return null
 	next.erase("on")
 	next["pos"] = target
+	return next if _stands_clear(grid, next) else null
+
+
+## US-290: the sausage in the fork's tile lies at his feet's height (on a block, or on another
+## sausage). He stays on his sausage and pushes it one tile along his facing; it may drop.
+static func _push_from_top(grid: Grid, next: Dictionary, hit: int, press: Vector2i) -> Variant:
+	if SausageRules.push_hits_wall(grid, next["sausages"], hit, press):
+		return null
+	SausageRules.push(grid, next["sausages"], hit, press)
 	return next if _stands_clear(grid, next) else null
 
 

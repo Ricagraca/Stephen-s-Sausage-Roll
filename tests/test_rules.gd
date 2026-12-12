@@ -45,6 +45,7 @@ func _init() -> void:
 	_test_stack_more()
 	_test_stack_demo()
 	_test_sausage_on_block()
+	_test_push_from_top()
 	_test_no_climb_onto_stack()
 	_test_ladder_ride()
 	quit(1 if _failed else 0)
@@ -698,6 +699,46 @@ func _test_sausage_on_block() -> void:
 	var g2 := Grid.from_text("......\n......\n......\n\n000000\n000010\n000000")
 	var refused: Variant = Rules.try_move(g2, low, "forward")
 	_check(refused == null, "block: a sausage is not pushed up onto a block")
+
+
+## US-290: standing on a sausage, Stephen pushes one that lies at his feet's height.
+func _test_push_from_top() -> void:
+	var ridden: Dictionary = {"pos": Vector2i(0, 0), "horizontal": true}
+	var third: Dictionary = {"pos": Vector2i(2, 0), "horizontal": true}
+	var st: Dictionary = {
+		"pos": Vector2i(1, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [ridden, third],
+		"ride": true,
+		"on": 0,
+	}
+	var g := Grid.from_text("......\n\n001000")
+	var pushed: Variant = Rules.try_move(g, st, "forward")
+	_check(pushed != null, "push from top: pushes a sausage resting on a block")
+	_check(pushed != null and pushed.get("on", -1) == 0, "push from top: he stays on his sausage")
+	_check(pushed != null and pushed["pos"] == Vector2i(1, 0), "push from top: he does not move")
+	_check(
+		pushed != null and pushed["sausages"][1]["pos"] == Vector2i(3, 0),
+		"push from top: the sausage slides one tile"
+	)
+	_check(
+		pushed != null and SausageRules.base(g, pushed["sausages"][1]) == 0,
+		"push from top: it drops to the floor"
+	)
+	# A sausage lying on the floor is not pushed: its top is within reach, he mounts it.
+	var flat := Grid.from_text("......\n\n000000")
+	var mounted: Variant = Rules.try_move(flat, st, "forward")
+	_check(
+		mounted != null and mounted["sausages"][1]["pos"] == Vector2i(2, 0),
+		"push from top: a floor sausage stays where it is"
+	)
+	# Against the edge of the map the push is refused.
+	var edge := Grid.from_text(".....\n\n00010")
+	var far: Dictionary = st.duplicate(true)
+	far["sausages"][1]["pos"] = Vector2i(3, 0)
+	far["pos"] = Vector2i(2, 0)
+	far["sausages"][0]["pos"] = Vector2i(1, 0)
+	_check(Rules.try_move(edge, far, "forward") == null, "push from top: not into a wall")
 
 
 ## US-260: play() is try_move_player, except that the owner's step onto a grill is a grill touch.

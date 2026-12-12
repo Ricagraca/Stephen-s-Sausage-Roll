@@ -88,6 +88,12 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 
 `docs/block_demo.txt`, keys `www`, recorded in the real 3D view (Godot 4.8.0, Actions). `_test_sausage_on_block` in `tests/test_rules.gd` checks the same rule.
 
+## Pushing from the top of a sausage (US-290)
+- Standing on a sausage, Stephen's feet are one level above its floor. If the sausage in the tile in front of him lies at that height (resting on a block, or half on another sausage), the forward key pushes it one tile and he stays where he is on his own sausage.
+- It follows the usual push rules: not into a wall or off the map, and it drops to the floor if it no longer rests on the block (US-287).
+- A sausage lying on his own floor is not pushed: its top is within reach, so he mounts it as before.
+- `_test_push_from_top` in `tests/test_rules.gd` checks this.
+
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
 - A line at the very top starting with `@` switches a rule on. Only `@ride` exists (see "Standing on a sausage").
