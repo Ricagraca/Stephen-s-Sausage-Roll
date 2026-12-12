@@ -28,6 +28,8 @@ func _init() -> void:
 	var best: int = 0
 	var on_plat: int = 0
 	var ons: int = 0
+	var deep: String = ""
+	var deep_st: Dictionary = {}
 	var on_ex: String = ""
 	var moved: int = 0
 	var moved_ex: String = ""
@@ -64,6 +66,9 @@ func _init() -> void:
 			spots[s["pos"]] = true
 			if s.has("on"):
 				ons += 1
+				if (item[1] + k).length() > deep.length():
+					deep = item[1] + k
+					deep_st = s
 				if on_ex == "":
 					on_ex = item[1] + k
 			if s["sausages"] != start["sausages"] and moved_ex == "":
@@ -84,6 +89,7 @@ func _init() -> void:
 				sc = cur
 			buckets[mini(sc, 1999)].append([s, item[1] + k, item[2] + 1])
 	print("ONS ", ons, " ", on_ex, " MOVED ", moved, " ", moved_ex)
+	print("DEEP ", deep, " ", var_to_str(deep_st).replace("\n", " "))
 	print("SPOTS ", spots.size(), " ", spots.keys())
 	print("DIAG on_h1=", on_plat, " third_moved=", third_moved, " ex=", ex)
 	print("BASE best=", best, " states=", n)
