@@ -31,6 +31,8 @@ func _init() -> void:
 	var base: String = FileAccess.get_file_as_string("res://levels/level_30_frost_ferry.txt")
 	var parts: PackedStringArray = base.split("\n\n", false, 1)
 	var head: PackedStringArray = parts[0].split("\n")
+	print("SANITY 27 ", _solve(FileAccess.get_file_as_string("res://levels/level_27_cold_finger.txt")).length())
+	print("SANITY 28 ", _solve(FileAccess.get_file_as_string("res://levels/level_28_cold_trail.txt")).length())
 	var variants: Array = []
 	for y in range(1, head.size()):
 		for x in head[y].length():
@@ -44,7 +46,7 @@ func _init() -> void:
 	for v: Array in variants:
 		var text: String = "\n".join(v[0]) + "\n\n" + parts[1]
 		var sol: String = _solve(text)
-		if sol.length() >= 20:
+		if sol.length() >= 1:
 			var noladder: String = _solve(text.replace("R", "."))
 			print("OK ", v[1], " len=", sol.length(), " noladder=", noladder.length(), " ", sol)
 	print("DONE ", variants.size())
