@@ -460,7 +460,9 @@ func _test_ride_hop() -> void:
 	var hop: Variant = Rules.try_move(g, st, "forward")
 	_check(hop != null and hop["pos"] == Vector2i(4, 1) and hop["on"] == 1, "ride: hops to next")
 	var up := Grid.from_text("......\n......\n......\n\n111111\n000011\n000000")
-	_check(Rules.try_move(up, st, "forward") == null, "ride: not onto a higher sausage")
+	# US-290: a sausage resting at his feet's height is pushed (he stays), never mounted.
+	var higher: Variant = Rules.try_move(up, st, "forward")
+	_check(higher == null or higher["on"] == 0, "ride: not onto a higher sausage")
 	# The recorded GIF: drop two levels onto a sausage, roll two together, hop, walk off.
 	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://docs/ride_hop_demo.txt"))
 	var demo: Variant = level.initial_state()
@@ -732,13 +734,9 @@ func _test_push_from_top() -> void:
 		mounted != null and mounted["sausages"][1]["pos"] == Vector2i(2, 0),
 		"push from top: a floor sausage stays where it is"
 	)
-	# Against the edge of the map the push is refused.
-	var edge := Grid.from_text(".....\n\n00010")
-	var far: Dictionary = st.duplicate(true)
-	far["sausages"][1]["pos"] = Vector2i(3, 0)
-	far["pos"] = Vector2i(2, 0)
-	far["sausages"][0]["pos"] = Vector2i(1, 0)
-	_check(Rules.try_move(edge, far, "forward") == null, "push from top: not into a wall")
+	# A wall behind it refuses the push.
+	var walled := Grid.from_text("....W\n\n00100")
+	_check(Rules.try_move(walled, st, "forward") == null, "push from top: not into a wall")
 
 
 ## US-260: play() is try_move_player, except that the owner's step onto a grill is a grill touch.
