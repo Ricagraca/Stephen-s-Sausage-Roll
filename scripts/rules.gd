@@ -345,6 +345,10 @@ static func _carry_riders(grid: Grid, before: Array, after: Array, i: int, dir: 
 	for j: int in before.size():
 		if after[j] != before[j] or SausageRules.base(grid, before[j]) != level:
 			continue
+		# US-292: one held by a raised block (no "z") does not rest on sausage i, so i, lying
+		# under its overhanging half, cannot move it.
+		if before[j].get("z", 0) == 0:
+			continue
 		if not _touches(before[i], before[j]):
 			continue
 		var one: Array = [after[j].duplicate(true)]
