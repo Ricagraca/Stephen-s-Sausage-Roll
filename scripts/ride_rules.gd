@@ -4,6 +4,7 @@ extends RefCounted
 ## rolling on it, stepping off, and ladders climbed from it. Pure: data in, data out, like Rules.
 ## While he stands on one, state["on"] is that sausage's index.
 
+
 ## Forward step down onto a loose sausage whose top is at or below his feet (docs/rules.md,
 ## "Standing on a sausage"). He drops onto it if it is lower. Sets "on".
 static func mount(grid: Grid, state: Dictionary) -> Variant:

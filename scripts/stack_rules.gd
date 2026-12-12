@@ -3,6 +3,7 @@ extends RefCounted
 ## US-270: sausages lying on other sausages. Pure: data in, data out, like Rules.
 ## A sausage's "z" key is how many sausages it lies on (no key = on the ground).
 
+
 ## US-270: a sausage lying on one that moved goes along with it, unless a wall, higher ground
 ## or a sausage at its height is in the way (then it stays). Then every sausage settles on
 ## what is under it. False if a pushed sausage would enter higher ground, or drop off a ledge
