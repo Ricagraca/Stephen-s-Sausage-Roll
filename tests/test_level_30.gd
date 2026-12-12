@@ -1,13 +1,12 @@
 extends SceneTree
 ## Run: godot --headless --path . -s tests/test_level_30.gd
-## Level 30 is Cold Jag read from a video, and it is not solved yet.
-## This test only replays the best line found so far: it must stay legal and cook 8 of 12 sides.
+## Level 30 is Cold Jag. The line below was found by a search and cooks all three sausages:
+## Stephen climbs the ladder, walks over the pair and pushes the third off its block.
 
 ## One letter per action, the same keys the game uses.
 const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
-## Best line from a breadth-first search of 1.6 million states, which found no win.
-const BEST: String = "seseswqqweewqwwqsssesqweewewwqswewesewwwqqwwwqwqwesssssqwqessqww"
-const EXPECTED_COOKED: int = 8
+## Winning line, found by a search over the rules (US-290 push from the top of a sausage).
+const SOLUTION: String = "sesessseweqsewewqwwqqwwwwweewwwqqewwwqesqqwwewwweeeeseeeesewweweewqwwewww"
 
 
 func _init() -> void:
@@ -16,17 +15,12 @@ func _init() -> void:
 	)
 	var state: Dictionary = level.initial_state()
 	var ok := true
-	for key: String in BEST:
+	for key: String in SOLUTION:
 		var next: Variant = Rules.try_move(level.grid, state, KEYS[key])
 		if next == null or Rules.is_game_over(level.grid, next):
 			ok = false
 			break
 		state = next
-	var cooked: int = 0
-	for sausage: Dictionary in state["sausages"]:
-		for side: Array in sausage.get("cooked", SausageRules.new_cooked()):
-			for seg: int in side:
-				cooked += 1 if seg == 1 else 0
-	ok = ok and cooked == EXPECTED_COOKED and not Rules.is_won(state)
-	print(("PASS " if ok else "FAIL ") + "level 30 best line cooks %d sides" % cooked)
+	ok = ok and Rules.is_won(state)
+	print(("PASS " if ok else "FAIL ") + "level 30 is solved by the line")
 	quit(0 if ok else 1)
