@@ -88,6 +88,10 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 
 `docs/block_demo.txt`, keys `www`, recorded in the real 3D view (Godot 4.8.0, Actions). `_test_sausage_on_block` in `tests/test_rules.gd` checks the same rule.
 
+## A block holds its sausage (US-292)
+- A sausage resting on a raised block (US-287) is held by the block, not by the sausage under its overhanging half. Rolling or pushing that lower sausage does not move it; only a sausage lying on top of another one is carried along (US-260).
+- `_test_block_holds_sausage` in `tests/test_rules.gd` checks it.
+
 ## Pushing from the top of a sausage (US-290)
 - Standing on a sausage, Stephen's feet are one level above its floor. If the sausage in the tile in front of him lies at that height (resting on a block, or half on another sausage), the forward key pushes it one tile and he stays where he is on his own sausage.
 - It follows the usual push rules: not into a wall or off the map, and it drops to the floor if it no longer rests on the block (US-287).
