@@ -44,6 +44,7 @@ func _init() -> void:
 	_test_stack()
 	_test_stack_more()
 	_test_stack_demo()
+	_test_no_climb_onto_stack()
 	_test_ladder_ride()
 	quit(1 if _failed else 0)
 
@@ -709,6 +710,20 @@ func _test_ladder_ride() -> void:
 	var low_st: Variant = states[2].duplicate(true)
 	var turned: Variant = Rules.try_move(low.grid, low_st, "turn_left")
 	_check(turned != null and turned.has("on"), "ladder ride: not onto a one-level wall")
+
+
+## Stephen cannot walk along a sausage onto a half that another sausage lies on: that would be
+## climbing it. Only a ladder changes his floor.
+func _test_no_climb_onto_stack() -> void:
+	var g := Grid.from_text(".....\n.....\n.....")
+	var under: Dictionary = {"pos": Vector2i(1, 1), "horizontal": true}
+	var over: Dictionary = {"pos": Vector2i(2, 1), "horizontal": true, "z": 1}
+	var st: Dictionary = {"pos": Vector2i(1, 1), "facing": Vector2i.RIGHT, "on": 0, "ride": true}
+	st["sausages"] = [under, over]
+	_check(Rules.try_move(g, st, "forward") == null, "stack: no walking onto a covered half")
+	st["sausages"] = [under]
+	var free: Variant = Rules.try_move(g, st, "forward")
+	_check(free != null and free["pos"] == Vector2i(2, 1), "stack: walks along a free sausage")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

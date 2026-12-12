@@ -527,7 +527,10 @@ static func _stands_clear(grid: Grid, state: Dictionary) -> bool:
 	var level: int = _feet(grid, state)
 	var fork: Vector2i = fork_tile(state["pos"], state["facing"])
 	var in_other: bool = _fork_hits(grid, state["sausages"], fork, level, state.get("on", -1))
-	return not _blocks_fork(grid, level, fork) and not in_other
+	# He cannot stand where another sausage lies at his height: walking along a sausage onto a
+	# half that a second one lies on would be climbing it.
+	var inside: bool = _fork_hits(grid, state["sausages"], state["pos"], level, state.get("on", -1))
+	return not _blocks_fork(grid, level, fork) and not in_other and not inside
 
 
 ## True if a fork held at height `level` hits a sausage on `tile` (other than `on`, the one he
