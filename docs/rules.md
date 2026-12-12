@@ -50,12 +50,10 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - **Rolling:** `forward` and `backward` across the sausage roll it one tile the OPPOSITE way and carry Stephen with it, so the press means "move relative to the sausage" (as in the original: press opposite to where you want to go). It flips (cooks the other side) and shoves other sausages like a normal push, so with two sausages side by side he rolls both together (US-269). A sausage never changes level, so it cannot be rolled up a ledge. Refused if the sausage would hit a wall, or the fork would land in another sausage at its height or in higher ground.
 - **Walking along it:** pressing along the sausage's own axis moves him one tile. Onto its other half he stays on; past the end he steps off onto free grass level with him (never down to the floor the sausage lies on), or onto the next sausage if its top is at or below his feet (US-269). So: roll it, turn to face along it, walk off.
 - **No climbing from a sausage:** the only way to change floor is a ladder, from the ground. Standing on a sausage, the turn key never climbs a ladder (the US-271 idea was withdrawn).
-- Not in this version: a sausage on his head.
 
 ![Stephen drops two levels onto a sausage, rolls two together, hops onto a third and walks off](ride-hop-3d.gif)
 
 `docs/ride_hop_demo.txt`, keys `wssqwwww` (US-269), recorded in the real 3D view (Godot 4.7.2, Actions) with the one-level-per-sausage height of US-265 (#266). The last test in `_test_ride_hop` replays the same keys.
-
 
 ## Stacked sausages (US-270)
 - A sausage may lie on top of other sausages. It then has `"z"`: how many levels it lies above the ground of its tile (`SausageRules.base` = ground + `z`). Without a stack there is no `"z"`, so other states are unchanged.
@@ -71,6 +69,8 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 ![A sausage is pushed off the ledge onto another; Stephen climbs down and pushes the stack](stack-3d.gif)
 
 `docs/stack_demo.txt`, keys `wewwqwwqww`, recorded in the real 3D view (Godot 4.7.2, Actions) with the one-level-per-sausage height of US-265 (#266). `_test_stack_demo` in `tests/test_rules.gd` replays the same keys.
+
+- Not in this version: a sausage on his head.
 
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.

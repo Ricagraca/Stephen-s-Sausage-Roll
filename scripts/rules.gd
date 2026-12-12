@@ -175,6 +175,20 @@ static func try_move_player(grid: Grid, state: Dictionary, player: int, action: 
 	return next
 
 
+## One action of one player, the way the game view plays it: a step of the fork owner onto a
+## grill is a grill touch (never a plain step), everything else is try_move_player. player 0 uses
+## "forward", "backward", "turn_left", "turn_right"; player 1 uses "right", "down", "left", "up".
+## Returns the new state or null. Pure, so tests and networking can replay recorded actions.
+static func play(grid: Grid, state: Dictionary, player: int, action: String) -> Variant:
+	var steps: bool = action == "forward" or action == "backward"
+	var dir: int = 1 if action == "forward" else -1
+	if player == 0 and steps and not state.has("on"):
+		var owner_grid: Grid = grid_for_owner(grid, state)
+		if steps_onto_grill(owner_grid, state["pos"], state["facing"], dir):
+			return grill_touch(owner_grid, state, action)
+	return try_move_player(grid, state, player, action)
+
+
 ## Applies one action to a game state and returns the NEW state, or null if not allowed.
 ## state = {pos: Vector2i, facing: Vector2i, sausages: Array of {pos, horizontal}}.
 ## A sausage dict may also hold "stabbed": true once the fork has pinned it against a wall.
