@@ -173,8 +173,8 @@ Each level has a solution in `tests/level_solutions.txt`, replayed with the real
 The 3D view draws the same state as the 2D view, with a voxel sausage that shows how each half is cooked.
 
 ## Project layout
-- `scripts/`: pure game rules (`rules.gd`, `sausage_rules.gd`, `grid.gd`, `level_loader.gd`)
-  and the shared colours (`palette.gd`).
+- `scripts/`: pure game rules (`rules.gd`, `ride_rules.gd`, `stack_rules.gd`, `sausage_rules.gd`,
+  `grid.gd`, `level_loader.gd`) and the shared colours (`palette.gd`).
   Data in, data out; no nodes, input or rendering, which keeps undo, tests and networking simple.
 - `scenes/`: scenes that only draw state and forward input, each `.tscn` next to its `.gd`
   (`level_view`, `level_view_3d`, `stephen`, `sausage`, `level_select`, `lobby`, `main`).
