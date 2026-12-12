@@ -132,6 +132,11 @@ is held and stabbed instead of rolling.
 
 ![The partner holds a sausage so the fork can stab it](docs/two-players-3d.gif)
 
+Level 29 ([`levels/level_29_two_cooks.txt`](levels/level_29_two_cooks.txt)) uses every mechanic with two
+players: seven sausages in six rooms. Its recorded solution is replayed by `tests/test_level_29.gd`.
+
+![Level 29 played by two players](docs/level-29-3d.gif)
+
 The game view does not draw the partner yet (#125): in this GIF he is drawn by the recording
 script, and every move goes through `Rules.try_move_player`.
 

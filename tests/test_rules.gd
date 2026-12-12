@@ -503,6 +503,7 @@ func _test_two_players() -> void:
 	beside["partner"] = Vector2i(0, 1)
 	_check(Rules.try_move_player(g, beside, 1, "up") == null, "duo: nor onto the owner")
 	_test_partner_stab()
+	_test_play()
 
 
 func _test_partner_stab() -> void:
@@ -600,6 +601,19 @@ func _test_sunk_untouchable() -> void:
 	var next: Variant = Rules.try_move(g, st, "forward")
 	_check(next != null and next["pos"] == Vector2i(4, 0), "sunk: Stephen still steps")
 	_check(next != null and next["sausages"] == [sau], "sunk: the fork does not touch it")
+
+
+## US-260: play() is try_move_player, except that the owner's step onto a grill is a grill touch.
+func _test_play() -> void:
+	var g := Grid.from_text("....\n.#..")
+	var st: Dictionary = {"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT, "sausages": []}
+	st["partner"] = Vector2i(3, 0)
+	var touch: Variant = Rules.play(g, st, 0, "forward")
+	_check(touch != null and touch["pos"] == Vector2i(0, 1), "play: grill step is a touch")
+	_check(Rules.try_move_player(g, st, 0, "forward") == null, "play: a plain step is refused")
+	var moved: Variant = Rules.play(g, st, 1, "left")
+	_check(moved != null and moved["partner"] == Vector2i(2, 0), "play: the partner walks")
+	_check(Rules.play(g, st, 1, "forward") == null, "play: the partner has no fork actions")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:
