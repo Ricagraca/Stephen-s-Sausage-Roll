@@ -34,6 +34,7 @@ func _init() -> void:
 	var moved: int = 0
 	var moved_ex: String = ""
 	var spots: Dictionary = {}
+	var first: Dictionary = {}
 	var ti: int = 0
 	for q: int in start["sausages"].size():
 		if start["sausages"][q]["pos"].y == 1:
@@ -64,6 +65,9 @@ func _init() -> void:
 			n += 1
 			var d: int = _done(s)
 			spots[s["pos"]] = true
+			if (s["pos"] == Vector2i(12, 4) or s["pos"] == Vector2i(11, 4)) and not s.has("on"):
+				if not first.has(s["pos"]):
+					first[s["pos"]] = item[1] + k
 			if s.has("on"):
 				ons += 1
 				if (item[1] + k).length() > deep.length():
@@ -90,6 +94,7 @@ func _init() -> void:
 			buckets[mini(sc, 1999)].append([s, item[1] + k, item[2] + 1])
 	print("ONS ", ons, " ", on_ex, " MOVED ", moved, " ", moved_ex)
 	print("DEEP ", deep, " ", var_to_str(deep_st).replace("\n", " "))
+	print("PLAT ", first)
 	print("SPOTS ", spots.size(), " ", spots.keys())
 	print("DIAG on_h1=", on_plat, " third_moved=", third_moved, " ex=", ex)
 	print("BASE best=", best, " states=", n)
