@@ -49,7 +49,8 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - **Turning (US-263):** he can turn on top of the sausage, with the same room rules as on the ground at his real height: the corner the fork sweeps and its new tile must be free of walls, higher ground and sausages at the fork's height. The fork may hang over the sausage he stands on, and over any sausage lying lower than his feet (US-269). This is how he faces along it to walk off.
 - **Rolling:** `forward` and `backward` across the sausage roll it one tile the OPPOSITE way and carry Stephen with it, so the press means "move relative to the sausage" (as in the original: press opposite to where you want to go). It flips (cooks the other side) and shoves other sausages like a normal push, so with two sausages side by side he rolls both together (US-269). A sausage never changes level, so it cannot be rolled up a ledge. Refused if the sausage would hit a wall, or the fork would land in another sausage at its height or in higher ground.
 - **Walking along it:** pressing along the sausage's own axis moves him one tile. Onto its other half he stays on; past the end he steps off onto free grass level with him (never down to the floor the sausage lies on), or onto the next sausage if its top is at or below his feet (US-269). So: roll it, turn to face along it, walk off.
-- Not in this version: a sausage on his head, ladders while on a sausage.
+- **No climbing from a sausage:** the only way to change floor is a ladder, from the ground. Standing on a sausage, the turn key never climbs a ladder (the US-271 idea was withdrawn).
+- Not in this version: a sausage on his head.
 
 ![Stephen drops two levels onto a sausage, rolls two together, hops onto a third and walks off](ride-hop-3d.gif)
 
