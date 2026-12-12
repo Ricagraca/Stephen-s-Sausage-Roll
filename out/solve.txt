@@ -1,4 +1,3 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-BASE best=0/12 states=1186
-BEST_KEYS 
+DONE tried=71 found=0
