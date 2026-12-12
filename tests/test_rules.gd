@@ -45,6 +45,7 @@ func _init() -> void:
 	_test_stack_more()
 	_test_stack_demo()
 	_test_sausage_on_block()
+	_test_push_from_top()
 	_test_no_climb_onto_stack()
 	_test_ladder_ride()
 	quit(1 if _failed else 0)
@@ -459,7 +460,9 @@ func _test_ride_hop() -> void:
 	var hop: Variant = Rules.try_move(g, st, "forward")
 	_check(hop != null and hop["pos"] == Vector2i(4, 1) and hop["on"] == 1, "ride: hops to next")
 	var up := Grid.from_text("......\n......\n......\n\n111111\n000011\n000000")
-	_check(Rules.try_move(up, st, "forward") == null, "ride: not onto a higher sausage")
+	# US-290: a sausage resting at his feet's height is pushed (he stays), never mounted.
+	var higher: Variant = Rules.try_move(up, st, "forward")
+	_check(higher == null or higher["on"] == 0, "ride: not onto a higher sausage")
 	# The recorded GIF: drop two levels onto a sausage, roll two together, hop, walk off.
 	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://docs/ride_hop_demo.txt"))
 	var demo: Variant = level.initial_state()
@@ -698,6 +701,42 @@ func _test_sausage_on_block() -> void:
 	var g2 := Grid.from_text("......\n......\n......\n\n000000\n000010\n000000")
 	var refused: Variant = Rules.try_move(g2, low, "forward")
 	_check(refused == null, "block: a sausage is not pushed up onto a block")
+
+
+## US-290: standing on a sausage, Stephen pushes one that lies at his feet's height.
+func _test_push_from_top() -> void:
+	var ridden: Dictionary = {"pos": Vector2i(0, 0), "horizontal": true}
+	var third: Dictionary = {"pos": Vector2i(2, 0), "horizontal": true}
+	var st: Dictionary = {
+		"pos": Vector2i(1, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [ridden, third],
+		"ride": true,
+		"on": 0,
+	}
+	var g := Grid.from_text("......\n\n001000")
+	var pushed: Variant = Rules.try_move(g, st, "forward")
+	_check(pushed != null, "push from top: pushes a sausage resting on a block")
+	_check(pushed != null and pushed.get("on", -1) == 0, "push from top: he stays on his sausage")
+	_check(pushed != null and pushed["pos"] == Vector2i(1, 0), "push from top: he does not move")
+	_check(
+		pushed != null and pushed["sausages"][1]["pos"] == Vector2i(3, 0),
+		"push from top: the sausage slides one tile"
+	)
+	_check(
+		pushed != null and SausageRules.base(g, pushed["sausages"][1]) == 0,
+		"push from top: it drops to the floor"
+	)
+	# A sausage lying on the floor is not pushed: its top is within reach, he mounts it.
+	var flat := Grid.from_text("......\n\n000000")
+	var mounted: Variant = Rules.try_move(flat, st, "forward")
+	_check(
+		mounted != null and mounted["sausages"][1]["pos"] == Vector2i(2, 0),
+		"push from top: a floor sausage stays where it is"
+	)
+	# A wall behind it refuses the push.
+	var walled := Grid.from_text("....W\n\n00100")
+	_check(Rules.try_move(walled, st, "forward") == null, "push from top: not into a wall")
 
 
 ## US-260: play() is try_move_player, except that the owner's step onto a grill is a grill touch.
