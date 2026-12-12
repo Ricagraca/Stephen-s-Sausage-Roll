@@ -745,9 +745,7 @@ func _test_block_holds_sausage() -> void:
 	var g := Grid.from_text("......\n......\n......\n\n000000\n001000\n000000")
 	var low: Dictionary = {"pos": Vector2i(1, 0), "horizontal": true}
 	var held: Dictionary = {"pos": Vector2i(2, 0), "horizontal": false}
-	var st: Dictionary = {
-		"pos": Vector2i(4, 0), "facing": Vector2i.LEFT, "sausages": [low, held]
-	}
+	var st: Dictionary = {"pos": Vector2i(4, 0), "facing": Vector2i.LEFT, "sausages": [low, held]}
 	_check(SausageRules.base(g, held) == 1, "held: the block holds it")
 	var moved: Variant = Rules.try_move(g, st, "forward")
 	_check(moved != null, "held: the lower sausage can be pushed")
