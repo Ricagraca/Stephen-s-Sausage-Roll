@@ -27,6 +27,7 @@ func _init() -> void:
 	var cur: int = 0
 	var best: int = 0
 	var on_plat: int = 0
+	var spots: Dictionary = {}
 	var ti: int = 0
 	for q: int in start["sausages"].size():
 		if start["sausages"][q]["pos"].y == 1:
@@ -56,6 +57,7 @@ func _init() -> void:
 			seen[h] = true
 			n += 1
 			var d: int = _done(s)
+			spots[s["pos"]] = true
 			if level.grid.get_elevation(s["pos"]) == 1 and not s.has("on"):
 				on_plat += 1
 			if s["sausages"][ti]["pos"] != start["sausages"][ti]["pos"]:
@@ -69,6 +71,7 @@ func _init() -> void:
 			if sc < cur:
 				sc = cur
 			buckets[mini(sc, 1999)].append([s, item[1] + k, item[2] + 1])
+	print("SPOTS ", spots.size(), " ", spots.keys())
 	print("DIAG on_h1=", on_plat, " third_moved=", third_moved, " ex=", ex)
 	print("BASE best=", best, " states=", n)
 	print("BEST_KEYS ", best_keys)
