@@ -44,6 +44,7 @@ func _init() -> void:
 	_test_stack()
 	_test_stack_more()
 	_test_stack_demo()
+	_test_sausage_on_block()
 	_test_no_climb_onto_stack()
 	_test_ladder_ride()
 	quit(1 if _failed else 0)
@@ -672,6 +673,31 @@ func _test_stack_demo() -> void:
 	_check(st != null and st["sausages"][1]["pos"] == Vector2i(5, 4), "stack: demo pushes T")
 	_check(st["sausages"][0]["pos"] == Vector2i(5, 4), "stack: demo carries the top one")
 	_check(st["sausages"][0].get("z", 0) == 1, "stack: demo top stays on top")
+
+
+## US-287: a sausage may rest with one half on a raised block, and drops when pushed off it.
+func _test_sausage_on_block() -> void:
+	var g := Grid.from_text("......\n......\n......\n\n001100\n000000\n000000")
+	var sausage: Dictionary = {"pos": Vector2i(1, 0), "horizontal": true}
+	var st: Dictionary = {
+		"pos": Vector2i(3, 0), "facing": Vector2i.LEFT, "sausages": [sausage.duplicate()]
+	}
+	_check(SausageRules.base(g, st["sausages"][0]) == 1, "block: one half on the block holds it")
+	var pushed: Variant = Rules.try_move(g, st, "forward")
+	_check(pushed != null, "block: Stephen on the block pushes it")
+	_check(pushed["sausages"][0]["pos"] == Vector2i(0, 0), "block: it slides off the block")
+	_check(SausageRules.base(g, pushed["sausages"][0]) == 0, "block: it dropped to the floor")
+	_check(not pushed["sausages"][0].has("z"), "block: no z is kept after the drop")
+	# From the floor it is pushed along as usual, but never up onto a block.
+	var low: Dictionary = {
+		"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT, "sausages": [sausage.duplicate()]
+	}
+	low["sausages"][0]["pos"] = Vector2i(1, 1)
+	var along: Variant = Rules.try_move(g, low, "forward")
+	_check(along != null and along["sausages"][0]["pos"] == Vector2i(2, 1), "block: floor push")
+	var g2 := Grid.from_text("......\n......\n......\n\n000000\n000110\n000000")
+	var refused: Variant = Rules.try_move(g2, low, "forward")
+	_check(refused == null, "block: a sausage is not pushed up onto a block")
 
 
 ## US-260: play() is try_move_player, except that the owner's step onto a grill is a grill touch.
