@@ -4,3 +4,7 @@ SCRIPT ERROR: Compile Error: Identifier not found: Events
 SCRIPT ERROR: Compile Error: Identifier not found: Audio
 FAIL ride: not onto a higher sausage
 FAIL push from top: not into a wall
+SCRIPT ERROR: Compile Error: Identifier not found: Events
+SCRIPT ERROR: Compile Error: Identifier not found: Events
+SCRIPT ERROR: Compile Error: Identifier not found: Events
+SCRIPT ERROR: Compile Error: Identifier not found: Audio
