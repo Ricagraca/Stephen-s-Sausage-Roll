@@ -84,6 +84,10 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - It cannot be pushed up onto a block: higher ground under either half still refuses the push.
 - A sausage lying flat and fully on the floor still never drops; only one that hangs (halves on different heights) may fall.
 
+![Stephen pushes a sausage that rests half on a block; it drops to the floor and rolls onto the grill](block-drop-3d.gif)
+
+`docs/block_demo.txt`, keys `www`, recorded in the real 3D view (Godot 4.8.0, Actions). `_test_sausage_on_block` in `tests/test_rules.gd` checks the same rule.
+
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
 - A line at the very top starting with `@` switches a rule on. Only `@ride` exists (see "Standing on a sausage").
