@@ -677,10 +677,10 @@ func _test_stack_demo() -> void:
 
 ## US-287: a sausage may rest with one half on a raised block, and drops when pushed off it.
 func _test_sausage_on_block() -> void:
-	var g := Grid.from_text("......\n......\n......\n\n001100\n000000\n000000")
+	var g := Grid.from_text("......\n......\n......\n\n001110\n000000\n000000")
 	var sausage: Dictionary = {"pos": Vector2i(1, 0), "horizontal": true}
 	var st: Dictionary = {
-		"pos": Vector2i(3, 0), "facing": Vector2i.LEFT, "sausages": [sausage.duplicate()]
+		"pos": Vector2i(4, 0), "facing": Vector2i.LEFT, "sausages": [sausage.duplicate()]
 	}
 	_check(SausageRules.base(g, st["sausages"][0]) == 1, "block: one half on the block holds it")
 	var pushed: Variant = Rules.try_move(g, st, "forward")
@@ -692,10 +692,10 @@ func _test_sausage_on_block() -> void:
 	var low: Dictionary = {
 		"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT, "sausages": [sausage.duplicate()]
 	}
-	low["sausages"][0]["pos"] = Vector2i(1, 1)
+	low["sausages"][0]["pos"] = Vector2i(2, 1)
 	var along: Variant = Rules.try_move(g, low, "forward")
-	_check(along != null and along["sausages"][0]["pos"] == Vector2i(2, 1), "block: floor push")
-	var g2 := Grid.from_text("......\n......\n......\n\n000000\n000110\n000000")
+	_check(along != null and along["sausages"][0]["pos"] == Vector2i(3, 1), "block: floor push")
+	var g2 := Grid.from_text("......\n......\n......\n\n000000\n000010\n000000")
 	var refused: Variant = Rules.try_move(g2, low, "forward")
 	_check(refused == null, "block: a sausage is not pushed up onto a block")
 
