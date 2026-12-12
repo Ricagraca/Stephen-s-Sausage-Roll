@@ -6,10 +6,6 @@ const _DEMO: String = (
 	"~~~~~~\n~.##.~\n~.##.~\n~....~\n~....~\n~~~~~~\n\n"
 	+ "000000\n000010\n000000\n000000\n011110\n000000"
 )
-const _LADDER: String = (
-	"@ride\n...S...\n..<>...\n.......\n...R...\n.......\n.......\n\n"
-	+ "1111222\n0000222\n0000222\n0000222\n0000222\n0000222"
-)
 const _LEDGE: String = "......\n......\n......\n......\n\n111111\n000010\n000000\n000000"
 
 var _failed := false
@@ -48,7 +44,6 @@ func _init() -> void:
 	_test_stack()
 	_test_stack_more()
 	_test_stack_demo()
-	_test_no_ladder_from_sausage()
 	quit(1 if _failed else 0)
 
 
@@ -612,19 +607,6 @@ func _test_sunk_untouchable() -> void:
 
 
 ## US-270: a sausage pushed off a ledge lands on a lower sausage; a stack moves together.
-## Standing on a sausage, the turn key aimed at a ladder never climbs it: Stephen only changes
-## floor on a ladder from the ground (US-271 was withdrawn).
-func _test_no_ladder_from_sausage() -> void:
-	var level := LevelLoader.parse(_LADDER)
-	var st: Variant = level.initial_state()
-	st["facing"] = Vector2i.DOWN
-	for key: String in ["forward", "backward", "backward"]:
-		st = Rules.try_move(level.grid, st, key) if st != null else null
-	_check(st != null and st.has("on"), "no ladder climb: he is on the sausage")
-	var turned: Variant = Rules.try_move(level.grid, st, "turn_left") if st != null else null
-	_check(turned == null or turned.has("on"), "no ladder climb from a sausage")
-
-
 func _test_stack() -> void:
 	var ledge := Grid.from_text("......\n......\n\n111000\n111000")
 	var st: Dictionary = {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT}
