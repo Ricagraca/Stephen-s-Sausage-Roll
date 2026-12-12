@@ -89,13 +89,9 @@ func _text(ped: String, blocks: String, sx: int) -> String:
 
 
 func _init() -> void:
-	for ped: String in ["A", "B"]:
-		for blocks: String in ["E", "W", "N"]:
-			for sx: int in [5, 6, 7]:
-				var t: String = _text(ped, blocks, sx)
-				var res: String = _solve(t, 120000)
-				print("VAR ", ped, blocks, sx, " -> ", res, " best=", best, " states=", states, " keys=", best_keys)
-				if res.begins_with("SOLVED"):
-					print(t)
+	var t: String = _text("B", "N", 5)
+	var res: String = _solve(t, 1600000)
+	print("VAR BN5 -> ", res, " best=", best, " states=", states, " keys=", best_keys)
+	print(t)
 	print("DONE")
 	quit(0)

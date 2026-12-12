@@ -30,7 +30,7 @@ jobs:
             echo "$f exit=$? $(grep -c FAIL /tmp/t.log)" >> out/tests.txt
             grep FAIL /tmp/t.log >> out/fails.txt || true
           done
-          timeout 800 godot --headless --path . -s tmp_record/var.gd > out/var.txt 2>&1 || true
+          timeout 1500 godot --headless --path . -s tmp_record/var.gd > out/var.txt 2>&1 || true
           while read -r nn file sol; do
             rm -rf /tmp/frames && mkdir -p /tmp/frames
             timeout 400 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . \
