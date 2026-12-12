@@ -1,30 +1,51 @@
 extends SceneTree
 
+const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
 
-func _init() -> void:
-	var path: String = "res://levels/level_30_frost_ferry.txt"
-	var level := LevelLoader.parse(FileAccess.get_file_as_string(path))
-	var keys: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
+
+func _solve(text: String) -> String:
+	var level := LevelLoader.parse(text)
+	if level == null:
+		return "BAD"
 	var start: Dictionary = level.initial_state()
 	var seen: Dictionary = {var_to_str(start): true}
 	var frontier: Array = [[start, ""]]
-	var depth: int = 0
-	while not frontier.is_empty() and depth < 80 and seen.size() < 3000000:
+	while not frontier.is_empty() and seen.size() < 150000:
 		var nxt: Array = []
 		for item: Array in frontier:
-			for k: String in keys:
-				var s: Variant = Rules.try_move(level.grid, item[0], keys[k])
+			for k: String in KEYS:
+				var s: Variant = Rules.try_move(level.grid, item[0], KEYS[k])
 				if s == null or Rules.is_game_over(level.grid, s):
 					continue
 				if Rules.is_won(s):
-					print("SOLVED ", item[1] + k, " len=", item[1].length() + 1)
-					quit(0)
-					return
+					return item[1] + k
 				var h: String = var_to_str(s)
 				if not seen.has(h):
 					seen[h] = true
 					nxt.append([s, item[1] + k])
 		frontier = nxt
-		depth += 1
-	print("NONE depth=", depth, " states=", seen.size())
-	quit(1)
+	return ""
+
+
+func _init() -> void:
+	var base: String = FileAccess.get_file_as_string("res://levels/level_30_frost_ferry.txt")
+	var parts: PackedStringArray = base.split("\n\n", false, 1)
+	var head: PackedStringArray = parts[0].split("\n")
+	var variants: Array = []
+	for y in range(1, head.size()):
+		for x in head[y].length():
+			var c: String = head[y][x]
+			if c in ".#W":
+				for n: String in [".", "#", "W", "R"]:
+					if n != c:
+						var rows: PackedStringArray = head.duplicate()
+						rows[y] = rows[y].substr(0, x) + n + rows[y].substr(x + 1)
+						variants.append([rows, "%d,%d %s->%s" % [x, y, c, n]])
+	for v: Array in variants:
+		var text: String = "\n".join(v[0]) + "\n\n" + parts[1]
+		var sol: String = _solve(text)
+		if sol.length() >= 20:
+			var noladder: String = _solve(text.replace("R", "."))
+			print("OK ", v[1], " len=", sol.length(), " noladder=", noladder.length(), " ", sol)
+	print("DONE ", variants.size())
+	quit(0)
