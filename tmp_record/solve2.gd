@@ -1,0 +1,60 @@
+extends SceneTree
+
+const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
+const CAP: int = 1100000
+const W: int = 5
+
+
+func _done(state: Dictionary) -> int:
+	var n: int = 0
+	for sa: Dictionary in state["sausages"]:
+		for side: Array in sa.get("cooked", SausageRules.new_cooked()):
+			for lv: int in side:
+				if lv == 1:
+					n += 1
+	return n
+
+
+func _init() -> void:
+	var text: String = FileAccess.get_file_as_string(OS.get_cmdline_user_args()[0])
+	var level := LevelLoader.parse(text)
+	var start: Dictionary = level.initial_state()
+	var seen: Dictionary = {var_to_str(start): true}
+	var buckets: Array = []
+	for i in 2000:
+		buckets.append([])
+	buckets[W * 12].append([start, "", 0])
+	var cur: int = 0
+	var best: int = 0
+	var best_keys: String = ""
+	var n: int = 1
+	while n < CAP:
+		while cur < 2000 and buckets[cur].is_empty():
+			cur += 1
+		if cur >= 2000:
+			break
+		var item: Array = buckets[cur].pop_back()
+		for k: String in KEYS:
+			var s: Variant = Rules.try_move(level.grid, item[0], KEYS[k])
+			if s == null or Rules.is_game_over(level.grid, s):
+				continue
+			if Rules.is_won(s):
+				print("SOLVED ", item[1] + k)
+				quit(0)
+				return
+			var h: String = var_to_str(s)
+			if seen.has(h):
+				continue
+			seen[h] = true
+			n += 1
+			var d: int = _done(s)
+			if d > best:
+				best = d
+				best_keys = item[1] + k
+			var sc: int = item[2] + 1 + W * (12 - d)
+			if sc < cur:
+				sc = cur
+			buckets[mini(sc, 1999)].append([s, item[1] + k, item[2] + 1])
+	print("BASE best=", best, " states=", n)
+	print("BEST_KEYS ", best_keys)
+	quit(0)
