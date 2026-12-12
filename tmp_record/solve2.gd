@@ -1,7 +1,7 @@
 extends SceneTree
 
 const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
-const CAP: int = 700000
+const CAP: int = 1100000
 const W: int = 5
 
 
