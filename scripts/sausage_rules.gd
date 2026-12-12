@@ -25,11 +25,27 @@ static func sausage_at(sausages: Array, tile: Vector2i, skip: int = -1) -> int:
 	return found
 
 
-## Height of the floor a sausage lies on (US-270): the ground of its tile plus "z", how many
-## levels it lies above that ground, on top of other sausages. "z" is only stored when not 0,
-## so states without stacks look exactly as before.
+## Ground under a sausage (US-287): the highest of its two tiles. One half on a raised block is
+## enough to hold it up, so the other half may hang over lower ground at the same height.
+static func ground(grid: Grid, s: Dictionary) -> int:
+	var top: int = 0
+	for tile: Vector2i in sausage_tiles(s):
+		top = maxi(top, grid.get_elevation(tile))
+	return top
+
+
+## True if its two halves lie over ground of different heights: it rests on a block and one
+## half overhangs (US-287). Only such a sausage may drop to the floor when it is pushed off.
+static func hangs(grid: Grid, s: Dictionary) -> bool:
+	var tiles: Array[Vector2i] = sausage_tiles(s)
+	return grid.get_elevation(tiles[0]) != grid.get_elevation(tiles[1])
+
+
+## Height of the floor a sausage lies on (US-270): the ground under it (see ground) plus "z",
+## how many levels it lies above that ground, on top of other sausages. "z" is only stored when
+## not 0, so states without stacks look exactly as before.
 static func base(grid: Grid, s: Dictionary) -> int:
-	return grid.get_elevation(s["pos"]) + s.get("z", 0)
+	return ground(grid, s) + s.get("z", 0)
 
 
 ## Index of the sausage covering tile whose floor is at height `level`, or -1.
