@@ -9,6 +9,7 @@ const LEVELS_DIR: String = "res://levels/"
 const KEYS: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
 
 var _failed := false
+var _checked: int = 0
 
 
 func _init() -> void:
@@ -17,7 +18,9 @@ func _init() -> void:
 			continue
 		var parts: PackedStringArray = line.strip_edges().split(" ", false)
 		_check_level(parts[0], parts[1])
-	quit(1 if _failed else 0)
+	# A missing or empty solutions file must not pass by checking nothing.
+	print("%d levels replayed" % _checked)
+	quit(1 if _failed or _checked == 0 else 0)
 
 
 ## Plays the keys from the level's start; every move must be allowed and the last one must win.
@@ -37,3 +40,4 @@ func _check_level(file: String, solution: String) -> void:
 	var where: String = "" if ok else " (stopped at move %d)" % moves
 	print(("PASS " if ok else "FAIL ") + file + " solution wins" + where)
 	_failed = _failed or not ok
+	_checked += 1
