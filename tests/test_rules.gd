@@ -44,6 +44,7 @@ func _init() -> void:
 	_test_stack()
 	_test_stack_more()
 	_test_stack_demo()
+	_test_ladder_ride()
 	quit(1 if _failed else 0)
 
 
@@ -683,6 +684,31 @@ func _test_play() -> void:
 	var moved: Variant = Rules.play(g, st, 1, "left")
 	_check(moved != null and moved["partner"] == Vector2i(2, 0), "play: the partner walks")
 	_check(Rules.play(g, st, 1, "forward") == null, "play: the partner has no fork actions")
+
+
+## US-271 and the recorded GIF: drop onto the sausage, roll it onto the ladder's tile, climb
+## the two-level wall, walk, come back down onto the sausage and roll it away.
+func _test_ladder_ride() -> void:
+	var text := FileAccess.get_file_as_string("res://docs/ladder_ride_demo.txt")
+	var level := LevelLoader.parse(text)
+	var st: Variant = level.initial_state()
+	st["facing"] = Vector2i.DOWN  # The level text cannot put the fork (F) on a sausage.
+	var keys: Dictionary = {"w": "forward", "s": "backward", "q": "turn_left", "e": "turn_right"}
+	var states: Array = []
+	for key: String in "wssqwsew":
+		st = Rules.try_move(level.grid, st, keys[key]) if st != null else null
+		states.append(st)
+	var up: Variant = states[3]
+	_check(up != null and up["pos"] == Vector2i(4, 3), "ladder ride: climbs to two levels up")
+	_check(up != null and not up.has("on") and up["facing"] == Vector2i.DOWN, "ladder ride: off it")
+	var down: Variant = states[6]
+	_check(down != null and down["pos"] == Vector2i(3, 3), "ladder ride: climbs back down")
+	_check(down != null and down.get("on", -1) == 0, "ladder ride: onto the sausage")
+	_check(st != null and st["pos"] == Vector2i(3, 2), "ladder ride: and rolls it away")
+	var low := LevelLoader.parse(text.replace("222", "111"))
+	var low_st: Variant = states[2].duplicate(true)
+	var turned: Variant = Rules.try_move(low.grid, low_st, "turn_left")
+	_check(turned != null and turned.has("on"), "ladder ride: not onto a one-level wall")
 
 
 func _sau(x: int, y: int, horizontal: bool) -> Dictionary:

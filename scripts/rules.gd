@@ -201,6 +201,10 @@ static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		var mounted: Variant = _mount(grid, state)
 		if mounted != null:
 			return mounted
+	if state.get("ride", false) and (action == "turn_left" or action == "turn_right"):
+		var down: Variant = _ladder_down(grid, state, -1 if action == "turn_left" else 1)
+		if down != null:
+			return down
 	# Loose sausages below Stephen, or sunk, are out of his reach: the rules run without them.
 	var level: int = grid.get_elevation(state["pos"])
 	var reach: Array = []
@@ -539,7 +543,9 @@ static func _fork_hits(grid: Grid, sausages: Array, tile: Vector2i, level: int, 
 ## One step while standing on a sausage: turn, roll it (across), or walk on it / off it (along).
 static func _ride(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if action == "turn_left" or action == "turn_right":
-		return _turn_on(grid, state, -1 if action == "turn_left" else 1)
+		var dir: int = -1 if action == "turn_left" else 1
+		var up: Variant = _ladder_up(grid, state, dir)
+		return up if up != null else _turn_on(grid, state, dir)
 	if action != "forward" and action != "backward":
 		return null
 	var press: Vector2i = state["facing"] * (1 if action == "forward" else -1)
@@ -549,6 +555,43 @@ static func _ride(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if press == axis or press == -axis:
 		return _walk_on(grid, state.duplicate(true), press)
 	return _roll(grid, state, press)
+
+
+## US-271: standing on a sausage that lies on a ladder's tile, the turn key aimed at the ladder
+## climbs it: he goes up onto the ground it leads to, one level above his feet, and keeps his
+## facing. The sausage stays. Only from a sausage can such a two-level wall be climbed.
+static func _ladder_up(grid: Grid, state: Dictionary, dir: int) -> Variant:
+	var side: Vector2i = state["pos"] + turn(state["facing"], dir)
+	if grid.get_ladder(state["pos"]) != side - state["pos"]:
+		return null
+	if grid.get_elevation(side) != _feet(grid, state) + 1:
+		return null
+	if grid.get_tile(side) != Grid.Tile.GRASS or _top_at(grid, state["sausages"], side) >= 0:
+		return null
+	var next: Dictionary = state.duplicate(true)
+	next.erase("on")
+	next["pos"] = side
+	return next if _stands_clear(grid, next) else null
+
+
+## US-271: the way back. With the fork to the side, the turn key aimed at a ladder below him
+## climbs down onto the sausage lying on the ladder's tile, if its top is one level below
+## his feet. He keeps his facing and stands on it ("on").
+static func _ladder_down(grid: Grid, state: Dictionary, dir: int) -> Variant:
+	var side: Vector2i = state["pos"] + turn(state["facing"], dir)
+	if grid.get_ladder(side) != state["pos"] - side:
+		return null
+	var i: int = _top_at(grid, state["sausages"], side)
+	if i < 0 or SausageRules.stabbed_index(state["sausages"]) >= 0:
+		return null
+	if not _can_ride(grid, state["sausages"], i, grid.get_elevation(state["pos"])):
+		return null
+	if SausageRules.base(grid, state["sausages"][i]) + 2 != grid.get_elevation(state["pos"]):
+		return null
+	var next: Dictionary = state.duplicate(true)
+	next["pos"] = side
+	next["on"] = i
+	return next if _stands_clear(grid, next) else null
 
 
 ## Turns the fork on top of the sausage (that is how he faces along it to walk off). Like on
