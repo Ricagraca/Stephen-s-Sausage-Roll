@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Format check + lint for all GDScript files. Used locally and by CI.
-# Setup once:  pip install "gdtoolkit==4.*"
+# Setup once:  pip install "gdtoolkit==4.5.*"
 # Auto-fix formatting:  bash .github/scripts/check.sh --fix
 set -euo pipefail
 

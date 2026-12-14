@@ -11,7 +11,7 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 4. Verify before every push, and report which of these ran (and which could not):
    - `bash .github/scripts/check.sh` (gdformat + gdlint; CI runs the same). If `gdformat` is missing, say so.
    - Headless parse of the whole project: `godot --headless --path . --quit`, no errors.
-   - Every test: `godot --headless --path . -s tests/test_<name>.gd` for each file in `tests/`.
+   - Every test: `GODOT=<godot console exe> bash .github/scripts/run_tests.sh` (CI runs the same).
    - Godot is not on PATH; use `~/Downloads/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64/*_console.exe`.
    - Do not paste full output back.
 5. Commit, push, open a PR with `gh pr create` using the PR template. Body has `Closes #<issue>`.
@@ -44,7 +44,7 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 ## Godot conventions (official style guide + best practices)
 - Folders: `scripts/` = pure logic only (no Node, no `extends Node*`). A script that extends a Node
   lives next to its `.tscn` in `scenes/` with the same name (`stephen.tscn` + `stephen.gd`).
-  Existing `scripts/sausage.gd` and `scripts/stephen.gd` are Node scripts; move them in their own PR.
+  Colours shared by the 2D and 3D views live in `scripts/palette.gd` (constants only).
 - One concept per file; rules for a thing go in `<thing>_rules.gd`, drawing in the node script.
 - File order inside a script: `class_name`, `extends`, doc comment, signals, enums, constants,
   `@export`, public vars, private vars (`_x`), `_ready`/`_process` callbacks, public funcs, private funcs.
@@ -58,6 +58,7 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
   valid when files are moved or renamed. Never commit `.godot/`.
 - Tests: pure rules are tested headless with `-s tests/test_*.gd`; anything needing autoloads is a
   small test scene run with `res://tests/<name>.tscn`. Every bug fix adds a regression test.
+  A new one-player level adds one line to `tests/level_solutions.txt`, not a new script.
 - Signals/functions/vars: `snake_case`; enum names `PascalCase`, enum values `UPPER_SNAKE`.
 
 ## GDScript style
@@ -69,4 +70,5 @@ The owner wants to UNDERSTAND every line: keep changes small and explain them.
 
 ## Commands
 - Check (format + lint): `bash .github/scripts/check.sh`
+- Tests: `bash .github/scripts/run_tests.sh`
 - Run game: open in Godot editor (F5). Headless import: `godot --headless --path . --import`

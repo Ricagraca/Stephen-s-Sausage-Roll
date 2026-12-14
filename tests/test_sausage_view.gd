@@ -41,6 +41,6 @@ func _check_sausage(view: Node, index: int) -> void:
 		. albedo_color
 	)
 	var tag: String = "sausage %d (horizontal=%s)" % [index, data["horizontal"]]
-	var ok: bool = color == Sausage.COOKED_COLOR
+	var ok: bool = color == Palette.COOKED_COLOR
 	print(("PASS " if ok else "FAIL ") + tag + ": segment 0 block")
 	_failed = _failed or not ok

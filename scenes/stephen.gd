@@ -14,6 +14,22 @@ var _angle: float = 0.0
 var _tween: Tween
 
 
+func _ready() -> void:
+	_angle = Vector2(facing).angle()
+	# Sausages are added after Stephen, so without this they would cover his fork.
+	z_index = 1
+
+
+func _draw() -> void:
+	# Node origin is the tile's top-left corner, so the tile centre is half a tile away.
+	var centre := Vector2(TILE_SIZE, TILE_SIZE) / 2.0
+	draw_circle(centre, TILE_SIZE * 0.3, Color(0.95, 0.8, 0.2))
+	draw_line(centre, centre + Vector2.from_angle(_angle) * TILE_SIZE * 0.4, Color.BLACK, 4.0)
+	# Fork: a bar filling the tile in front, drawn along the (tweened) angle so it swings.
+	var dir := Vector2.from_angle(_angle)
+	draw_line(centre + dir * TILE_SIZE * 0.5, centre + dir * TILE_SIZE * 1.4, Color.GRAY, 6.0)
+
+
 ## Turns 90 degrees (dir -1 left, 1 right). Returns false if rejected or still animating.
 func try_turn(grid: Grid, dir: int) -> bool:
 	if _tween != null and _tween.is_running():
@@ -103,19 +119,3 @@ func _snap_to_tile() -> void:
 func _set_angle(angle: float) -> void:
 	_angle = angle
 	queue_redraw()
-
-
-func _ready() -> void:
-	_angle = Vector2(facing).angle()
-	# Sausages are added after Stephen, so without this they would cover his fork.
-	z_index = 1
-
-
-func _draw() -> void:
-	# Node origin is the tile's top-left corner, so the tile centre is half a tile away.
-	var centre := Vector2(TILE_SIZE, TILE_SIZE) / 2.0
-	draw_circle(centre, TILE_SIZE * 0.3, Color(0.95, 0.8, 0.2))
-	draw_line(centre, centre + Vector2.from_angle(_angle) * TILE_SIZE * 0.4, Color.BLACK, 4.0)
-	# Fork: a bar filling the tile in front, drawn along the (tweened) angle so it swings.
-	var dir := Vector2.from_angle(_angle)
-	draw_line(centre + dir * TILE_SIZE * 0.5, centre + dir * TILE_SIZE * 1.4, Color.GRAY, 6.0)
