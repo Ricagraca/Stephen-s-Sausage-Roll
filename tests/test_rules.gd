@@ -44,6 +44,9 @@ func _init() -> void:
 	_test_stack()
 	_test_stack_more()
 	_test_stack_demo()
+	_test_sausage_on_block()
+	_test_push_from_top()
+	_test_block_holds_sausage()
 	_test_no_climb_onto_stack()
 	_test_ladder_ride()
 	quit(1 if _failed else 0)
@@ -458,7 +461,9 @@ func _test_ride_hop() -> void:
 	var hop: Variant = Rules.try_move(g, st, "forward")
 	_check(hop != null and hop["pos"] == Vector2i(4, 1) and hop["on"] == 1, "ride: hops to next")
 	var up := Grid.from_text("......\n......\n......\n\n111111\n000011\n000000")
-	_check(Rules.try_move(up, st, "forward") == null, "ride: not onto a higher sausage")
+	# US-290: a sausage resting at his feet's height is pushed (he stays), never mounted.
+	var higher: Variant = Rules.try_move(up, st, "forward")
+	_check(higher == null or higher["on"] == 0, "ride: not onto a higher sausage")
 	# The recorded GIF: drop two levels onto a sausage, roll two together, hop, walk off.
 	var level := LevelLoader.parse(FileAccess.get_file_as_string("res://docs/ride_hop_demo.txt"))
 	var demo: Variant = level.initial_state()
@@ -672,6 +677,98 @@ func _test_stack_demo() -> void:
 	_check(st != null and st["sausages"][1]["pos"] == Vector2i(5, 4), "stack: demo pushes T")
 	_check(st["sausages"][0]["pos"] == Vector2i(5, 4), "stack: demo carries the top one")
 	_check(st["sausages"][0].get("z", 0) == 1, "stack: demo top stays on top")
+
+
+## US-287: a sausage may rest with one half on a raised block, and drops when pushed off it.
+func _test_sausage_on_block() -> void:
+	var g := Grid.from_text("......\n......\n......\n\n001110\n000000\n000000")
+	var sausage: Dictionary = {"pos": Vector2i(1, 0), "horizontal": true}
+	var st: Dictionary = {
+		"pos": Vector2i(4, 0), "facing": Vector2i.LEFT, "sausages": [sausage.duplicate()]
+	}
+	_check(SausageRules.base(g, st["sausages"][0]) == 1, "block: one half on the block holds it")
+	var pushed: Variant = Rules.try_move(g, st, "forward")
+	_check(pushed != null, "block: Stephen on the block pushes it")
+	_check(pushed["sausages"][0]["pos"] == Vector2i(0, 0), "block: it slides off the block")
+	_check(SausageRules.base(g, pushed["sausages"][0]) == 0, "block: it dropped to the floor")
+	_check(not pushed["sausages"][0].has("z"), "block: no z is kept after the drop")
+	# From the floor it is pushed along as usual, but never up onto a block.
+	var low: Dictionary = {
+		"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT, "sausages": [sausage.duplicate()]
+	}
+	low["sausages"][0]["pos"] = Vector2i(2, 1)
+	var along: Variant = Rules.try_move(g, low, "forward")
+	_check(along != null and along["sausages"][0]["pos"] == Vector2i(3, 1), "block: floor push")
+	var g2 := Grid.from_text("......\n......\n......\n\n000000\n000010\n000000")
+	var refused: Variant = Rules.try_move(g2, low, "forward")
+	_check(refused == null, "block: a sausage is not pushed up onto a block")
+
+
+## US-290: standing on a sausage, Stephen pushes one that lies at his feet's height.
+func _test_push_from_top() -> void:
+	var ridden: Dictionary = {"pos": Vector2i(0, 0), "horizontal": true}
+	var third: Dictionary = {"pos": Vector2i(2, 0), "horizontal": true}
+	var st: Dictionary = {
+		"pos": Vector2i(1, 0),
+		"facing": Vector2i.RIGHT,
+		"sausages": [ridden, third],
+		"ride": true,
+		"on": 0,
+	}
+	var g := Grid.from_text("......\n\n001000")
+	var pushed: Variant = Rules.try_move(g, st, "forward")
+	_check(pushed != null, "push from top: pushes a sausage resting on a block")
+	_check(pushed != null and pushed.get("on", -1) == 0, "push from top: he stays on his sausage")
+	_check(pushed != null and pushed["pos"] == Vector2i(1, 0), "push from top: he does not move")
+	_check(
+		pushed != null and pushed["sausages"][1]["pos"] == Vector2i(3, 0),
+		"push from top: the sausage slides one tile"
+	)
+	_check(
+		pushed != null and SausageRules.base(g, pushed["sausages"][1]) == 0,
+		"push from top: it drops to the floor"
+	)
+	# A sausage lying on the floor is not pushed: its top is within reach, he mounts it.
+	var flat := Grid.from_text("......\n\n000000")
+	var mounted: Variant = Rules.try_move(flat, st, "forward")
+	_check(
+		mounted != null and mounted["sausages"][1]["pos"] == Vector2i(2, 0),
+		"push from top: a floor sausage stays where it is"
+	)
+	# A wall behind it refuses the push.
+	var walled := Grid.from_text("....W\n\n00100")
+	_check(Rules.try_move(walled, st, "forward") == null, "push from top: not into a wall")
+
+
+## US-292: a sausage held by a block is not moved by one rolling under its overhanging half.
+func _test_block_holds_sausage() -> void:
+	var g := Grid.from_text("......\n......\n......\n\n000000\n001000\n000000")
+	var low: Dictionary = {"pos": Vector2i(1, 0), "horizontal": true}
+	var held: Dictionary = {"pos": Vector2i(2, 0), "horizontal": false}
+	var st: Dictionary = {"pos": Vector2i(4, 0), "facing": Vector2i.LEFT, "sausages": [low, held]}
+	_check(SausageRules.base(g, held) == 1, "held: the block holds it")
+	var moved: Variant = Rules.try_move(g, st, "forward")
+	_check(moved != null, "held: the lower sausage can be pushed")
+	_check(
+		moved != null and moved["sausages"][0]["pos"] == Vector2i(0, 0),
+		"held: the lower sausage slid"
+	)
+	_check(
+		moved != null and moved["sausages"][1]["pos"] == Vector2i(2, 0),
+		"held: the sausage on the block does not move"
+	)
+	# A sausage lying on another sausage is still carried along (US-260).
+	var flat := Grid.from_text("......\n......\n......")
+	var under: Dictionary = {"pos": Vector2i(1, 1), "horizontal": true}
+	var rider: Dictionary = {"pos": Vector2i(1, 1), "horizontal": true, "z": 1}
+	var st2: Dictionary = {
+		"pos": Vector2i(4, 1), "facing": Vector2i.LEFT, "sausages": [under, rider]
+	}
+	var pushed: Variant = Rules.try_move(flat, st2, "forward")
+	_check(
+		pushed != null and pushed["sausages"][1]["pos"] == Vector2i(0, 1),
+		"held: a sausage lying on another is still carried"
+	)
 
 
 ## US-260: play() is try_move_player, except that the owner's step onto a grill is a grill touch.

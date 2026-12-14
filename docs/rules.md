@@ -62,7 +62,7 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 
 ## Stacked sausages (US-270)
 - A sausage may lie on top of other sausages. It then has `"z"`: how many levels it lies above the ground of its tile (`SausageRules.base` = ground + `z`). Without a stack there is no `"z"`, so other states are unchanged.
-- **Landing on top:** a sausage pushed off a ledge over a sausage lying one level lower stays at its height, on top of it. Pushed off a ledge onto bare ground is still refused: only a sausage lying on others can fall.
+- **Landing on top:** a sausage pushed off a ledge over a sausage lying one level lower stays at its height, on top of it. Pushed off a ledge onto bare ground: see "Resting on a block" below.
 - **Pushing:** a push only shoves sausages at the same height. With a stack, Stephen's fork pushes the bottom one (the one at his height).
 - **Carried along:** when a sausage moves, the ones lying on it slide along with it (their up side stays). If a wall, higher ground or a sausage at their height is in the way, they stay where they are.
 - **Falling:** after every move each sausage rests on the highest thing under either half (one half is enough). A sausage that was lying on others and has nothing left under it falls down to it.
@@ -76,6 +76,27 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 `docs/stack_demo.txt`, keys `wewwqwwqww`, recorded in the real 3D view (Godot 4.7.2, Actions) with the one-level-per-sausage height of US-265 (#266). `_test_stack_demo` in `tests/test_rules.gd` replays the same keys.
 
 - Not in this version: a sausage on his head.
+
+## Resting on a block (US-287)
+- A sausage rests on the highest of its two tiles (`SausageRules.ground`), so one half on a raised block is enough: the other half hangs over lower ground at the block's height. A level can start like that: put `^`/`v` or `<>` over a raised tile and a lower one in the height map. No new character is needed.
+- Stephen pushes it only from the height of the block, like any sausage at that height.
+- **Dropping:** pushed so that no half is on the block any more, the sausage falls to the floor (one level or more, no `"z"` kept). This holds for any raised tile, not only walls.
+- It cannot be pushed up onto a block: higher ground under either half still refuses the push.
+- A sausage lying flat and fully on the floor still never drops; only one that hangs (halves on different heights) may fall.
+
+![Stephen pushes a sausage that rests half on a block; it drops to the floor and rolls onto the grill](block-drop-3d.gif)
+
+`docs/block_demo.txt`, keys `www`, recorded in the real 3D view (Godot 4.8.0, Actions). `_test_sausage_on_block` in `tests/test_rules.gd` checks the same rule.
+
+## A block holds its sausage (US-292)
+- A sausage resting on a raised block (US-287) is held by the block, not by the sausage under its overhanging half. Rolling or pushing that lower sausage does not move it; only a sausage lying on top of another one is carried along (US-260).
+- `_test_block_holds_sausage` in `tests/test_rules.gd` checks it.
+
+## Pushing from the top of a sausage (US-290)
+- Standing on a sausage, Stephen's feet are one level above its floor. If the sausage in the tile in front of him lies at that height (resting on a block, or half on another sausage), the forward key pushes it one tile and he stays where he is on his own sausage.
+- It follows the usual push rules: not into a wall or off the map, and it drops to the floor if it no longer rests on the block (US-287).
+- A sausage lying on his own floor is not pushed: its top is within reach, so he mounts it as before.
+- `_test_push_from_top` in `tests/test_rules.gd` checks this.
 
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.

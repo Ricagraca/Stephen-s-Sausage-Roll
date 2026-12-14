@@ -282,10 +282,14 @@ static func _wrong_height(grid: Grid, state: Dictionary, next: Dictionary) -> bo
 	var level: int = RideRules.push_level(grid, state)
 	var climbing: bool = RideRules.push_level(grid, next) != level
 	var carried: int = SausageRules.stabbed_index(state["sausages"])
+	# US-290: from the top of a sausage that stays put, his fork reaches one level higher.
+	var on: int = state.get("on", -1)
+	var from_top: bool = on >= 0 and state["sausages"][on] == next["sausages"][on]
 	for i: int in state["sausages"].size():
 		var before: Dictionary = state["sausages"][i]
 		if i != carried and before != next["sausages"][i]:
-			if climbing or SausageRules.base(grid, before) != level:
+			var base: int = SausageRules.base(grid, before)
+			if climbing or (base != level and not (from_top and base == level + 1)):
 				return true
 	return carried >= 0 and _bad_carry(grid, state, next, carried)
 

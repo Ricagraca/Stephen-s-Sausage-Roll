@@ -27,6 +27,10 @@ static func _carry_riders(grid: Grid, before: Array, after: Array, i: int, dir: 
 	for j: int in before.size():
 		if after[j] != before[j] or SausageRules.base(grid, before[j]) != level:
 			continue
+		# US-292: one held by a raised block (no "z") does not rest on sausage i, so i, lying
+		# under its overhanging half, cannot move it.
+		if before[j].get("z", 0) == 0:
+			continue
 		if not _touches(before[i], before[j]):
 			continue
 		var one: Array = [after[j].duplicate(true)]
@@ -52,7 +56,8 @@ static func _rider_blocked(
 ## Lets sausage `i` rest on the highest thing under either half: ground, or the top of another
 ## sausage. One half resting is enough, so it may hang over an edge. It keeps the height it
 ## had before the move unless nothing holds it there; then it falls (only if it was lying on
-## sausages). False if it would be inside higher ground or a ground sausage would drop.
+## sausages, or resting on a block, US-287). False if it would be inside higher ground or a
+## ground sausage would drop.
 static func _settle(grid: Grid, before: Array, after: Array, below: Array, i: int) -> bool:
 	var level: int = SausageRules.base(grid, before[i])
 	var rest: int = -1
@@ -66,7 +71,8 @@ static func _settle(grid: Grid, before: Array, after: Array, below: Array, i: in
 				var top: int = SausageRules.base(grid, other) + 1
 				if top <= level:
 					rest = maxi(rest, top)
-	if rest < level and before[i].get("z", 0) == 0:
+	# A ground sausage never drops, except one resting on a block with a half overhanging (US-287).
+	if rest < level and before[i].get("z", 0) == 0 and not SausageRules.hangs(grid, before[i]):
 		return false
 	_set_base(grid, after[i], rest)
 	return true
@@ -74,7 +80,7 @@ static func _settle(grid: Grid, before: Array, after: Array, below: Array, i: in
 
 ## Stores the height `level` of sausage `s` as "z" above the ground of its tile (0 = no key).
 static func _set_base(grid: Grid, s: Dictionary, level: int) -> void:
-	var z: int = level - grid.get_elevation(s["pos"])
+	var z: int = level - SausageRules.ground(grid, s)
 	if z == 0:
 		s.erase("z")
 	else:
