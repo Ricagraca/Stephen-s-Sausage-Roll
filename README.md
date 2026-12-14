@@ -194,7 +194,7 @@ An optional block of digits (0-9) after a blank line gives each tile's height. S
 
 ## Local setup
 1. Install Godot 4.x (same version as `GODOT_VERSION` in `.github/workflows/ci.yml`).
-2. Install the GDScript tools: `pip install "gdtoolkit==4.*"`
+2. Install the GDScript tools: `pip install "gdtoolkit==4.5.*"`
 3. Check code: `bash .github/scripts/check.sh` (add `--fix` to auto-format)
 4. Run every test: `bash .github/scripts/run_tests.sh` (set `GODOT=/path/to/godot` if it is not on PATH).
    One file: `godot --headless --path . -s tests/test_rules.gd`
