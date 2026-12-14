@@ -106,17 +106,24 @@ static func cook_initial(grid: Grid, sausages: Array) -> void:
 
 
 ## True if pushing sausage `index` one tile along `dir` would put it, or a sausage it shoves
-## along, on a wall tile. Read-only: the sausages are not changed.
+## along, on a wall tile, or roll it sideways into higher ground when `ledges` (US-287).
+## Read-only: the sausages are not changed.
 ## Only sausages at the same height are shoved; a lower one is passed over (US-270).
-static func push_hits_wall(grid: Grid, sausages: Array, index: int, dir: Vector2i) -> bool:
+static func push_hits_wall(
+	grid: Grid, sausages: Array, index: int, dir: Vector2i, ledges: bool = true
+) -> bool:
 	var level: int = base(grid, sausages[index])
 	var moved: Dictionary = sausages[index].duplicate()
 	moved["pos"] = moved["pos"] + dir
 	for tile in sausage_tiles(moved):
 		if grid.get_tile(tile) == Grid.Tile.WALL:
 			return true
+		# US-287: rolled sideways into higher ground, it is held like by a wall, so the fork
+		# stabs it. Pushed end-on into higher ground stays refused, as before.
+		if ledges and grid.get_elevation(tile) > level and _rolls(sausages[index], dir):
+			return true
 		var other: int = sausage_at_level(grid, sausages, tile, level, index)
-		if other >= 0 and push_hits_wall(grid, sausages, other, dir):
+		if other >= 0 and push_hits_wall(grid, sausages, other, dir, ledges):
 			return true
 	return false
 
@@ -158,3 +165,9 @@ static func push(grid: Grid, sausages: Array, index: int, dir: Vector2i) -> void
 		if other >= 0:
 			push(grid, sausages, other, dir)
 	sausages[index] = moved
+
+
+## True if a push along `dir` rolls sausage `s` (sideways to its length) instead of sliding it.
+static func _rolls(s: Dictionary, dir: Vector2i) -> bool:
+	var axis: Vector2i = Vector2i.RIGHT if s["horizontal"] else Vector2i.DOWN
+	return dir != axis and dir != -axis

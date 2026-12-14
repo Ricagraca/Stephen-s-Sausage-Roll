@@ -5,10 +5,11 @@ extends RefCounted
 ## While he stands on one, state["on"] is that sausage's index.
 
 
-## Forward step down onto a loose sausage whose top is at or below his feet (docs/rules.md,
-## "Standing on a sausage"). He drops onto it if it is lower. Sets "on".
-static func mount(grid: Grid, state: Dictionary) -> Variant:
-	var ahead: Vector2i = Rules.step(state["pos"], state["facing"], 1)
+## Step down onto a loose sausage whose top is at or below his feet (docs/rules.md,
+## "Standing on a sausage"). He drops onto it if it is lower. Sets "on". `dir` is 1 for a
+## forward step, -1 for a backward one (US-287: backing onto it keeps the fork behind clear).
+static func mount(grid: Grid, state: Dictionary, dir: int = 1) -> Variant:
+	var ahead: Vector2i = Rules.step(state["pos"], state["facing"], dir)
 	var i: int = _top_at(grid, state["sausages"], ahead)
 	if SausageRules.stabbed_index(state["sausages"]) >= 0:
 		return null
@@ -89,7 +90,22 @@ static func move(grid: Grid, state: Dictionary, action: String) -> Variant:
 		axis = Vector2i.RIGHT
 	if press == axis or press == -axis:
 		return _walk_on(grid, state.duplicate(true), press)
-	return _roll(grid, state, press)
+	var rolled: Variant = _roll(grid, state, press)
+	if rolled == null and _roll_blocked(grid, state, press):
+		# US-287: the sausage cannot roll, so it holds still and he walks across it: onto the
+		# next sausage (top at or below his feet) or ground level with him.
+		return _step_off(grid, state.duplicate(true), press)
+	return rolled
+
+
+## True if the sausage he stands on cannot roll against `press`: a wall (or, sideways, higher
+## ground) stops it, or the rolled sausages would have to climb (US-287).
+static func _roll_blocked(grid: Grid, state: Dictionary, press: Vector2i) -> bool:
+	if SausageRules.push_hits_wall(grid, state["sausages"], state["on"], -press):
+		return true
+	var after: Array = state["sausages"].duplicate(true)
+	SausageRules.push(grid, after, state["on"], -press)
+	return _climbs(grid, state["sausages"], after)
 
 
 ## US-271: standing on a sausage that lies on a ladder's tile, the turn key aimed at the ladder
@@ -135,12 +151,23 @@ static func ladder_down(grid: Grid, state: Dictionary, dir: int) -> Variant:
 static func _turn_on(grid: Grid, state: Dictionary, dir: int) -> Variant:
 	var facing: Vector2i = Rules.turn(state["facing"], dir)
 	var level: int = _feet(grid, state)
-	for tile: Vector2i in [state["pos"] + state["facing"] + facing, state["pos"] + facing]:
+	var next: Dictionary = state.duplicate(true)
+	var corner: Vector2i = state["pos"] + state["facing"] + facing
+	# US-287: like on the ground, the swinging fork pushes a sausage lying at its height: on
+	# the corner towards the new facing, on the new fork tile in the turn direction.
+	for pair: Array in [[corner, facing], [state["pos"] + facing, Rules.turn(facing, dir)]]:
+		var tile: Vector2i = pair[0]
 		if Rules.blocks_fork(grid, level, tile):
 			return null
-		if _fork_hits(grid, state["sausages"], tile, level, state["on"]):
+		var hit: int = SausageRules.sausage_at_level(
+			grid, next["sausages"], tile, level, next["on"]
+		)
+		if hit >= 0:
+			if SausageRules.push_hits_wall(grid, next["sausages"], hit, pair[1]):
+				return null
+			SausageRules.push(grid, next["sausages"], hit, pair[1])
+		if _fork_hits(grid, next["sausages"], tile, level, next["on"]):
 			return null
-	var next: Dictionary = state.duplicate(true)
 	next["facing"] = facing
 	return next
 
@@ -153,9 +180,13 @@ static func _roll(grid: Grid, state: Dictionary, press: Vector2i) -> Variant:
 	var next: Dictionary = state.duplicate(true)
 	SausageRules.push(grid, next["sausages"], state["on"], -press)
 	next["pos"] = state["pos"] - press
-	if _climbs(grid, state["sausages"], next["sausages"]) or not _stands_clear(grid, next):
+	if _climbs(grid, state["sausages"], next["sausages"]):
 		return null
-	return next
+	# US-287: check his room only after the sausages lying on the rolled ones were carried
+	# along, or he would collide with where they were.
+	var settled: Dictionary = next.duplicate(true)
+	StackRules.stack(grid, state["sausages"], settled["sausages"], [])
+	return next if _stands_clear(grid, settled) else null
 
 
 ## Walking along the sausage Stephen stands on: to its other half, or off the end.
