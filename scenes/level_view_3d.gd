@@ -36,6 +36,9 @@ const SAUSAGE_HALF_MESH: Mesh = preload("res://assets/models/sausage_half.obj")
 const WATER_HEIGHT: float = 0.1
 ## Seconds a step or turn takes; input is ignored until it ends (same idea as the 2D view).
 const STEP_TIME: float = 0.15
+## Rings of water drawn outside the map: off the map is water in the rules (Grid.get_tile),
+## so the view shows it too, and the camera never sees the void.
+const WATER_MARGIN: int = 8
 
 @export var level_path: String = "res://levels/level_01.txt"
 
@@ -55,8 +58,8 @@ func _ready() -> void:
 		push_error("LevelView3D: %s is malformed" % level_path)
 		return
 	grid = level.grid
-	for y: int in grid.height:
-		for x: int in grid.width:
+	for y: int in range(-WATER_MARGIN, grid.height + WATER_MARGIN):
+		for x: int in range(-WATER_MARGIN, grid.width + WATER_MARGIN):
 			var tile: Grid.Tile = grid.get_tile(Vector2i(x, y))
 			# Water sits lower than land so the island reads as raised ground.
 			var h: float = 0.1 if tile == Grid.Tile.WATER else GROUND_HEIGHT
