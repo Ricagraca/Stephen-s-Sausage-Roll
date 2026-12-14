@@ -117,7 +117,10 @@ func _test_elevation() -> void:
 	var flat := {"pos": Vector2i(0, 1), "facing": Vector2i.RIGHT, "sausages": [_sau(2, 1, false)]}
 	_check(Rules.try_move(g, flat, "forward") != null, "sausage pushed on flat ground")
 	var up := {"pos": Vector2i(0, 0), "facing": Vector2i.RIGHT, "sausages": [_sau(2, 0, false)]}
-	_check(Rules.try_move(g, up, "forward") == null, "sausage cannot be pushed up")
+	# Rolled into higher ground it is held like by a wall: never pushed up, the fork stabs it.
+	var pinned: Variant = Rules.try_move(g, up, "forward")
+	var stays: bool = pinned != null and pinned["sausages"][0]["pos"] == Vector2i(2, 0)
+	_check(stays and pinned["sausages"][0].get("stabbed", false), "sausage cannot be pushed up")
 
 
 func _test_fork() -> void:
@@ -426,7 +429,10 @@ func _test_ride() -> void:
 
 func _test_ride_more(g: Grid, on: Dictionary) -> void:
 	var walled := Grid.from_text("......\n......\n..W...\n......\n\n111111\n000010\n000000\n000000")
-	_check(Rules.try_move(walled, on, "backward") == null, "ride: no rolling into a wall")
+	# It never rolls into the wall; he may walk across it instead.
+	var blocked: Variant = Rules.try_move(walled, on, "backward")
+	var held: bool = blocked == null or blocked["sausages"][0]["pos"] == on["sausages"][0]["pos"]
+	_check(held, "ride: no rolling into a wall")
 	var corner := Grid.from_text("......\n......\n...W..\n......\n\n111111\n000010\n000000\n000000")
 	_check(Rules.try_move(corner, on, "turn_left") == null, "ride: no turning into a wall")
 	var other: Dictionary = on.duplicate(true)

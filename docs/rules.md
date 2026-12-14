@@ -98,6 +98,29 @@ Off by default: a level (or test) switches it on with `"ride": true` in the stat
 - A sausage lying on his own floor is not pushed: its top is within reach, so he mounts it as before.
 - `_test_push_from_top` in `tests/test_rules.gd` checks this.
 
+## Cold Jag rules (US-287)
+Level 30, Cold Jag, needs five changes. They only matter where the old rules refused a move, so
+every other level's solution still wins (`tests/level_solutions.txt`).
+- **Backing onto a sausage:** with `@ride`, the backward key also steps onto a sausage behind him,
+  like the forward key does in front. His fork then stays on the ground ahead, clear of a sausage
+  that would block a forward step.
+- **Turning on a sausage pushes:** standing on a sausage, the swinging fork pushes a sausage at its
+  height, the same way as on the ground (corner towards the new facing, then the new fork tile in
+  the turn direction), instead of refusing the turn.
+- **Rolling with a rider:** when he rolls the sausage he stands on and a sausage lying on top of
+  the rolled ones is carried along, his room is checked after that carry, not before.
+- **Walking across a blocked sausage:** if the sausage under him cannot roll (a wall or higher
+  ground stops it, or it would have to climb), he walks across it instead: onto the next sausage
+  or onto ground level with him.
+- **Ledges hold a rolled sausage:** a sausage pushed sideways (rolling) into higher ground is held
+  like by a wall, so the fork stabs it. Pushed end-on (through its short end) into higher ground
+  it is still refused. Backing away with a stabbed sausage against a ledge slides it off the fork,
+  like against a wall; not while he climbs a ladder, or while he holds it up over lower ground.
+- The fork is never inside a sausage it has not stabbed: `tests/test_fork_never_inside_sausage.gd`
+  walks every level and checks it. `tests/test_ledge_stab.gd` checks the ledge rules.
+
+![Level 30, Cold Jag, solved](level-30-3d.gif)
+
 ## Level file extras (US-124)
 - `P` on the map is where the second Stephen (the partner, no fork) starts. At most one.
 - A line at the very top starting with `@` switches a rule on. Only `@ride` exists (see "Standing on a sausage").

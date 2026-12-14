@@ -198,8 +198,9 @@ static func play(grid: Grid, state: Dictionary, player: int, action: String) -> 
 static func try_move(grid: Grid, state: Dictionary, action: String) -> Variant:
 	if state.has("on"):
 		return _try_reachable(grid, state, action)
-	if state.get("ride", false) and action == "forward":
-		var mounted: Variant = RideRules.mount(grid, state)
+	# US-287: he may also back onto a sausage, so his fork stays clear of what is ahead.
+	if state.get("ride", false) and (action == "forward" or action == "backward"):
+		var mounted: Variant = RideRules.mount(grid, state, 1 if action == "forward" else -1)
 		if mounted != null:
 			return mounted
 	if state.get("ride", false) and (action == "turn_left" or action == "turn_right"):
@@ -330,9 +331,16 @@ static func _move(grid: Grid, state: Dictionary, action: String) -> Variant:
 			return null
 		# Stepping back pushes a sausage behind him away, the same way a forward step does.
 		var carried: int = SausageRules.stabbed_index(state["sausages"])
+		# A ledge only takes the sausage off while he stays on one height (not on a ladder)
+		# and the sausage lies on that same height (not held up over lower ground).
+		var here: int = grid.get_elevation(state["pos"])
+		var level_walk: bool = grid.get_elevation(back) == here
+		if carried >= 0:
+			level_walk = level_walk and SausageRules.base(grid, state["sausages"][carried]) == here
+		var dir: Vector2i = -state["facing"]
 		if (
 			carried >= 0
-			and SausageRules.push_hits_wall(grid, state["sausages"], carried, -state["facing"])
+			and SausageRules.push_hits_wall(grid, state["sausages"], carried, dir, level_walk)
 		):
 			# Dragged into a wall: the sausage stays and slides off the fork.
 			next["sausages"][carried].erase("stabbed")
