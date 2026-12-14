@@ -11,6 +11,18 @@ const GROUND_HEIGHT: float = 0.5
 ## looks exactly one level up.
 const ELEVATION_STEP: float = 0.6
 
+## Pokemon-style voxel skins for grass and water (made by tools/make_tiles.py). The box under
+## each skin keeps the tile height; the skin's flat part is CAP_THICKNESS tall.
+const CAP_MESHES: Dictionary = {
+	Grid.Tile.WATER: preload("res://assets/models/water.obj"),
+	Grid.Tile.GRASS: preload("res://assets/models/grass.obj"),
+}
+const CAP_THICKNESS: Dictionary = {Grid.Tile.WATER: 1.0 / 16.0, Grid.Tile.GRASS: 3.0 / 16.0}
+## Colour of the block under the skin: earth below grass, deep water below the waves.
+const BODY_COLORS: Dictionary = {
+	Grid.Tile.WATER: Color(0.2, 0.42, 0.75),
+	Grid.Tile.GRASS: Color(0.55, 0.38, 0.22),
+}
 const STEPHEN_COLOR: Color = Color(0.95, 0.85, 0.2)
 const FORK_COLOR: Color = Color(0.75, 0.75, 0.8)
 ## How far a wall sticks up above the floor around it.
@@ -56,7 +68,10 @@ func _ready() -> void:
 			var color: Color = Palette.TILE_COLORS[tile].lightened(
 				0.25 * grid.get_elevation(Vector2i(x, y))
 			)
-			_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), color)
+			if CAP_MESHES.has(tile):
+				_add_capped_tile(Vector3(x, 0, y), h, tile, grid.get_elevation(Vector2i(x, y)))
+			else:
+				_add_block(Vector3(x, h / 2.0, y), Vector3(1, h, 1), color)
 			if grid.get_ladder(Vector2i(x, y)) != Vector2i.ZERO:
 				_add_ladder(Vector2i(x, y))
 	_spawn_stephen()
@@ -294,6 +309,24 @@ func _place_camera() -> void:
 	# Back off in proportion to the map width so bigger levels still fit.
 	camera.position = centre + Vector3(3, 12, 5) * maxf(1.0, grid.width / 7.0)
 	camera.look_at(centre)
+
+
+## A plain box up to the skin, then the voxel skin on top. Total height stays `h`.
+func _add_capped_tile(base: Vector3, h: float, tile: Grid.Tile, elevation: int) -> void:
+	var cap: float = CAP_THICKNESS[tile]
+	var body_color: Color = BODY_COLORS[tile].lightened(0.25 * elevation)
+	_add_block(base + Vector3(0, (h - cap) / 2.0, 0), Vector3(1, h - cap, 1), body_color)
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	# Raised tiles get a brighter skin, same trick as the lightened blocks.
+	var brightness: float = 1.0 + 0.2 * elevation
+	material.albedo_color = Color(brightness, brightness, brightness)
+	material.roughness = 0.8
+	var skin := MeshInstance3D.new()
+	skin.mesh = CAP_MESHES[tile]
+	skin.material_override = material
+	skin.position = base + Vector3(0, h - cap, 0)
+	add_child(skin)
 
 
 func _add_block(pos: Vector3, size: Vector3, color: Color, parent: Node3D = self) -> void:

@@ -210,3 +210,9 @@ Tagging `v*` builds a Windows export (see `.github/workflows/release.yml`).
 
 Inspired by *Stephen's Sausage Roll* by Increpare Games (the game and its rules belong to its authors).
 Details for Claude are in `CLAUDE.md`.
+
+## Pokemon-style grass and water (3D)
+
+The grass and water skins are voxel models: `assets/models/grass.vox` and `water.vox`
+(open them in MagicaVoxel). `python tools/make_tiles.py` regenerates the `.vox` and the `.obj`
+Godot loads. If you edit a `.vox` in MagicaVoxel, export it as `.obj` over the old one.
