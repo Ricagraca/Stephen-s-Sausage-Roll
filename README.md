@@ -208,5 +208,7 @@ Tagging `v*` builds a Windows export (see `.github/workflows/release.yml`).
 - **Ricardo Graça**: owner, game design and review.
 - **Claude** (Anthropic): AI pair programmer, writes the code with Ricardo through Claude Code.
 
+Audio sources are listed in `assets/audio/CREDITS.md`.
+
 Inspired by *Stephen's Sausage Roll* by Increpare Games (the game and its rules belong to its authors).
 Details for Claude are in `CLAUDE.md`.
