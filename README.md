@@ -27,6 +27,9 @@ The precise rules are in [`docs/rules.md`](docs/rules.md).
 | W / S | Walk forward / backward |
 | Z | Undo |
 | R | Restart the level |
+| M / N | Mute or unmute music / sound effects |
+| [ / ] | Music volume down / up |
+| , / . | Sound effects volume down / up |
 
 ## Mechanics
 
