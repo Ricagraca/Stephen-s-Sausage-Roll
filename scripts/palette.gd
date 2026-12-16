@@ -15,3 +15,5 @@ const COOKED_COLOR: Color = Color(0.55, 0.3, 0.15)
 const BURNED_COLOR: Color = Color(0.1, 0.07, 0.05)
 ## Indexed by cook level: 0 raw, 1 cooked, 2 burned.
 const COOK_COLORS: Array[Color] = [RAW_COLOR, COOKED_COLOR, BURNED_COLOR]
+## Body of the second Stephen (no fork), so the two players can be told apart.
+const PARTNER_COLOR: Color = Color(0.3, 0.6, 0.95)

@@ -21,6 +21,10 @@ var grid: Grid
 var _level: LevelLoader
 
 var _stephen: Stephen
+# The second player; only exists online, on a level with a P.
+var _partner: Stephen
+# The Stephen the player at this screen controls; the camera follows him.
+var _mine: Stephen
 # The game state the rules work on; nodes below only mirror it (see Rules.try_move).
 var _state: Dictionary = {}
 var _sausage_nodes: Array[Sausage] = []
@@ -67,6 +71,7 @@ func _spawn_stephen() -> void:
 	# Set before add_child so Stephen's _ready draws the fork the right way.
 	_stephen.facing = _level.facing
 	add_child(_stephen)
+	_mine = _stephen
 	_stephen.grid_pos = grid.stephen_start
 	_stephen.position = grid_to_world(grid.stephen_start)
 
@@ -109,8 +114,23 @@ func _unhandled_input(event: InputEvent) -> void:
 func _connect_network() -> void:
 	if _level.partner != Vector2i(-1, -1):
 		_state["partner"] = _level.partner
+		_spawn_partner()
+	if _level.ride:
+		_state["ride"] = true
 	Network.action_requested.connect(_on_action_requested)
 	Network.action_confirmed.connect(_perform)
+
+
+## The same scene as Stephen, in another colour and without the fork.
+func _spawn_partner() -> void:
+	_partner = STEPHEN_SCENE.instantiate()
+	_partner.body_color = Palette.PARTNER_COLOR
+	_partner.has_fork = false
+	add_child(_partner)
+	_partner.grid_pos = _level.partner
+	_partner.position = grid_to_world(_level.partner)
+	if not multiplayer.is_server():
+		_mine = _partner
 
 
 ## A key press. Online it only asks the host; the move happens when the host confirms it.
@@ -124,12 +144,13 @@ func _apply(action: String) -> void:
 		_perform(0, action)
 
 
-## Host only: passes on what the rules allow. Requests during an animation are dropped, which
-## keeps the same walking speed as single player.
+## Host only: passes on what the rules allow. A request from a player who is still animating is
+## dropped, which keeps the same walking speed as single player for both of them.
 func _on_action_requested(player: int, action: String) -> void:
 	if player == 1:
 		action = PARTNER_KEYS.get(action, "")
-	if _is_over or _stephen.is_busy():
+	var actor: Stephen = _partner if player == 1 and _partner != null else _stephen
+	if _is_over or actor.is_busy():
 		return
 	# A grill step the rules refuse still makes Stephen scream, so it is passed on too.
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
@@ -217,7 +238,12 @@ func _restore(state: Dictionary) -> void:
 
 ## Makes the nodes show _state (the nodes never decide anything themselves).
 func _mirror_state() -> void:
-	_stephen.show_state(_state["pos"], _state["facing"])
+	# Only a Stephen who changed: a new tween would cut off the other one's running step.
+	if _state["pos"] != _stephen.grid_pos or _state["facing"] != _stephen.facing:
+		_stephen.show_state(_state["pos"], _state["facing"])
+	if _partner != null and _state["partner"] != _partner.grid_pos:
+		# The rules give the partner no facing; he looks the way he last stepped.
+		_partner.show_state(_state["partner"], _state["partner"] - _partner.grid_pos)
 	_mirror_sausages()
 
 
@@ -268,7 +294,7 @@ func _process(_delta: float) -> void:
 	if _stephen == null:
 		return
 	# His position is tweened, so the camera glides with him and he stays centred.
-	_camera.position = _stephen.position + Vector2(TILE_SIZE, TILE_SIZE) / 2.0
+	_camera.position = _mine.position + Vector2(TILE_SIZE, TILE_SIZE) / 2.0
 	if Input.is_action_pressed("move_forward"):
 		_apply("forward")
 	elif Input.is_action_pressed("move_backward"):
