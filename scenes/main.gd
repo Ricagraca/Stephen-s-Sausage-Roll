@@ -20,6 +20,7 @@ func _ready() -> void:
 	elif Network.is_online():
 		view.level_path = ONLINE_LEVEL
 	add_child(view)
+	Audio.play_background_music()
 	Network.session_lost.connect(_on_session_lost)
 	Events.level_completed.connect(_on_level_completed)
 	Events.level_reset.connect(_on_level_reset)
