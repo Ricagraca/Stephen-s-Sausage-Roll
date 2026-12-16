@@ -167,6 +167,11 @@ Each level has a solution in `tests/level_solutions.txt`, replayed with the real
 <tr><td align="center"><img src="docs/level-26-3d.gif" width="200" alt="Level 26 The Great Tower"><br><b>26. The Great Tower</b></td></tr>
 </table>
 
+### Level 31 (Cold Cliff, stand-in map)
+This map is **not** the original Cold Cliff; it is our own until the real layout is added.
+
+<img src="docs/level-31-3d.gif" width="380" alt="Level 31 Cold Cliff stand-in solved in 3D">
+
 ## 3D view
 ![Juicy voxel sausage](docs/voxel-3d.gif)
 
