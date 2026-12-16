@@ -1,0 +1,23 @@
+name: Notify owner of new PR
+
+# GitHub does not notify you about your own actions, and the scheduled PRs are opened with the
+# owner's account. A mention written by the Actions bot does notify, so it pings the phone.
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  mention-owner:
+    name: Mention the owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr comment "$PR_URL" --body "@$OWNER this pull request is ready for your review."
