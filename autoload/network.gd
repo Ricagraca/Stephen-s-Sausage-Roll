@@ -5,6 +5,8 @@ extends Node
 signal peer_connected(id: int)
 signal peer_disconnected(id: int)
 signal connection_failed
+## The other player left (either side). A client that loses the host gets this too.
+signal session_lost
 ## Host only: a player asks to do an action. player is 0 (host) or 1 (the friend).
 signal action_requested(player: int, action: String)
 ## Every peer: the host accepted the action, apply it.
@@ -17,6 +19,7 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(session_lost.emit)
 
 
 func host(port: int) -> Error:
@@ -42,6 +45,13 @@ func join(address: String, port: int) -> Error:
 ## True once host() or join() made a connection; false in single player.
 func is_online() -> bool:
 	return multiplayer.multiplayer_peer is ENetMultiplayerPeer
+
+
+## Closes the connection, so is_online() is false and host()/join() start fresh.
+func leave() -> void:
+	if is_online():
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = null
 
 
 ## Asks the host (peer 1) to do an action. The host calls this too, so both go one way.
@@ -77,6 +87,9 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	print("Peer disconnected: %d" % id)
 	peer_disconnected.emit(id)
+	# On a client the lost host is reported by server_disconnected instead.
+	if multiplayer.is_server():
+		session_lost.emit()
 
 
 func _on_connection_failed() -> void:

@@ -55,4 +55,10 @@ Created from this decision:
 
 A key press sends only the action name to the host. The host checks it with `Rules.play` and, if
 allowed, tells both peers to apply it. Peers never send positions. Undo and restart are off online
-(US-126). The friend's keys walk him up, down, left and right; he is not drawn yet (#125).
+(US-126). The friend's keys walk him up, down, left and right.
+
+## In the game (US-66)
+
+An online game plays Level 29 (it has the second start marker). The 2D view draws the friend in blue
+without a fork, and each screen's camera follows its own Stephen. If either player leaves, the other
+sees a message for 3 seconds and goes back to the lobby. The 3D view does not draw him yet (#125).

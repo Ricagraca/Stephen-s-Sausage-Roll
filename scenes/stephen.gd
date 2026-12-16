@@ -8,6 +8,9 @@ const TILE_SIZE: int = 64
 var grid_pos: Vector2i = Vector2i.ZERO
 ## One of Vector2i.UP/DOWN/LEFT/RIGHT.
 var facing: Vector2i = Vector2i.RIGHT
+## Set both before add_child. The second player has another colour and no fork.
+var body_color: Color = Color(0.95, 0.8, 0.2)
+var has_fork: bool = true
 
 # Angle the marker is drawn at. Tweened, so it lags behind `facing` during a turn.
 var _angle: float = 0.0
@@ -23,8 +26,10 @@ func _ready() -> void:
 func _draw() -> void:
 	# Node origin is the tile's top-left corner, so the tile centre is half a tile away.
 	var centre := Vector2(TILE_SIZE, TILE_SIZE) / 2.0
-	draw_circle(centre, TILE_SIZE * 0.3, Color(0.95, 0.8, 0.2))
+	draw_circle(centre, TILE_SIZE * 0.3, body_color)
 	draw_line(centre, centre + Vector2.from_angle(_angle) * TILE_SIZE * 0.4, Color.BLACK, 4.0)
+	if not has_fork:
+		return
 	# Fork: a bar filling the tile in front, drawn along the (tweened) angle so it swings.
 	var dir := Vector2.from_angle(_angle)
 	draw_line(centre + dir * TILE_SIZE * 0.5, centre + dir * TILE_SIZE * 1.4, Color.GRAY, 6.0)
