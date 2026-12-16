@@ -5,6 +5,10 @@ extends Node
 signal peer_connected(id: int)
 signal peer_disconnected(id: int)
 signal connection_failed
+## Host only: a player asks to do an action. player is 0 (host) or 1 (the friend).
+signal action_requested(player: int, action: String)
+## Every peer: the host accepted the action, apply it.
+signal action_confirmed(player: int, action: String)
 
 const MAX_CLIENTS: int = 1  # Co-op: one host plus one friend.
 
@@ -33,6 +37,36 @@ func join(address: String, port: int) -> Error:
 	multiplayer.multiplayer_peer = peer
 	print("Joining %s:%d, my id: %d" % [address, port, multiplayer.get_unique_id()])
 	return OK
+
+
+## True once host() or join() made a connection; false in single player.
+func is_online() -> bool:
+	return multiplayer.multiplayer_peer is ENetMultiplayerPeer
+
+
+## Asks the host (peer 1) to do an action. The host calls this too, so both go one way.
+func request_action(action: String) -> void:
+	_receive_request.rpc_id(1, action)
+
+
+## Host only: tells every peer, itself included, to apply an accepted action.
+func confirm_action(player: int, action: String) -> void:
+	_receive_confirm.rpc(player, action)
+
+
+# "any_peer" = the client may call it. The player number comes from who sent it, never from
+# the message, so a client cannot move the host's Stephen.
+@rpc("any_peer", "call_local", "reliable")
+func _receive_request(action: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var player: int = 0 if multiplayer.get_remote_sender_id() == 1 else 1
+	action_requested.emit(player, action)
+
+
+@rpc("authority", "call_local", "reliable")
+func _receive_confirm(player: int, action: String) -> void:
+	action_confirmed.emit(player, action)
 
 
 func _on_peer_connected(id: int) -> void:

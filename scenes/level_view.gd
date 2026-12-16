@@ -8,6 +8,11 @@ const TILE_SIZE: int = 64
 const STEPHEN_SCENE: PackedScene = preload("res://scenes/stephen.tscn")
 const SAUSAGE_SCENE: PackedScene = preload("res://scenes/sausage.tscn")
 
+## The second player has no fork, so the same four keys walk him in the four directions.
+const PARTNER_KEYS: Dictionary = {
+	"forward": "up", "backward": "down", "turn_left": "left", "turn_right": "right"
+}
+
 ## Level file to load. Set by the parent (e.g. the level picker) before entering the tree.
 @export var level_path: String = "res://levels/level_01.txt"
 
@@ -44,6 +49,8 @@ func _ready() -> void:
 		_sausage_nodes[i].cooked = _state["sausages"][i]["cooked"]
 	_state["pos"] = _stephen.grid_pos
 	_state["facing"] = _stephen.facing
+	if Network.is_online():
+		_connect_network()
 	_initial_state = _state.duplicate(true)
 	queue_redraw()
 
@@ -83,12 +90,14 @@ func _spawn_sausage(pos: Vector2i, horizontal: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _stephen == null:
 		return
-	# Allowed even when the game is over, so a lost level can be undone.
-	if event.is_action_pressed("undo"):
-		_undo()
-	elif event.is_action_pressed("restart"):
-		_restore(_initial_state)
-		_history.clear()
+	# Allowed even when the game is over, so a lost level can be undone. Not online (US-126):
+	# one player rewinding alone would leave the two screens different.
+	if not Network.is_online():
+		if event.is_action_pressed("undo"):
+			_undo()
+		elif event.is_action_pressed("restart"):
+			_restore(_initial_state)
+			_history.clear()
 	if _is_over:
 		return
 	if event.is_action_pressed("turn_left"):
@@ -97,17 +106,53 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply("turn_right")
 
 
-## Asks the rules to do an action; if allowed, adopts the new state and animates to it.
+func _connect_network() -> void:
+	if _level.partner != Vector2i(-1, -1):
+		_state["partner"] = _level.partner
+	Network.action_requested.connect(_on_action_requested)
+	Network.action_confirmed.connect(_perform)
+
+
+## A key press. Online it only asks the host; the move happens when the host confirms it.
 func _apply(action: String) -> void:
-	# Ignore input mid-animation so the nodes never lag a state behind.
-	if _stephen.is_busy() or _is_over:
+	if _is_over:
 		return
+	if Network.is_online():
+		Network.request_action(action)
+	# Ignore input mid-animation so the nodes never lag a state behind.
+	elif not _stephen.is_busy():
+		_perform(0, action)
+
+
+## Host only: passes on what the rules allow. Requests during an animation are dropped, which
+## keeps the same walking speed as single player.
+func _on_action_requested(player: int, action: String) -> void:
+	if player == 1:
+		action = PARTNER_KEYS.get(action, "")
+	if _is_over or _stephen.is_busy():
+		return
+	# A grill step the rules refuse still makes Stephen scream, so it is passed on too.
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
-	if dir != 0 and Rules.steps_onto_grill(grid, _state["pos"], _state["facing"], dir):
+	var screams: bool = player == 0 and dir != 0 and _faces_grill(dir)
+	if screams or Rules.play(grid, _state, player, action) != null:
+		Network.confirm_action(player, action)
+
+
+func _faces_grill(dir: int) -> bool:
+	var owner_grid: Grid = Rules.grid_for_owner(grid, _state)
+	return Rules.steps_onto_grill(owner_grid, _state["pos"], _state["facing"], dir)
+
+
+## Does one action of one player and animates to the new state. Both peers run this with the
+## same actions in the same order, so their states stay equal (see Rules.play). It never skips
+## an action because of an animation: a skipped one would desync the screens.
+func _perform(player: int, action: String) -> void:
+	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
+	if player == 0 and dir != 0 and _faces_grill(dir):
 		Events.stephen_screamed.emit()
 		_touch_grill(action)
 		return
-	var next: Variant = Rules.try_move(grid, _state, action)
+	var next: Variant = Rules.play(grid, _state, player, action)
 	if next == null:
 		return
 	_history.append(_state)
@@ -119,7 +164,7 @@ func _apply(action: String) -> void:
 ## Onto the grill and back. Sausages pushed on the way stay rolled, which then counts as a turn
 ## (undo, win, lose). If he cannot even touch it, he only screams.
 func _touch_grill(action: String) -> void:
-	var after: Variant = Rules.grill_touch(grid, _state, action)
+	var after: Variant = Rules.play(grid, _state, 0, action)
 	if after == null:
 		_stephen.scream()
 		return
