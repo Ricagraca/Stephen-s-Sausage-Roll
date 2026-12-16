@@ -61,4 +61,5 @@ allowed, tells both peers to apply it. Peers never send positions. Undo and rest
 
 An online game plays Level 29 (it has the second start marker). The 2D view draws the friend in blue
 without a fork, and each screen's camera follows its own Stephen. If either player leaves, the other
-sees a message for 3 seconds and goes back to the lobby. The 3D view does not draw him yet (#125).
+sees a message for 3 seconds and goes back to the lobby. The 3D view also draws him in blue on any
+level with a `P`; it has no network play, so there he stands still.

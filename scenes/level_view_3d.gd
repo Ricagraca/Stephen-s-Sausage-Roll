@@ -1,6 +1,7 @@
 class_name LevelView3D
 extends Node3D
-## Draws a Grid as 3D blocks: one box per tile, plus Stephen and his fork.
+## Draws a Grid as 3D blocks: one box per tile, plus Stephen, his fork and
+## the partner.
 ## Only renders and forwards input; the rules decide every move.
 
 ## Grid x -> world x, grid y -> world z (Godot 3D uses Y as "up").
@@ -30,6 +31,8 @@ const STEP_TIME: float = 0.15
 var grid: Grid
 
 var _stephen: Node3D
+# The second Stephen; null on a level without a P.
+var _partner: Node3D
 # One Node3D per sausage, same order as _state["sausages"]; each holds two half-blocks.
 var _sausage_nodes: Array[Node3D] = []
 # What the rules work on; the blocks only mirror it.
@@ -68,6 +71,10 @@ func _ready() -> void:
 	SausageRules.cook_initial(grid, _state["sausages"])
 	if level.ride:
 		_state["ride"] = true
+	# In the state so the rules treat his tile as solid, not only as a picture.
+	if level.partner != Vector2i(-1, -1):
+		_state["partner"] = level.partner
+		_partner = _spawn_body(level.partner, Palette.PARTNER_COLOR)
 
 
 ## Centre of the top face of a grid cell in world space.
@@ -79,12 +86,17 @@ func grid_to_world(pos: Vector2i) -> Vector3:
 func _spawn_stephen() -> void:
 	if grid.stephen_start == Vector2i(-1, -1):
 		return
-	# One parent node, so moving or rotating it carries body and fork together.
-	_stephen = Node3D.new()
-	add_child(_stephen)
-	_stephen.position = grid_to_world(grid.stephen_start)
-	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), STEPHEN_COLOR, _stephen)
+	_stephen = _spawn_body(grid.stephen_start, STEPHEN_COLOR)
 	_spawn_fork()
+
+
+## A Stephen without a fork. One parent node, so whatever is added to it moves with the body.
+func _spawn_body(pos: Vector2i, color: Color) -> Node3D:
+	var node := Node3D.new()
+	add_child(node)
+	node.position = grid_to_world(pos)
+	_add_block(Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6), color, node)
+	return node
 
 
 ## Two rails and a few rungs against the side of the higher block next to this tile.
@@ -220,11 +232,12 @@ func _apply(action: String) -> void:
 	var dir: int = {"forward": 1, "backward": -1}.get(action, 0)
 	var heading: Vector2i = _state["facing"]
 	var riding: bool = _state.has("on")
-	if dir != 0 and not riding and Rules.steps_onto_grill(grid, _state["pos"], heading, dir):
+	var owner_grid: Grid = Rules.grid_for_owner(grid, _state)
+	if dir != 0 and not riding and Rules.steps_onto_grill(owner_grid, _state["pos"], heading, dir):
 		Events.stephen_screamed.emit()
 		_touch_grill(action)
 		return
-	var next: Variant = Rules.try_move(grid, _state, action)
+	var next: Variant = Rules.try_move_player(grid, _state, 0, action)
 	if next == null:
 		return
 	var old_sausages: Array = _state["sausages"].duplicate(true)
@@ -246,7 +259,7 @@ func _apply(action: String) -> void:
 
 ## Onto the grill and back. Sausages pushed on the way stay where they rolled.
 func _touch_grill(action: String) -> void:
-	var after: Variant = Rules.grill_touch(grid, _state, action)
+	var after: Variant = Rules.grill_touch(Rules.grid_for_owner(grid, _state), _state, action)
 	if after == null:
 		return
 	var old_sausages: Array = _state["sausages"].duplicate(true)
