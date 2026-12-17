@@ -191,6 +191,11 @@ This map is **not** the original Cold Ladder; it is our own until the real layou
 
 <img src="docs/level-35-3d.gif" width="380" alt="Level 35 Cold Ladder stand-in solved in 3D">
 
+### Level 38 (Cold Horizon, stand-in map)
+This map is **not** the original Cold Horizon; it is our own until the real layout is added.
+
+<img src="docs/level-38-3d.gif" width="380" alt="Level 38 Cold Horizon stand-in solved in 3D">
+
 ## 3D view
 ![Juicy voxel sausage](docs/voxel-3d.gif)
 
