@@ -182,6 +182,11 @@ This map is **not** the original Cold Plateau; it is our own until the real layo
 
 <img src="docs/level-33-3d.gif" width="380" alt="Level 33 Cold Plateau stand-in solved in 3D">
 
+### Level 35 (Cold Ladder, stand-in map)
+This map is **not** the original Cold Ladder; it is our own until the real layout is added.
+
+<img src="docs/level-35-3d.gif" width="380" alt="Level 35 Cold Ladder stand-in solved in 3D">
+
 ## 3D view
 ![Juicy voxel sausage](docs/voxel-3d.gif)
 
