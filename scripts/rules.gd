@@ -395,12 +395,11 @@ static func _strafe(grid: Grid, next: Dictionary, dir: int, carried: int) -> Var
 static func _climb_sideways(grid: Grid, next: Dictionary, target: Vector2i) -> Variant:
 	if not _can_stand(grid, next["pos"], target, next["facing"]):
 		return null
+	# The sausage's own height, not its first tile's: a half may overhang a block (US-287).
+	var level: int = grid.get_elevation(target)
 	for tile: Vector2i in [target, fork_tile(target, next["facing"])]:
-		var hit: int = SausageRules.sausage_at(next["sausages"], tile)
-		if hit >= 0:
-			var at: Vector2i = next["sausages"][hit]["pos"]
-			if grid.get_elevation(at) == grid.get_elevation(target):
-				return null
+		if SausageRules.sausage_at_level(grid, next["sausages"], tile, level) >= 0:
+			return null
 	next["pos"] = target
 	return next
 
