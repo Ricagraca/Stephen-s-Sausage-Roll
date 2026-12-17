@@ -181,6 +181,10 @@ This map is **not** the original Cold Pit; it is our own until the real layout i
 This map is **not** the original Cold Plateau; it is our own until the real layout is added.
 
 <img src="docs/level-33-3d.gif" width="380" alt="Level 33 Cold Plateau stand-in solved in 3D">
+### Level 34 (Cold Head, stand-in map)
+This map is **not** the original Cold Head; it is our own until the real layout is added.
+
+<img src="docs/level-34-3d.gif" width="380" alt="Level 34 Cold Head stand-in solved in 3D">
 
 ## 3D view
 ![Juicy voxel sausage](docs/voxel-3d.gif)
