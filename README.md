@@ -172,6 +172,11 @@ This map is **not** the original Cold Cliff; it is our own until the real layout
 
 <img src="docs/level-31-3d.gif" width="380" alt="Level 31 Cold Cliff stand-in solved in 3D">
 
+### Level 32 (Cold Pit, stand-in map)
+This map is **not** the original Cold Pit; it is our own until the real layout is added.
+
+<img src="docs/level-32-3d.gif" width="380" alt="Level 32 Cold Pit stand-in solved in 3D">
+
 ## 3D view
 ![Juicy voxel sausage](docs/voxel-3d.gif)
 
