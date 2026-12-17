@@ -708,6 +708,19 @@ func _test_sausage_on_block() -> void:
 	var g2 := Grid.from_text("......\n......\n......\n\n000000\n000010\n000000")
 	var refused: Variant = Rules.try_move(g2, low, "forward")
 	_check(refused == null, "block: a sausage is not pushed up onto a block")
+	_test_climb_into_overhang()
+
+
+## The overhanging half of a sausage on a block has no ground under it, but the fork still
+## cannot climb a ladder into it, whichever of its two tiles is the raised one.
+func _test_climb_into_overhang() -> void:
+	var g := Grid.from_text("....\n....\n..U.\n\n0000\n0110\n0000")
+	var st: Dictionary = {
+		"pos": Vector2i(2, 2),
+		"facing": Vector2i.LEFT,
+		"sausages": [{"pos": Vector2i(0, 1), "horizontal": true}],
+	}
+	_check(Rules.try_move(g, st, "turn_right") == null, "block: fork cannot climb into overhang")
 
 
 ## US-290: standing on a sausage, Stephen pushes one that lies at his feet's height.
