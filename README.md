@@ -196,6 +196,11 @@ This map is **not** the original Cold Terrace; it is our own until the real layo
 
 <img src="docs/level-36-3d.gif" width="380" alt="Level 36 Cold Terrace stand-in solved in 3D">
 
+### Level 39 (Cold Gate, stand-in map)
+This map is **not** the original Cold Gate; it is our own until the real layout is added.
+
+<img src="docs/level-39-3d.gif" width="380" alt="Level 39 Cold Gate stand-in solved in 3D">
+
 ## 3D view
 ![Juicy voxel sausage](docs/voxel-3d.gif)
 
