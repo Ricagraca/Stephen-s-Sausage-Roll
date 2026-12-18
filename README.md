@@ -191,6 +191,11 @@ This map is **not** the original Cold Ladder; it is our own until the real layou
 
 <img src="docs/level-35-3d.gif" width="380" alt="Level 35 Cold Ladder stand-in solved in 3D">
 
+### Level 36 (Cold Terrace, stand-in map)
+This map is **not** the original Cold Terrace; it is our own until the real layout is added.
+
+<img src="docs/level-36-3d.gif" width="380" alt="Level 36 Cold Terrace stand-in solved in 3D">
+
 ### Level 37 (Cold Sausage, stand-in map)
 This map is **not** the original Cold Sausage; it is our own until the real layout is added.
 
